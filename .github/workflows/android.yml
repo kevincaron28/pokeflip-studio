@@ -19,6 +19,16 @@ jobs:
         with: { node-version: '22', cache: npm, cache-dependency-path: mobile/package-lock.json }
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with: { distribution: temurin, java-version: '21' }
+      - name: Try Google's copy of Maven Central first (the original rate limits these runners)
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/central-mirror.gradle" <<'G'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+            buildscript { repositories { google(); maven { url mirror } } }
+            repositories { google(); maven { url mirror } }
+          }
+          G
       - run: npm ci
       - run: npm test
       - name: Firebase config for app push (optional; push stays off without it)
@@ -51,6 +61,16 @@ jobs:
         with: { node-version: '22', cache: npm, cache-dependency-path: mobile/package-lock.json }
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with: { distribution: temurin, java-version: '21' }
+      - name: Try Google's copy of Maven Central first (the original rate limits these runners)
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/central-mirror.gradle" <<'G'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+            buildscript { repositories { google(); maven { url mirror } } }
+            repositories { google(); maven { url mirror } }
+          }
+          G
       - name: Version from tag (v4.3.0 -> name 4.3.0, code 40300)
         run: |
           v="${GITHUB_REF_NAME#v}"; IFS=. read -r a b c <<<"${v%%-*}"
