@@ -394,6 +394,17 @@ try:
         shot('14-upright')
         return not d['side']['hasAd'] and not d['sideAds'] and d['upright']['hasAd'] and bool(d['uprightAds'])
 
+    @check('rotate three more times with the ad on screen')
+    def _(d):
+        d['runs'] = []
+        for n in range(3):
+            for rotation, pause in ((1, 6), (0, 8)):
+                sh(f'settings put system user_rotation {rotation}')
+                time.sleep(pause)
+                d['runs'].append({'rotation': rotation, 'device': adb('get-state').strip(), 'pid': sh(f'pidof {PKG}').strip(), 'state': state(), 'ads': len(ad_views())})
+        shot('14b-rotated')
+        return all(r['pid'] and r['device'] == 'device' and r['state']['hasAd'] == (r['rotation'] == 0) for r in d['runs'])
+
     @check('home and back keeps the app running')
     def _(d):
         sh('input keyevent KEYCODE_HOME')
@@ -429,6 +440,10 @@ except Exception as e:
     traceback.print_exc()
     shot('aborted')
 finally:
+    info['device_state'] = adb('get-state').strip() or 'gone'
+    info['pid'] = sh(f'pidof {PKG}').strip()
+    full = sh('logcat -d -v time')
+    open(f'{OUT}/logcat.txt', 'w', encoding='utf-8').write(full[-900000:])
     info['logs'] = logs()[-250:]
     info['js_errors'] = js_errors[-40:]
     save()
