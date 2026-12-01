@@ -1,0 +1,55 @@
+== native-ads-browser rc=0 32s
+native ads: ok
+== theme-layout rc=0 2s
+PASS collector layout: viewport 390x844, navigation and CSS active, zero runtime errors
+== browser_embedded rc=0 2s
+LIMITATION: localStorage shim; no live network (card search and price check not run), production site or OAuth tested
+== cloud_autosave_browser rc=0 6s
+PASS: First cloud upload, opt-in autosave and strict revision conflict stop; no runtime errors
+== restock-auto-browser rc=0 4s
+PASS restock: retailer links, allow-list enforced, automatic Shopify check recorded once, rate-limited, no runtime errors
+== restock-region-browser rc=0 42s
+PASS regions: follow region, possible matches listed, alert once, nothing recorded as a verified observation, throttled, no runtime errors
+== live-browser rc=0 1s
+PASS live hosted Chromium: HTTP 200, four tabs, every page, temporary card in My cards, zero page errors
+== pack-ev-browser rc=0 7s
+PASS pack value tab at 390x844: 37 sets, detail, filters, no overflow, no errors
+== alert-card-browser rc=0 1s
+PASS alert cards at 390px: price drop (ac-under) and restock with value rows
+== compare-stores-browser rc=0 4s
+PASS compare stores (fr, 390 px): alert dialog sorted in-stock-first then cheapest, area toggle, pack detail inline
+== simplify-browser rc=0 9s
+PASS simplified app (fr, 390 px): 4 tabs, Prices first, search -> product graph -> one-tap watch, Advanced folded (Watch page 4262px), old settings kept
+== phase2-browser rc=0 1s
+PASS phase 2 (390 px): My cards 780px with the older cards, Settings help folded, 2-field watch form (format etb detected, area defaulted), catalog suggestions, old data kept
+== i18n-fr-browser rc=0 6s
+i18n-fr-browser: OK 6 pages
+== set-completion-browser rc=0 23s
+PASS set completion (fr, 390 px): 252 cards, first 60 drawn in 960 ms, tap/long-press/master/filters/undo/watch missing, My sets
+== search-browser rc=0 2s
+PASS search: any card, French name, show more, product view, Add a card with set names
+== area-stores-browser rc=0 2s
+PASS my area & stores: Québec default, no guessed city, region/city saved, store toggle, inbox My stores filter
+== ebay-deals-browser rc=0 6s
+PASS eBay deals with keys: scan, bad matches filtered, under-value cards with dated values, remove and add cards
+== extension-assist-browser rc=0 11s
+PASS unpacked extension: worker running, settings page saves a product
+== extension-auto-browser rc=0 23s
+PASS assist mode and Pokémon Center never press Place order
+== layout-browser rc=0 16s
+PASS eBay automatic checks: one target
+== routes-browser rc=0 5s
+PASS page addresses: back/forward, product, card and set links, share, titles, ?lang=fr, sign-in links untouched
+== restock-feed-browser rc=0 2s
+PASS recent restocks: hidden without the database function, my stores / all shops, paused checks, French, 320 px, typical shop price
+== alerts-browser rc=0 3s
+PASS price alerts: hidden until the daily job runs, choices remembered, French, 320 px
+== play-feedback-browser rc=0 16s
+PASS play feedback: keyboard, in-app privacy, Back to exit, share, rating once, report, Help & FAQ, walkthrough (EN/FR, 320 and 360 px)
+== native-ads-browser rc=0 29s
+native ads: ok
+== csp-check rc=0 2s
+PASS: app runs under the production CSP (Supabase client, TCGdex API + artwork; no OCR, no eval, no WebAssembly), 0 violations
+== native-ads-browser rc=0 29s
+native ads: ok
+DONE
