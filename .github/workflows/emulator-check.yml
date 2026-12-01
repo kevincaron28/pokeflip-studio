@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: '35', variant: 'sample', run: 'a' }
-          - { api: '35', variant: 'sample', run: 'b' }
+          - { api: '35', variant: 'sample', run: 'swangle', gpu: 'swangle_indirect' }
+          - { api: '34', variant: 'sample', run: 'api34', gpu: 'swiftshader_indirect' }
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with: { persist-credentials: false }
@@ -60,7 +60,7 @@ jobs:
           cfg="$ANDROID_AVD_HOME/check.avd/config.ini"; test -f "$cfg"
           printf 'hw.keyboard=no\nhw.ramSize=3072\ndisk.dataPartition.size=4G\n' >> "$cfg"
           adb start-server   # creates the adb key first, so the emulator can trust it
-          nohup emulator -avd check -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          nohup emulator -avd check -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 600 adb wait-for-device
           timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
           sleep 30
@@ -76,12 +76,12 @@ jobs:
           python tools/emulator-check.py 2>&1 | tee run.log; exit ${PIPESTATUS[0]}
       - name: Push the results
         if: always()
-        env: { TOKEN: '${{ github.token }}', RESULT: 'r2-api${{ matrix.api }}-${{ matrix.run }}' }
+        env: { TOKEN: '${{ github.token }}', RESULT: 'r3-${{ matrix.run }}' }
         run: |
           mkdir -p emu-results && cp run.log "$RUNNER_TEMP/permissions.txt" emu-results/ 2>/dev/null || true
           tail -c 60000 "$RUNNER_TEMP/build.log" > emu-results/build.log || true
           tail -c 200000 "$RUNNER_TEMP/emulator.log" > emu-results/emulator.log || true
-          { pgrep -af qemu || echo 'no emulator process'; adb devices; dmesg 2>/dev/null | tail -40 || sudo dmesg | tail -40; free -m; } > emu-results/runner.txt 2>&1 || true
+          { pgrep -af qemu || echo 'no emulator process'; adb devices; sudo dmesg | grep -iE "qemu|segfault|oom|trap" | tail -20; free -m; } > emu-results/runner.txt 2>&1 || true
           cd emu-results
           printf '{ "git": { "deploymentEnabled": false } }\n' > vercel.json
           git init -q && git checkout -q -b results
