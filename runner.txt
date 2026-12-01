@@ -1,0 +1,6 @@
+no emulator process
+List of devices attached
+
+               total        used        free      shared  buff/cache   available
+Mem:           15983         981       10802          50        4596       15002
+Swap:           3071           0        3071
