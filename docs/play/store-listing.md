@@ -2,9 +2,11 @@
 
 Package `top.kcaron.cardstudio`, Play Console app 4973209881069245345. Change the text here first, then in the console.
 
-**Status, 27 Nov 2026:** the title and texts below are the **search-optimised draft**. It is **saved as a draft** in the Default store listing (both languages, read back and matching this file on 27 Nov). Nothing is waiting to be sent in Publishing overview. **Do not send it** while the 4.6.0 release and the 26 Nov listing are in review. Send it together with the 4.7.0 build.
+**Status, 1 Dec 2026:** the texts below are the search-optimised listing of 27 Nov **with one line changed for 4.8.0**, the first build with ads. **Do not paste the ad line into Play before the 4.8.0 release:** change it in the console together with that release and the declarations in [ads-release.md](ads-release.md).
 
-The live listing is the one sent on 26 Nov (this file at commit `17e8d65`): Submission activity showed it **Published**, together with the 4.6.0 closed release (submitted 26 Nov, 2:07 PM).
+What Play has: the 27 Nov search-optimised listing (with the "No ad networks" line) was saved as a draft on 27 Nov and submitted for review on 28 Nov with the 4.7.1 closed release (that release session's notes; the review result is not recorded here).
+
+The listing before it is the one sent on 26 Nov (this file at commit `17e8d65`), seen **Published** together with the 4.6.0 closed release.
 
 **AI asset declaration** (26 Nov, answered with the owner's approval): "Label assets as created or edited using AI", with only the **app icon** and the **feature graphic** ticked. Both were generated with ChatGPT image generation. The screenshots are real captures and are **not** labelled.
 
@@ -54,7 +56,7 @@ The new short descriptions avoid "$". On 27 Nov the editor said the app may not 
 Check TCG card prices in Canadian dollars, track your sets and spot restocks.
 <!-- short:end -->
 
-### Full description (4,000 characters at most; 3235)
+### Full description (4,000 characters at most; 3275)
 
 <!-- full:start -->
 Cardstead is a TCG card price checker made for collectors in Canada. Know what a card is worth in Canadian dollars before you buy, sell or trade, keep an eye on the cards you want, and spot restocks. It covers the Pokémon Trading Card Game, and the app works in English and French.
@@ -96,7 +98,7 @@ YOUR CARDS STAY YOURS
 • No account needed to check prices, keep a watchlist or tick sets.
 • Everything you enter stays on your phone unless you sign in by email for cloud backup. No password.
 • Export a backup file, or delete your account in the app.
-• No ad networks and no analytics trackers.
+• A banner ad appears on the Prices and Sets screens. No full-screen or pop-up ads.
 • Some Amazon.ca links may be affiliate links; the app says so on screen when they are.
 
 Prices are informational. They are not appraisals, grades or financial advice. Check the exact card and its condition before you buy or sell.
@@ -112,7 +114,7 @@ Cardstead is an independent app. It is not affiliated with, endorsed or sponsore
 Trouve le prix de cartes TCG en dollars canadiens et repère les arrivages.
 <!-- short-fr:end -->
 
-### Full description (3659)
+### Full description (3735)
 
 <!-- full-fr:start -->
 Cardstead montre le prix de cartes TCG aux collectionneurs du Canada. Sache ce que vaut une carte en dollars canadiens avant d’acheter, de vendre ou d’échanger, surveille les cartes que tu veux et repère les arrivages. Elle couvre le Jeu de cartes à collectionner Pokémon, en français et en anglais.
@@ -154,7 +156,7 @@ TES CARTES RESTENT À TOI
 • Aucun compte requis pour vérifier les prix, tenir une liste de suivi ou cocher des extensions.
 • Ce que tu saisis reste sur ton téléphone, sauf si tu te connectes par courriel pour la sauvegarde infonuagique. Aucun mot de passe.
 • Exporte un fichier de sauvegarde, ou supprime ton compte dans l’application.
-• Aucune régie publicitaire ni traceur d’analyse.
+• Une bannière publicitaire s’affiche sur les écrans Prix et Extensions. Aucune publicité plein écran ni fenêtre surgissante.
 • Certains liens Amazon.ca peuvent être affiliés; l’application l’indique à l’écran.
 
 Les prix sont indicatifs : ni évaluations, ni gradations, ni conseils financiers. Vérifie la carte exacte et son état avant d’acheter ou de vendre.
@@ -173,8 +175,9 @@ Cardstead est une application indépendante, sans affiliation, approbation ni co
 
 ## Keep true
 
-- Before sending: 4.7.0 is on the track, the draft still matches this file, and the AI declaration still labels the icon and feature graphic if Play asks again.
-- The text describes **4.6.0**. Add 4.7.0 features only once that build is on the track and they were seen working.
+- Before sending the ad line: 4.8.0 is on the track, the Ads declaration says **Yes**, and the AI declaration still labels the icon and feature graphic if Play asks again.
+- Apart from the ad line, the text describes **4.6.0**. Add later features only once they were seen working.
+- **Ads:** one banner, on Prices and Sets only (`mobile/web-overlay/native-ads.js`). If another format or screen is added, change this text, `privacy.html` and [data-safety.md](data-safety.md).
 - **Drop alerts and price alerts** are described because app push is switched on in the released build, `/api/config` offers price alerts (`priceAlerts`), and a shop checker is installed. **Delivery to a phone has not been verified.** Test it, or remove the OPTIONAL ALERTS section.
 - **Restocks and typical asking price** depend on the shop checker (`docs/SHOP-CHECKER-WINDOWS.md`). On 26 Nov most requests were refused (429), and no product had a typical price (it needs three shops).
 - Price alerts cover only ungraded English Near Mint cards added from a set page (`docs/DROPS-PUSH.md`).

@@ -89,7 +89,7 @@ Teen and adult trading card collectors in Canada, especially beginners sorting F
 It shows what a card or sealed product is worth in CA$, with sources, date and confidence, plus eBay.ca asking prices clearly marked as asking prices. Users set price targets, tick off sets, and follow Canadian releases and restocks. English and French, no account needed.
 <!-- /answer -->
 
-**How many installs do you expect in the first year?** Suggested: the lowest range offered. It is a new, niche app with no advertising, and nothing measured supports a higher one.
+**How many installs do you expect in the first year?** Suggested: the lowest range offered. It is a new, niche app with no paid promotion, and nothing measured supports a higher one.
 
 ### 3. Your production readiness
 
@@ -151,3 +151,4 @@ Checked, not changed: content rating (IARC, 23 Nov: Everyone / PEGI 3), privacy 
 - Recent restocks says "Shop checks have not run yet" while listing recent sightings. Likely cause: `migrations/008-restock-feed.sql` dates the last check only from shops whose latest answer was 200 or 304, and the checker was being refused.
 - Most shop requests were refused (429) on 26 Nov, so restocks are thin and no product reached the three shops needed for a typical price.
 - Amazon links are untagged on the live site (`AMAZON_ASSOCIATES_TAG` not set), so no disclosure shows. If you set it, check Play's Ads declaration again.
+- From 4.8.0 the app has a banner ad: the Ads declaration, the Advertising ID declaration and Data safety change with that release ([ads-release.md](ads-release.md)).

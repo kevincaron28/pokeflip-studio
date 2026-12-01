@@ -7,9 +7,9 @@ android {
         applicationId "top.kcaron.cardstudio"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // CI passes VERSION_CODE / VERSION_NAME; local builds fall back to 1 / 4.7.1.
+        // CI passes VERSION_CODE / VERSION_NAME; local builds fall back to 1 / 4.8.0.
         versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
-        versionName System.getenv("VERSION_NAME") ?: "4.7.1"
+        versionName System.getenv("VERSION_NAME") ?: "4.8.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -30,7 +30,13 @@ android {
         }
     }
     buildTypes {
+        // AdMob banner unit (read by AdConfigPlugin). Debug builds only ever use Google's sample adaptive banner
+        // unit; Cardstead's real unit exists in release builds alone. Never tap your own real ads.
+        debug {
+            resValue "string", "admob_banner_unit_id", "ca-app-pub-3940256099942544/9214589741"
+        }
         release {
+            resValue "string", "admob_banner_unit_id", "ca-app-pub-6948243189424271/5982653987"
             if (System.getenv("ANDROID_KEYSTORE_FILE")) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

@@ -1,5 +1,7 @@
 # Google Play readiness
 
+> **Changed from 4.8.0 (1 Dec 2026):** the Android app shows an AdMob banner. The "no advertising" and "no ads" statements below are history. Current text: `privacy.html` and `docs/play/` ([ads-release.md](play/ads-release.md)).
+
 Status: **draft for the owner; nothing has been submitted.** No Play Console, signing or Supabase changes were made. Answers below describe what the code does today (checked by reading the source and network hosts); the owner must confirm them in the Play Console and re-check before each release.
 
 ## 1. NAME RISK — read before creating the Play listing
