@@ -1,0 +1,492 @@
+{
+ "info": {
+  "webview_bounds": "[0,136][1080,2274]",
+  "android": "15",
+  "variant": "sample",
+  "webview": "Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.036; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36",
+  "logs": [],
+  "js_errors": [
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28"
+  ]
+ },
+ "results": [
+  {
+   "check": "no ad while the first-run walkthrough is open",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": true,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ]
+   }
+  },
+  {
+   "check": "consent check answers",
+   "ok": true,
+   "detail": {
+    "result": {
+     "status": "NOT_REQUIRED",
+     "isConsentFormAvailable": true,
+     "canRequestAds": true,
+     "privacyOptionsRequirementStatus": "REQUIRED"
+    },
+    "adUnit": {
+     "bannerAdUnitId": "ca-app-pub-3940256099942544/9214589741"
+    }
+   }
+  },
+  {
+   "check": "banner appears on Prices",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "webviews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       136,
+       1080,
+       2274
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       136,
+       1080,
+       2276
+      ],
+      "text": "Cardstead | Pokémon card prices in CA$ and Canadian restock ",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     }
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "banner is above the tab bar and does not cover it",
+   "ok": true,
+   "detail": {
+    "dockTopPx": 2078.000015258789,
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ],
+    "gapCss": 12.363641912286932,
+    "topInsideShelfCss": 7.5454489968039775
+   }
+  },
+  {
+   "check": "banner on Sets",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "sets",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "no banner on #/settings",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "settings",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/help",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "help",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/drops",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "restock",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/watchlist",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "mycards",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/packs",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "packs",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "banner returns on Prices",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "no banner with the keyboard open, back after",
+   "ok": true,
+   "detail": {
+    "keyboard": true,
+    "open": {
+     "hasAd": false,
+     "block": "",
+     "dockVar": "",
+     "dockTop": 0,
+     "dockHeight": 0,
+     "innerH": 499,
+     "innerW": 393,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    },
+    "closed": {
+     "hasAd": true,
+     "block": "81px",
+     "dockVar": "72px",
+     "dockTop": 706.1818237304688,
+     "dockHeight": 72,
+     "innerH": 778,
+     "innerW": 393,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    }
+   }
+  },
+  {
+   "check": "no banner sideways, back upright",
+   "ok": false,
+   "detail": {
+    "error": "Connection to remote host was lost."
+   }
+  },
+  {
+   "check": "home and back keeps the app running",
+   "ok": false,
+   "detail": {
+    "error": "socket is already closed."
+   }
+  },
+  {
+   "check": "offline: no banner and no empty strip",
+   "ok": false,
+   "detail": {
+    "error": "no WebView to inspect"
+   }
+  },
+  {
+   "check": "no crash",
+   "ok": true,
+   "detail": {
+    "fatal": []
+   }
+  }
+ ],
+ "js_errors": [
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28"
+ ]
+}
