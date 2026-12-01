@@ -1,0 +1,938 @@
+{
+ "info": {
+  "webview_bounds": "[0,66][1080,2208]",
+  "android": "11",
+  "variant": "sample",
+  "webview": "Mozilla/5.0 (Linux; Android 11; sdk_gphone_x86_64 Build/RSR1.201211.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36",
+  "logs": [
+   "I/AndroidRuntime( 6623): Using default boot image",
+   "I/AndroidRuntime( 6623): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6623): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6623): Shutting down VM",
+   "D/AndroidRuntime( 6644): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6644): Using default boot image",
+   "I/AndroidRuntime( 6644): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6644): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6644): Shutting down VM",
+   "D/AndroidRuntime( 6666): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6666): Using default boot image",
+   "I/AndroidRuntime( 6666): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6666): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6666): Shutting down VM",
+   "D/AndroidRuntime( 6686): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6686): Using default boot image",
+   "I/AndroidRuntime( 6686): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6686): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6686): Shutting down VM",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 6074): To native (Capacitor plugin): callbackId: 114762661, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 6074): callback: 114762661, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: undefined",
+   "D/AndroidRuntime( 6738): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6738): Using default boot image",
+   "I/AndroidRuntime( 6738): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6738): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6738): Shutting down VM",
+   "D/AndroidRuntime( 6758): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6758): Using default boot image",
+   "I/AndroidRuntime( 6758): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6758): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6758): Shutting down VM",
+   "D/AndroidRuntime( 6964): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6964): Using default boot image",
+   "I/AndroidRuntime( 6964): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6964): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6964): Shutting down VM",
+   "D/AndroidRuntime( 6986): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6986): Using default boot image",
+   "I/AndroidRuntime( 6986): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6986): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6986): Shutting down VM",
+   "E/Capacitor/Console( 6074): File: https://localhost/nav.js - Line 79 - Msg: Uncaught (in promise) TypeError: dl.replaceChildren is not a function",
+   "D/AndroidRuntime( 7014): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7014): Using default boot image",
+   "I/AndroidRuntime( 7014): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7014): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7014): Shutting down VM",
+   "D/AndroidRuntime( 7038): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7038): Using default boot image",
+   "I/AndroidRuntime( 7038): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7038): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7038): Shutting down VM",
+   "D/AndroidRuntime( 7063): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7063): Using default boot image",
+   "I/AndroidRuntime( 7063): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7063): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7063): Shutting down VM",
+   "D/AndroidRuntime( 7083): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7083): Using default boot image",
+   "I/AndroidRuntime( 7083): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7083): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7083): Shutting down VM",
+   "D/AndroidRuntime( 7107): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7107): Using default boot image",
+   "I/AndroidRuntime( 7107): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7107): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7107): Shutting down VM",
+   "D/AndroidRuntime( 7129): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7129): Using default boot image",
+   "I/AndroidRuntime( 7129): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7129): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7129): Shutting down VM",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 6074): To native (Capacitor plugin): callbackId: 114762662, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 6074): callback: 114762662, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 6074): Banner AD Resumed",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: undefined",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":392,\"height\":61}",
+   "D/AndroidRuntime( 7160): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7160): Using default boot image",
+   "I/AndroidRuntime( 7160): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7160): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7160): Shutting down VM",
+   "D/AndroidRuntime( 7215): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7215): Using default boot image",
+   "I/AndroidRuntime( 7215): Leaving lock profiling enabled",
+   "I/Ads     ( 6074): This request is sent from a test device.",
+   "D/AndroidRuntime( 7215): Calling main entry com.android.commands.uiautomator.Launcher",
+   "I/Ads     ( 6074): SDK version: afma-sdk-a-v262180000.262180000.0",
+   "I/Ads     ( 6074): HTTP timeout: 60000 milliseconds.",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdLoaded",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdImpression",
+   "D/Capacitor/AdMob( 6074): No listeners found for event bannerAdImpression",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":392,\"height\":61}",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {}",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdPaid",
+   "D/Capacitor/AdMob( 6074): No listeners found for event bannerAdPaid",
+   "D/AndroidRuntime( 7215): Shutting down VM",
+   "D/AndroidRuntime( 7272): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7272): Using default boot image",
+   "I/AndroidRuntime( 7272): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7272): Calling main entry com.android.commands.input.Input",
+   "D/AndroidRuntime( 7272): Shutting down VM",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 6074): To native (Capacitor plugin): callbackId: 114762663, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 6074): callback: 114762663, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: undefined",
+   "D/AndroidRuntime( 7326): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7326): Using default boot image",
+   "I/AndroidRuntime( 7326): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7326): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7326): Shutting down VM",
+   "D/AndroidRuntime( 7347): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7347): Using default boot image",
+   "I/AndroidRuntime( 7347): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7347): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7347): Shutting down VM",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 6074): To native (Capacitor plugin): callbackId: 114762664, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 6074): callback: 114762664, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 6074): Banner AD Resumed",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: undefined",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":392,\"height\":61}",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 6074): To native (Capacitor plugin): callbackId: 114762665, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 6074): callback: 114762665, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: undefined",
+   "D/AndroidRuntime( 7398): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7398): Using default boot image",
+   "I/AndroidRuntime( 7398): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7398): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7398): Shutting down VM",
+   "D/AndroidRuntime( 7417): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7417): Using default boot image",
+   "I/AndroidRuntime( 7417): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7417): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7417): Shutting down VM",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 6074): To native (Capacitor plugin): callbackId: 114762666, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 6074): callback: 114762666, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: undefined",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 6074): Banner AD Resumed",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":392,\"height\":61}",
+   "D/AndroidRuntime( 7462): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7462): Using default boot image",
+   "I/AndroidRuntime( 7462): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7462): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7462): Shutting down VM",
+   "D/AndroidRuntime( 7484): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7484): Using default boot image",
+   "I/AndroidRuntime( 7484): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7484): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7484): Shutting down VM",
+   "D/AndroidRuntime( 7507): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7507): Using default boot image",
+   "I/AndroidRuntime( 7507): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7507): Calling main entry com.android.commands.input.Input",
+   "D/AndroidRuntime( 7507): Shutting down VM",
+   "I/AndroidRuntime( 7507): NOTE: attach of thread 'Binder:7507_2' failed",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 6074): To native (Capacitor plugin): callbackId: 114762667, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 6074): callback: 114762667, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: undefined",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 6074): To native (Capacitor plugin): callbackId: 114762668, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 6074): callback: 114762668, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 6074): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 6074): Banner AD Resumed",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: undefined",
+   "I/Capacitor/Console( 6074): File: https://localhost/ - Line 335 - Msg: {\"width\":392,\"height\":61}",
+   "D/Capacitor( 7633): Registering plugin instance: AdMob",
+   "E/Capacitor/Console( 7633): File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null",
+   "E/Capacitor/Console( 7633): File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 335 - Msg: undefined",
+   "E/Capacitor/Console( 7633): File: https://localhost/ - Line 811 - Msg: TypeError: tbody.replaceChildren is not a function",
+   "E/Capacitor/Console( 7633): File: https://localhost/sealed-guide.js - Line 64 - Msg: Uncaught TypeError: tbody.replaceChildren is not a function",
+   "E/Capacitor/Console( 7633): File: https://localhost/ - Line 811 - Msg: TypeError: prov.replaceChildren is not a function",
+   "E/Capacitor/Console( 7633): File: https://localhost/restock-watch.js - Line 81 - Msg: Uncaught TypeError: prov.replaceChildren is not a function",
+   "E/Capacitor/Console( 7633): File: https://localhost/ - Line 811 - Msg: TypeError: rootBody.replaceChildren is not a function",
+   "E/Capacitor/Console( 7633): File: https://localhost/alert-hub.js - Line 24 - Msg: Uncaught TypeError: rootBody.replaceChildren is not a function",
+   "E/Capacitor/Console( 7633): File: https://localhost/ - Line 811 - Msg: SyntaxError: Unexpected token '='",
+   "E/Capacitor/Console( 7633): File: https://localhost/vendor/supabase.min.js - Line 1 - Msg: Uncaught SyntaxError: Unexpected token '='",
+   "E/Capacitor/Console( 7633): File: https://localhost/ - Line 811 - Msg: SyntaxError: Unexpected token '='",
+   "E/Capacitor/Console( 7633): File: https://localhost/restock-feed.js - Line 104 - Msg: Uncaught SyntaxError: Unexpected token '='",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 0 - Msg: An <img> element was lazyloaded with loading=lazy, but had no dimensions specified. Specifying dimensions improves performance. See https://crbug.com/954323",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 335 - Msg: undefined",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 335 - Msg: {\"bannerAdUnitId\":\"ca-app-pub-3940256099942544/9214589741\"}",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 7633): To native (Capacitor plugin): callbackId: 101844362, pluginId: AdMob, methodName: addListener",
+   "V/Capacitor( 7633): callback: 101844362, pluginId: AdMob, methodName: addListener, methodData: {\"eventName\":\"bannerAdLoaded\"}",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 7633): To native (Capacitor plugin): callbackId: 101844363, pluginId: AdMob, methodName: addListener",
+   "V/Capacitor( 7633): callback: 101844363, pluginId: AdMob, methodName: addListener, methodData: {\"eventName\":\"bannerAdSizeChanged\"}",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 7633): To native (Capacitor plugin): callbackId: 101844364, pluginId: AdMob, methodName: addListener",
+   "V/Capacitor( 7633): callback: 101844364, pluginId: AdMob, methodName: addListener, methodData: {\"eventName\":\"bannerAdFailedToLoad\"}",
+   "I/Capacitor/Console( 7633): File: https://localhost/ - Line 351 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 7633): To native (Capacitor plugin): callbackId: 101844365, pluginId: AdMob, methodName: requestConsentInfo",
+   "V/Capacitor( 7633): callback: 101844365, pluginId: AdMob, methodName: requestConsentInfo, methodData: {}",
+   "D/UserMessagingPlatform( 7633): Stored info not exists: IDFA_freqCapNumViews",
+   "D/UserMessagingPlatform( 7633): Stored info not exists: UMP_CoMoAdStoragePurposeConsentStatus",
+   "D/UserMessagingPlatform( 7633): Stored info not exists: UMP_CoMoAnalyticsStoragePurposeConsentStatus",
+   "D/UserMessagingPlatform( 7633): Stored info not exists: IABTCF_TCString",
+   "D/UserMessagingPlatform( 7633): Stored info not exists: UMP_CoMoAdPersonalizationPurposeConsentStatus",
+   "D/UserMessagingPlatform( 7633): Stored info not exists: UMP_CoMoAdUserDataPurposeConsentStatus",
+   "D/UserMessagingPlatform( 7633): Stored info not exists: IABTCF_AddtlConsent",
+   "D/UserMessagingPlatform( 7633): Stored info not exists: IABTCF_idfaFlowControl",
+   "W/UserMessagingPlatform( 7633): Metrics reporting URL is not set yet.",
+   "W/UserMessagingPlatform( 7633): Error making request.",
+   "D/Capacitor( 7633): Sending plugin error: {\"save\":false,\"callbackId\":\"101844365\",\"pluginId\":\"AdMob\",\"methodName\":\"requestConsentInfo\",\"success\":false,\"error\":{\"message\":\"Error making request.\"}}",
+   "E/Capacitor/Console( 7633): File: https://localhost/ - Line 332 - Msg: [object Object]",
+   "D/AndroidRuntime( 7736): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7736): Using default boot image",
+   "I/AndroidRuntime( 7736): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7736): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7736): Shutting down VM",
+   "D/AndroidRuntime( 7757): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7757): Using default boot image",
+   "I/AndroidRuntime( 7757): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7757): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7757): Shutting down VM",
+   "D/AndroidRuntime( 7788): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7788): Using default boot image",
+   "I/AndroidRuntime( 7788): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7788): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7788): Shutting down VM",
+   "D/AndroidRuntime( 7808): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7808): Using default boot image",
+   "I/AndroidRuntime( 7808): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7808): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7808): Shutting down VM"
+  ],
+  "js_errors": [
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+   "console.error: TypeError: tbody.replaceChildren is not a function\n    at render (https://localhost/sealed-guide.js:64:45)\n    at init (https://localhost/sealed-guide.js:95:3)\n    at https://localhost/sealed-guide.js:97:93\n    at https://localhost/sealed-guide.js:98:3",
+   "TypeError: tbody.replaceChildren is not a function\n    at render (https://localhost/sealed-guide.js:64:45)\n    at init (https://localhost/sealed-guide.js:95:3)\n    at https://localhost/sealed-guide.js:97:93\n    at https://localhost/sealed-guide.js:98:3",
+   "console.error: TypeError: prov.replaceChildren is not a function\n    at areaPanel (https://localhost/restock-watch.js:81:76)\n    at init (https://localhost/restock-watch.js:130:400)\n    at https://localhost/restock-watch.js:134:93\n    at https://localhost/restock-watch.js:135:3",
+   "TypeError: prov.replaceChildren is not a function\n    at areaPanel (https://localhost/restock-watch.js:81:76)\n    at init (https://localhost/restock-watch.js:130:400)\n    at https://localhost/restock-watch.js:134:93\n    at https://localhost/restock-watch.js:135:3",
+   "console.error: TypeError: rootBody.replaceChildren is not a function\n    at render (https://localhost/alert-hub.js:24:59)\n    at init (https://localhost/alert-hub.js:35:1)\n    at https://localhost/alert-hub.js:36:92\n    at https://localhost/alert-hub.js:37:3",
+   "TypeError: rootBody.replaceChildren is not a function\n    at render (https://localhost/alert-hub.js:24:59)\n    at init (https://localhost/alert-hub.js:35:1)\n    at https://localhost/alert-hub.js:36:92\n    at https://localhost/alert-hub.js:37:3",
+   "console.error: SyntaxError: Unexpected token '='",
+   "SyntaxError: Unexpected token '='",
+   "console.error: SyntaxError: Unexpected token '='",
+   "SyntaxError: Unexpected token '='",
+   "TypeError: dl.replaceChildren is not a function\n    at https://localhost/nav.js:79:87",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+   "console.error: TypeError: tbody.replaceChildren is not a function\n    at render (https://localhost/sealed-guide.js:64:45)\n    at init (https://localhost/sealed-guide.js:95:3)\n    at https://localhost/sealed-guide.js:97:93\n    at https://localhost/sealed-guide.js:98:3",
+   "TypeError: tbody.replaceChildren is not a function\n    at render (https://localhost/sealed-guide.js:64:45)\n    at init (https://localhost/sealed-guide.js:95:3)\n    at https://localhost/sealed-guide.js:97:93\n    at https://localhost/sealed-guide.js:98:3",
+   "console.error: TypeError: prov.replaceChildren is not a function\n    at areaPanel (https://localhost/restock-watch.js:81:76)\n    at init (https://localhost/restock-watch.js:130:400)\n    at https://localhost/restock-watch.js:134:93\n    at https://localhost/restock-watch.js:135:3",
+   "TypeError: prov.replaceChildren is not a function\n    at areaPanel (https://localhost/restock-watch.js:81:76)\n    at init (https://localhost/restock-watch.js:130:400)\n    at https://localhost/restock-watch.js:134:93\n    at https://localhost/restock-watch.js:135:3",
+   "console.error: TypeError: rootBody.replaceChildren is not a function\n    at render (https://localhost/alert-hub.js:24:59)\n    at init (https://localhost/alert-hub.js:35:1)\n    at https://localhost/alert-hub.js:36:92\n    at https://localhost/alert-hub.js:37:3",
+   "TypeError: rootBody.replaceChildren is not a function\n    at render (https://localhost/alert-hub.js:24:59)\n    at init (https://localhost/alert-hub.js:35:1)\n    at https://localhost/alert-hub.js:36:92\n    at https://localhost/alert-hub.js:37:3",
+   "console.error: SyntaxError: Unexpected token '='",
+   "SyntaxError: Unexpected token '='",
+   "console.error: SyntaxError: Unexpected token '='",
+   "SyntaxError: Unexpected token '='",
+   "console.error: Object"
+  ]
+ },
+ "results": [
+  {
+   "check": "no ad while the first-run walkthrough is open",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": true,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ]
+   }
+  },
+  {
+   "check": "consent check answers",
+   "ok": true,
+   "detail": {
+    "result": {
+     "status": "NOT_REQUIRED",
+     "isConsentFormAvailable": true,
+     "canRequestAds": true,
+     "privacyOptionsRequirementStatus": "REQUIRED"
+    },
+    "adUnit": {
+     "bannerAdUnitId": "ca-app-pub-3940256099942544/9214589741"
+    }
+   }
+  },
+  {
+   "check": "banner appears on Prices",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "webviews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       66,
+       1080,
+       2208
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       66,
+       1080,
+       2208
+      ],
+      "text": "Cardstead | Pokémon card prices in CA$ and Canadian restock ",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1977
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1978
+      ],
+      "text": "",
+      "desc": ""
+     }
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1977
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1978
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1810,
+       613,
+       1866
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "banner is above the tab bar and does not cover it",
+   "ok": true,
+   "detail": {
+    "dockTopPx": 2011.0001068115234,
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1977
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1978
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1810,
+       613,
+       1866
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ],
+    "gapCss": 12.000038840553977,
+    "topInsideShelfCss": 7.909052068536932
+   }
+  },
+  {
+   "check": "banner on Sets",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "sets",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1977
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1978
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1810,
+       613,
+       1866
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "no banner on #/settings",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "settings",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/help",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "help",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/drops",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "restock",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/watchlist",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "mycards",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/packs",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "packs",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "banner returns on Prices",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1977
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1978
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.view.View",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "",
+      "desc": "You've loaded a test ad from AdMob. Way to go!"
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "You've loaded a test ad from",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1810,
+       613,
+       1866
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "no banner with the keyboard open, back after",
+   "ok": true,
+   "detail": {
+    "keyboard": true,
+    "open": {
+     "hasAd": false,
+     "block": "",
+     "dockVar": "",
+     "dockTop": 0,
+     "dockHeight": 0,
+     "innerH": 530,
+     "innerW": 393,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    },
+    "closed": {
+     "hasAd": true,
+     "block": "81px",
+     "dockVar": "72px",
+     "dockTop": 707.2727661132812,
+     "dockHeight": 72,
+     "innerH": 779,
+     "innerW": 393,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    }
+   }
+  },
+  {
+   "check": "no banner sideways, back upright",
+   "ok": true,
+   "detail": {
+    "side": {
+     "hasAd": false,
+     "block": "",
+     "dockVar": "",
+     "dockTop": 0,
+     "dockHeight": 0,
+     "innerH": 369,
+     "innerW": 803,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    },
+    "sideAds": [],
+    "upright": {
+     "hasAd": true,
+     "block": "81px",
+     "dockVar": "72px",
+     "dockTop": 707.2727661132812,
+     "dockHeight": 72,
+     "innerH": 779,
+     "innerW": 393,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    },
+    "uprightAds": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1977
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1810,
+       1078,
+       1978
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.view.View",
+      "bounds": [
+       55,
+       1837,
+       682,
+       1950
+      ],
+      "text": "",
+      "desc": "You've loaded a test ad from AdMob. Way to go!"
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       55,
+       1837,
+       682,
+       1900
+      ],
+      "text": "You've loaded a test ad from",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1810,
+       613,
+       1866
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "home and back keeps the app running",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "pid": "6074"
+   }
+  },
+  {
+   "check": "offline: no banner and no empty strip",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 707.2727661132812,
+    "dockHeight": 72,
+    "innerH": 779,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": false,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no crash",
+   "ok": true,
+   "detail": {
+    "fatal": []
+   }
+  }
+ ],
+ "js_errors": [
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+  "console.error: TypeError: tbody.replaceChildren is not a function\n    at render (https://localhost/sealed-guide.js:64:45)\n    at init (https://localhost/sealed-guide.js:95:3)\n    at https://localhost/sealed-guide.js:97:93\n    at https://localhost/sealed-guide.js:98:3",
+  "TypeError: tbody.replaceChildren is not a function\n    at render (https://localhost/sealed-guide.js:64:45)\n    at init (https://localhost/sealed-guide.js:95:3)\n    at https://localhost/sealed-guide.js:97:93\n    at https://localhost/sealed-guide.js:98:3",
+  "console.error: TypeError: prov.replaceChildren is not a function\n    at areaPanel (https://localhost/restock-watch.js:81:76)\n    at init (https://localhost/restock-watch.js:130:400)\n    at https://localhost/restock-watch.js:134:93\n    at https://localhost/restock-watch.js:135:3",
+  "TypeError: prov.replaceChildren is not a function\n    at areaPanel (https://localhost/restock-watch.js:81:76)\n    at init (https://localhost/restock-watch.js:130:400)\n    at https://localhost/restock-watch.js:134:93\n    at https://localhost/restock-watch.js:135:3",
+  "console.error: TypeError: rootBody.replaceChildren is not a function\n    at render (https://localhost/alert-hub.js:24:59)\n    at init (https://localhost/alert-hub.js:35:1)\n    at https://localhost/alert-hub.js:36:92\n    at https://localhost/alert-hub.js:37:3",
+  "TypeError: rootBody.replaceChildren is not a function\n    at render (https://localhost/alert-hub.js:24:59)\n    at init (https://localhost/alert-hub.js:35:1)\n    at https://localhost/alert-hub.js:36:92\n    at https://localhost/alert-hub.js:37:3",
+  "console.error: SyntaxError: Unexpected token '='",
+  "SyntaxError: Unexpected token '='",
+  "console.error: SyntaxError: Unexpected token '='",
+  "SyntaxError: Unexpected token '='",
+  "TypeError: dl.replaceChildren is not a function\n    at https://localhost/nav.js:79:87",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null\n    at <anonymous>:2:28",
+  "console.error: TypeError: tbody.replaceChildren is not a function\n    at render (https://localhost/sealed-guide.js:64:45)\n    at init (https://localhost/sealed-guide.js:95:3)\n    at https://localhost/sealed-guide.js:97:93\n    at https://localhost/sealed-guide.js:98:3",
+  "TypeError: tbody.replaceChildren is not a function\n    at render (https://localhost/sealed-guide.js:64:45)\n    at init (https://localhost/sealed-guide.js:95:3)\n    at https://localhost/sealed-guide.js:97:93\n    at https://localhost/sealed-guide.js:98:3",
+  "console.error: TypeError: prov.replaceChildren is not a function\n    at areaPanel (https://localhost/restock-watch.js:81:76)\n    at init (https://localhost/restock-watch.js:130:400)\n    at https://localhost/restock-watch.js:134:93\n    at https://localhost/restock-watch.js:135:3",
+  "TypeError: prov.replaceChildren is not a function\n    at areaPanel (https://localhost/restock-watch.js:81:76)\n    at init (https://localhost/restock-watch.js:130:400)\n    at https://localhost/restock-watch.js:134:93\n    at https://localhost/restock-watch.js:135:3",
+  "console.error: TypeError: rootBody.replaceChildren is not a function\n    at render (https://localhost/alert-hub.js:24:59)\n    at init (https://localhost/alert-hub.js:35:1)\n    at https://localhost/alert-hub.js:36:92\n    at https://localhost/alert-hub.js:37:3",
+  "TypeError: rootBody.replaceChildren is not a function\n    at render (https://localhost/alert-hub.js:24:59)\n    at init (https://localhost/alert-hub.js:35:1)\n    at https://localhost/alert-hub.js:36:92\n    at https://localhost/alert-hub.js:37:3",
+  "console.error: SyntaxError: Unexpected token '='",
+  "SyntaxError: Unexpected token '='",
+  "console.error: SyntaxError: Unexpected token '='",
+  "SyntaxError: Unexpected token '='",
+  "console.error: Object"
+ ]
+}
