@@ -1,0 +1,1106 @@
+{
+ "info": {
+  "webview_bounds": "[0,136][1080,2274]",
+  "android": "15",
+  "variant": "sample",
+  "webview": "Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.036; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36",
+  "device_state": "device",
+  "pid": "8403",
+  "logs": [
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":392,\"height\":61}",
+   "D/AndroidRuntime( 6639): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6639): Using default boot image",
+   "I/AndroidRuntime( 6639): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6639): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6639): Shutting down VM",
+   "D/AndroidRuntime( 6693): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 6693): Using default boot image",
+   "I/AndroidRuntime( 6693): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 6693): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 6693): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596229, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 3800): callback: 3596229, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "D/AndroidRuntime( 7003): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7003): Using default boot image",
+   "I/AndroidRuntime( 7003): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7003): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7003): Shutting down VM",
+   "D/AndroidRuntime( 7031): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7031): Using default boot image",
+   "I/AndroidRuntime( 7031): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7031): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7031): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596230, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 3800): callback: 3596230, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 3800): Banner AD Resumed",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":392,\"height\":61}",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596231, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 3800): callback: 3596231, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "D/AndroidRuntime( 7109): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7109): Using default boot image",
+   "I/AndroidRuntime( 7109): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7109): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7109): Shutting down VM",
+   "D/AndroidRuntime( 7128): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7128): Using default boot image",
+   "I/AndroidRuntime( 7128): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7128): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7128): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596232, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 3800): callback: 3596232, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 3800): Banner AD Resumed",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":392,\"height\":61}",
+   "D/AndroidRuntime( 7255): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7255): Using default boot image",
+   "I/AndroidRuntime( 7255): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7255): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7255): Shutting down VM",
+   "D/AndroidRuntime( 7327): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7327): Using default boot image",
+   "I/AndroidRuntime( 7327): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7327): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7327): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596233, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 3800): callback: 3596233, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "D/AndroidRuntime( 7385): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7385): Using default boot image",
+   "I/AndroidRuntime( 7385): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7385): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7385): Shutting down VM",
+   "D/AndroidRuntime( 7404): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7404): Using default boot image",
+   "I/AndroidRuntime( 7404): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7404): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7404): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596234, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 3800): callback: 3596234, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 3800): Banner AD Resumed",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":392,\"height\":61}",
+   "D/AndroidRuntime( 7518): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7518): Using default boot image",
+   "I/AndroidRuntime( 7518): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7518): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7518): Shutting down VM",
+   "D/AndroidRuntime( 7569): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7569): Using default boot image",
+   "I/AndroidRuntime( 7569): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7569): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7569): Shutting down VM",
+   "I/Ads     ( 7613): Parental control value is stale. Refreshing.",
+   "I/Ads     ( 7613): Initialized AdMob in container 26.45.31 (260800-1020418964)",
+   "I/Ads     ( 7613): Successfully received play store parental controls the result.",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596235, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 3800): callback: 3596235, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "I/Ads     ( 7613): Initialized AdMob in container 26.45.31 (260800-1020418964)",
+   "D/AndroidRuntime( 7946): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7946): Using default boot image",
+   "I/AndroidRuntime( 7946): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7946): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7946): Shutting down VM",
+   "D/AndroidRuntime( 7964): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 7964): Using default boot image",
+   "I/AndroidRuntime( 7964): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 7964): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 7964): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596236, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 3800): callback: 3596236, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 3800): Banner AD Resumed",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":392,\"height\":61}",
+   "D/AndroidRuntime( 8037): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8037): Using default boot image",
+   "I/AndroidRuntime( 8037): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8037): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8037): Shutting down VM",
+   "D/AndroidRuntime( 8055): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8055): Using default boot image",
+   "I/AndroidRuntime( 8055): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8055): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8055): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596237, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 3800): callback: 3596237, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "D/AndroidRuntime( 8100): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8100): Using default boot image",
+   "I/AndroidRuntime( 8100): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8100): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8100): Shutting down VM",
+   "D/AndroidRuntime( 8119): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8119): Using default boot image",
+   "I/AndroidRuntime( 8119): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8119): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8119): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596238, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 3800): callback: 3596238, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 3800): Banner AD Resumed",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":392,\"height\":61}",
+   "I/Ads     ( 3800): This request is sent from a test device.",
+   "I/Ads     ( 7613): JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1110)",
+   "I/Ads     ( 7613): SDK version: afma-sdk-a-v262180000.262180000.0",
+   "I/Ads     ( 7613): HTTP timeout: 60000 milliseconds.",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdLoaded",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":392,\"height\":61}",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdImpression",
+   "D/Capacitor/AdMob( 3800): No listeners found for event bannerAdImpression",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdPaid",
+   "D/Capacitor/AdMob( 3800): No listeners found for event bannerAdPaid",
+   "D/AndroidRuntime( 8276): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8276): Using default boot image",
+   "I/AndroidRuntime( 8276): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8276): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8276): Shutting down VM",
+   "D/AndroidRuntime( 8295): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8295): Using default boot image",
+   "I/AndroidRuntime( 8295): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8295): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8295): Shutting down VM",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596239, pluginId: AdMob, methodName: hideBanner",
+   "V/Capacitor( 3800): callback: 3596239, pluginId: AdMob, methodName: hideBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":0,\"height\":0}",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 3800): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 3800): To native (Capacitor plugin): callbackId: 3596240, pluginId: AdMob, methodName: resumeBanner",
+   "V/Capacitor( 3800): callback: 3596240, pluginId: AdMob, methodName: resumeBanner, methodData: {}",
+   "V/Capacitor/AdMob( 3800): Notifying listeners for event bannerAdSizeChanged",
+   "D/Capacitor/AdMob|BannerExecutor( 3800): Banner AD Resumed",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 3800): File:  - Line 334 - Msg: {\"width\":392,\"height\":61}",
+   "D/Capacitor( 8403): Registering plugin instance: AdMob",
+   "E/Capacitor/Console( 8403): File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')",
+   "E/Capacitor/Console( 8403): File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "I/Capacitor/Console( 8403): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "I/Capacitor/Console( 8403): File:  - Line 334 - Msg: undefined",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "I/Capacitor/Console( 8403): File:  - Line 334 - Msg: {\"bannerAdUnitId\":\"ca-app-pub-3940256099942544/9214589741\"}",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "I/Capacitor/Console( 8403): File:  - Line 350 - Msg: [object Object]",
+   "V/Capacitor/Plugin( 8403): To native (Capacitor plugin): callbackId: 29328558, pluginId: AdMob, methodName: addListener",
+   "V/Capacitor( 8403): callback: 29328558, pluginId: AdMob, methodName: addListener, methodData: {\"eventName\":\"bannerAdLoaded\"}",
+   "V/Capacitor/Plugin( 8403): To native (Capacitor plugin): callbackId: 29328559, pluginId: AdMob, methodName: addListener",
+   "V/Capacitor( 8403): callback: 29328559, pluginId: AdMob, methodName: addListener, methodData: {\"eventName\":\"bannerAdSizeChanged\"}",
+   "V/Capacitor/Plugin( 8403): To native (Capacitor plugin): callbackId: 29328560, pluginId: AdMob, methodName: addListener",
+   "V/Capacitor( 8403): callback: 29328560, pluginId: AdMob, methodName: addListener, methodData: {\"eventName\":\"bannerAdFailedToLoad\"}",
+   "V/Capacitor/Plugin( 8403): To native (Capacitor plugin): callbackId: 29328561, pluginId: AdMob, methodName: requestConsentInfo",
+   "V/Capacitor( 8403): callback: 29328561, pluginId: AdMob, methodName: requestConsentInfo, methodData: {}",
+   "D/UserMessagingPlatform( 8403): Stored info not exists: IDFA_freqCapNumViews",
+   "D/UserMessagingPlatform( 8403): Stored info not exists: UMP_CoMoAdStoragePurposeConsentStatus",
+   "D/UserMessagingPlatform( 8403): Stored info not exists: UMP_CoMoAnalyticsStoragePurposeConsentStatus",
+   "D/UserMessagingPlatform( 8403): Stored info not exists: IABTCF_TCString",
+   "D/UserMessagingPlatform( 8403): Stored info not exists: UMP_CoMoAdPersonalizationPurposeConsentStatus",
+   "D/UserMessagingPlatform( 8403): Stored info not exists: UMP_CoMoAdUserDataPurposeConsentStatus",
+   "D/UserMessagingPlatform( 8403): Stored info not exists: IABTCF_AddtlConsent",
+   "D/UserMessagingPlatform( 8403): Stored info not exists: IABTCF_idfaFlowControl",
+   "W/UserMessagingPlatform( 8403): Metrics reporting URL is not set yet.",
+   "W/UserMessagingPlatform( 8403): Error making request.",
+   "D/Capacitor( 8403): Sending plugin error: {\"save\":false,\"callbackId\":\"29328561\",\"pluginId\":\"AdMob\",\"methodName\":\"requestConsentInfo\",\"success\":false,\"error\":{\"message\":\"Error making request.\"}}",
+   "E/Capacitor/Console( 8403): File:  - Line 331 - Msg: [object Object]",
+   "D/AndroidRuntime( 8499): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8499): Using default boot image",
+   "I/AndroidRuntime( 8499): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8499): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8499): Shutting down VM",
+   "D/AndroidRuntime( 8518): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8518): Using default boot image",
+   "I/AndroidRuntime( 8518): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8518): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8518): Shutting down VM",
+   "D/AndroidRuntime( 8558): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8558): Using default boot image",
+   "I/AndroidRuntime( 8558): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8558): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8558): Shutting down VM",
+   "D/AndroidRuntime( 8578): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<",
+   "I/AndroidRuntime( 8578): Using default boot image",
+   "I/AndroidRuntime( 8578): Leaving lock profiling enabled",
+   "D/AndroidRuntime( 8578): Calling main entry com.android.commands.uiautomator.Launcher",
+   "D/AndroidRuntime( 8578): Shutting down VM"
+  ],
+  "js_errors": [
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+   "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+   "console.error: Object"
+  ]
+ },
+ "results": [
+  {
+   "check": "no ad while the first-run walkthrough is open",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": true,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ]
+   }
+  },
+  {
+   "check": "consent check answers",
+   "ok": true,
+   "detail": {
+    "result": {
+     "status": "NOT_REQUIRED",
+     "isConsentFormAvailable": true,
+     "canRequestAds": true,
+     "privacyOptionsRequirementStatus": "REQUIRED"
+    },
+    "adUnit": {
+     "bannerAdUnitId": "ca-app-pub-3940256099942544/9214589741"
+    }
+   }
+  },
+  {
+   "check": "banner appears on Prices",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "webviews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       136,
+       1080,
+       2274
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       136,
+       1080,
+       2276
+      ],
+      "text": "Cardstead | Pokémon card prices in CA$ and Canadian restock ",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     }
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.view.View",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "",
+      "desc": "You've loaded a test ad from AdMob. Way to go!"
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "You've loaded a test ad from",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "banner is above the tab bar and does not cover it",
+   "ok": false,
+   "detail": {
+    "dockTopPx": 2078.000015258789,
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.view.View",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "",
+      "desc": "You've loaded a test ad from AdMob. Way to go!"
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "You've loaded a test ad from",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ],
+    "gapCss": 12.363641912286932,
+    "topInsideShelfCss": -674.6363691850142
+   }
+  },
+  {
+   "check": "banner on Sets",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "sets",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.view.View",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "",
+      "desc": "You've loaded a test ad from AdMob. Way to go!"
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "You've loaded a test ad from",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "no banner on #/settings",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "settings",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/help",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "help",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/drops",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "restock",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/watchlist",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "mycards",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no banner on #/packs",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "packs",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "banner returns on Prices",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.view.View",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "",
+      "desc": "You've loaded a test ad from AdMob. Way to go!"
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "You've loaded a test ad from",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "no banner with the keyboard open, back after",
+   "ok": true,
+   "detail": {
+    "keyboard": true,
+    "open": {
+     "hasAd": false,
+     "block": "",
+     "dockVar": "",
+     "dockTop": 0,
+     "dockHeight": 0,
+     "innerH": 499,
+     "innerW": 393,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    },
+    "closed": {
+     "hasAd": true,
+     "block": "81px",
+     "dockVar": "72px",
+     "dockTop": 706.1818237304688,
+     "dockHeight": 72,
+     "innerH": 778,
+     "innerW": 393,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    }
+   }
+  },
+  {
+   "check": "no banner sideways, back upright",
+   "ok": true,
+   "detail": {
+    "side": {
+     "hasAd": false,
+     "block": "",
+     "dockVar": "",
+     "dockTop": 0,
+     "dockHeight": 0,
+     "innerH": 345,
+     "innerW": 802,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    },
+    "sideAds": [],
+    "upright": {
+     "hasAd": true,
+     "block": "81px",
+     "dockVar": "72px",
+     "dockTop": 706.1818237304688,
+     "dockHeight": 72,
+     "innerH": 778,
+     "innerW": 393,
+     "dpr": 2.75,
+     "page": "prices",
+     "tour": false,
+     "privacyButton": true,
+     "plugins": [
+      "AdConfig",
+      "AdMob"
+     ]
+    },
+    "uprightAds": [
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2043
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.webkit.WebView",
+      "bounds": [
+       0,
+       1876,
+       1078,
+       2044
+      ],
+      "text": "",
+      "desc": ""
+     },
+     {
+      "class": "android.view.View",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "",
+      "desc": "You've loaded a test ad from AdMob. Way to go!"
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "text": "You've loaded a test ad from",
+      "desc": ""
+     },
+     {
+      "class": "android.widget.TextView",
+      "bounds": [
+       464,
+       1876,
+       613,
+       1932
+      ],
+      "text": "Test Ad",
+      "desc": ""
+     }
+    ]
+   }
+  },
+  {
+   "check": "rotate three more times with the ad on screen",
+   "ok": true,
+   "detail": {
+    "runs": [
+     {
+      "rotation": 1,
+      "device": "device",
+      "pid": "3800",
+      "state": {
+       "hasAd": false,
+       "block": "",
+       "dockVar": "",
+       "dockTop": 0,
+       "dockHeight": 0,
+       "innerH": 345,
+       "innerW": 802,
+       "dpr": 2.75,
+       "page": "prices",
+       "tour": false,
+       "privacyButton": true,
+       "plugins": [
+        "AdConfig",
+        "AdMob"
+       ]
+      },
+      "ads": 0
+     },
+     {
+      "rotation": 0,
+      "device": "device",
+      "pid": "3800",
+      "state": {
+       "hasAd": true,
+       "block": "81px",
+       "dockVar": "72px",
+       "dockTop": 706.1818237304688,
+       "dockHeight": 72,
+       "innerH": 778,
+       "innerW": 393,
+       "dpr": 2.75,
+       "page": "prices",
+       "tour": false,
+       "privacyButton": true,
+       "plugins": [
+        "AdConfig",
+        "AdMob"
+       ]
+      },
+      "ads": 5
+     },
+     {
+      "rotation": 1,
+      "device": "device",
+      "pid": "3800",
+      "state": {
+       "hasAd": false,
+       "block": "",
+       "dockVar": "",
+       "dockTop": 0,
+       "dockHeight": 0,
+       "innerH": 345,
+       "innerW": 802,
+       "dpr": 2.75,
+       "page": "prices",
+       "tour": false,
+       "privacyButton": true,
+       "plugins": [
+        "AdConfig",
+        "AdMob"
+       ]
+      },
+      "ads": 0
+     },
+     {
+      "rotation": 0,
+      "device": "device",
+      "pid": "3800",
+      "state": {
+       "hasAd": true,
+       "block": "81px",
+       "dockVar": "72px",
+       "dockTop": 706.1818237304688,
+       "dockHeight": 72,
+       "innerH": 778,
+       "innerW": 393,
+       "dpr": 2.75,
+       "page": "prices",
+       "tour": false,
+       "privacyButton": true,
+       "plugins": [
+        "AdConfig",
+        "AdMob"
+       ]
+      },
+      "ads": 5
+     },
+     {
+      "rotation": 1,
+      "device": "device",
+      "pid": "3800",
+      "state": {
+       "hasAd": false,
+       "block": "",
+       "dockVar": "",
+       "dockTop": 0,
+       "dockHeight": 0,
+       "innerH": 345,
+       "innerW": 802,
+       "dpr": 2.75,
+       "page": "prices",
+       "tour": false,
+       "privacyButton": true,
+       "plugins": [
+        "AdConfig",
+        "AdMob"
+       ]
+      },
+      "ads": 0
+     },
+     {
+      "rotation": 0,
+      "device": "device",
+      "pid": "3800",
+      "state": {
+       "hasAd": true,
+       "block": "81px",
+       "dockVar": "72px",
+       "dockTop": 706.1818237304688,
+       "dockHeight": 72,
+       "innerH": 778,
+       "innerW": 393,
+       "dpr": 2.75,
+       "page": "prices",
+       "tour": false,
+       "privacyButton": true,
+       "plugins": [
+        "AdConfig",
+        "AdMob"
+       ]
+      },
+      "ads": 5
+     }
+    ]
+   }
+  },
+  {
+   "check": "home and back keeps the app running",
+   "ok": true,
+   "detail": {
+    "hasAd": true,
+    "block": "81px",
+    "dockVar": "72px",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": true,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "pid": "3800"
+   }
+  },
+  {
+   "check": "offline: no banner and no empty strip",
+   "ok": true,
+   "detail": {
+    "hasAd": false,
+    "block": "",
+    "dockVar": "",
+    "dockTop": 706.1818237304688,
+    "dockHeight": 72,
+    "innerH": 778,
+    "innerW": 393,
+    "dpr": 2.75,
+    "page": "prices",
+    "tour": false,
+    "privacyButton": false,
+    "plugins": [
+     "AdConfig",
+     "AdMob"
+    ],
+    "adViews": []
+   }
+  },
+  {
+   "check": "no crash",
+   "ok": true,
+   "detail": {
+    "fatal": []
+   }
+  }
+ ],
+ "js_errors": [
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+  "console.error: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')\n    at <anonymous>:2:28",
+  "console.error: Object"
+ ]
+}
