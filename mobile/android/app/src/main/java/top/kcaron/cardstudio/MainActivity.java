@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Plugins of this app have to be registered before the bridge starts.
         registerPlugin(AppReviewPlugin.class);
+        registerPlugin(AdConfigPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

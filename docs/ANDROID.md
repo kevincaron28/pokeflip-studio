@@ -74,6 +74,7 @@ Note: the sign-in link must be opened on the same phone that has the app install
 |---|---|---|
 | Back button | `App.backButton`: closes an open dialog → drawer → previous page → Prices; on the first page, “Press Back again to exit” | `tests/play-feedback.test.cjs` |
 | Keyboard | `adjustResize`; the bottom bar and floating buttons hide and the field stays in view (`mobile-experience.js`) | check on a phone |
+| Banner ad | `@capacitor-community/admob`, `web-overlay/native-ads.js`, `AdConfigPlugin.java`: see "Ads" below | app only; check on a phone |
 | Share | `@capacitor/share` (Settings → Share Cardstead, and Share on a product or set) | check on a phone |
 | Rating | Rate button opens the Play Store page; Google's in-app card is requested once, after a first saved alert (`AppReviewPlugin.java`) | only shows for an app installed from Google Play |
 | Status and navigation bars | follow the phone’s theme: `#fafafa` with dark icons in light mode, `#111a2e` with light icons in dark mode (`res/values*/colors.xml`, `MainActivity.java`); the app’s pages stay dark | don’t set a bar style from the page |
@@ -81,6 +82,17 @@ Note: the sign-in link must be opened on the same phone that has the app install
 | Restock alerts | `@capacitor/local-notifications` (local only, from checks the user records in the app) | no server push; app is not polling retailers in the background |
 | Offline | all assets in the APK; card lookup, TCGdex prices and cloud sync need the network | |
 | Backup | `allowBackup=false` so inventory is not copied into Google auto-backup; use the app's JSON export or cloud sync | |
+
+## Ads
+
+Android app only. `build-web.mjs` adds `web-overlay/native-ads.js` to `mobile/www`; the website and PWA load no ad code.
+
+- **Where:** one adaptive banner above the bottom tab bar on **Prices** (with search) and **Sets**. It is an allow list, so every other screen has none: product pages and Drops (store and Amazon links), eBay deals, calendar, Pack value, Watchlist, Settings (sign-in), Help. Hidden under any dialog (privacy policy, report, walkthrough, store comparison), the card sheet, the menu and the keyboard, and on screens less than 560 px high.
+- **Space:** reserved while the banner loads or shows, with 8 px above it and 12 px between it and the tab bar. When nothing loads, the space is removed; it tries again after 60 seconds.
+- **Consent:** Google UMP first (`requestConsentInfo`, then the form where required). The ads SDK starts only if ads may be requested. Non-personalized (`npa`) unless the form has been answered; Google's SDK then applies the answer. Content rating at most **T**. Settings shows **Ad privacy choices** when Google requires it.
+- **IDs:** AdMob app ID in `AndroidManifest.xml`; banner unit per build type in `app/build.gradle` (**debug: Google's sample unit; release: the real one**). Never tap real ads; register your phone as a test device in AdMob.
+- **Needs in AdMob:** a published consent message (Privacy & messaging). If the consent check fails, no ad is requested.
+- **Release steps for Play:** [play/ads-release.md](play/ads-release.md).
 
 ## Verification status (honest)
 
