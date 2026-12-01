@@ -1,0 +1,7 @@
+2978 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -avd check -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+List of devices attached
+emulator-5554	device
+
+               total        used        free      shared  buff/cache   available
+Mem:           15701        5080        2426          48        8581       10621
+Swap:              0           0           0
