@@ -1,0 +1,49 @@
+== no ad while the first-run walkthrough is open
+{"check": "no ad while the first-run walkthrough is open", "ok": true, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "prices", "tour": true, "privacyButton": false, "plugins": ["AdConfig", "AdMob"]}}
+== consent check answers
+{"check": "consent check answers", "ok": false, "detail": {"result": {"error": "Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-6948243189424271~2234980669`."}, "adUnit": {"bannerAdUnitId": "ca-app-pub-3940256099942544/9214589741"}}}
+== banner appears on Prices
+{"check": "banner appears on Prices", "ok": false, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "prices", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "webviews": [{"class": "android.webkit.WebView", "bounds": [0, 136, 1080, 2274], "text": "", "desc": ""}, {"class": "android.webkit.WebView", "bounds": [0, 136, 1080, 2276], "text": "Cardstead | Pok\u00e9mon card prices in CA$ and Canadian restock ", "desc": ""}], "adViews": []}}
+== banner is above the tab bar and does not cover it
+{"check": "banner is above the tab bar and does not cover it", "ok": false, "detail": {"dockTopPx": 2078.000015258789, "adViews": []}}
+== banner on Sets
+{"check": "banner on Sets", "ok": false, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "sets", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "adViews": []}}
+== no banner on #/settings
+{"check": "no banner on #/settings", "ok": true, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "settings", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "adViews": []}}
+== no banner on #/help
+{"check": "no banner on #/help", "ok": true, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "help", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "adViews": []}}
+== no banner on #/drops
+{"check": "no banner on #/drops", "ok": true, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "restock", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "adViews": []}}
+== no banner on #/watchlist
+{"check": "no banner on #/watchlist", "ok": true, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "mycards", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "adViews": []}}
+== no banner on #/packs
+{"check": "no banner on #/packs", "ok": true, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "packs", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "adViews": []}}
+== banner returns on Prices
+{"check": "banner returns on Prices", "ok": false, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "prices", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "adViews": []}}
+== no banner with the keyboard open, back after
+{"check": "no banner with the keyboard open, back after", "ok": false, "detail": {"keyboard": true, "open": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 0, "dockHeight": 0, "innerH": 499, "innerW": 393, "dpr": 2.75, "page": "prices", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"]}, "closed": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "prices", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"]}}}
+== no banner sideways, back upright
+{"check": "no banner sideways, back upright", "ok": false, "detail": {"side": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 0, "dockHeight": 0, "innerH": 345, "innerW": 802, "dpr": 2.75, "page": "prices", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"]}, "sideAds": [], "upright": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "prices", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"]}, "uprightAds": []}}
+== home and back keeps the app running
+{"check": "home and back keeps the app running", "ok": false, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "prices", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "pid": "3850"}}
+== offline: no banner and no empty strip
+{"check": "offline: no banner and no empty strip", "ok": true, "detail": {"hasAd": false, "block": "", "dockVar": "", "dockTop": 706.1818237304688, "dockHeight": 72, "innerH": 778, "innerW": 393, "dpr": 2.75, "page": "prices", "tour": false, "privacyButton": false, "plugins": ["AdConfig", "AdMob"], "adViews": []}}
+== no crash
+{"check": "no crash", "ok": true, "detail": {"fatal": []}}
+8/16 checks passed
+PASS no ad while the first-run walkthrough is open
+FAIL consent check answers
+FAIL banner appears on Prices
+FAIL banner is above the tab bar and does not cover it
+FAIL banner on Sets
+PASS no banner on #/settings
+PASS no banner on #/help
+PASS no banner on #/drops
+PASS no banner on #/watchlist
+PASS no banner on #/packs
+FAIL banner returns on Prices
+FAIL no banner with the keyboard open, back after
+FAIL no banner sideways, back upright
+FAIL home and back keeps the app running
+PASS offline: no banner and no empty strip
+PASS no crash
