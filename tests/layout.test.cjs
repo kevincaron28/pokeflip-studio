@@ -13,7 +13,7 @@ test('the footer shows the version in package.json',()=>{
   assert.match(html,new RegExp('class="footer">Cardstead '+major+'\\.'+minor+' ·'));
 });
 test('the Drops page says what alerts really do',()=>{
-  assert.match(html,/<section id="restock"[^>]*><h1 data-i18n="nav.drops">Drops<\/h1>/);
+  assert.match(html,/<section id="restock"[^>]*><h1><span data-i18n="nav.drops">Drops<\/span> <span class="beta-badge" data-i18n="feed.beta">Beta<\/span><\/h1>/);
   assert.doesNotMatch(html,/Restock Watch|does not monitor inventory while closed|genuine always-on/);
   assert.match(html,/never guarantee stock/);
 });
@@ -35,4 +35,13 @@ test('the Discord panel stays hidden until there is a real invite or a linked ac
 test('empty-state pictures exist and are cached with the app',()=>{
   const sw=read('sw.js');
   for(const n of ['deals','lots','watches']){const f='assets/empty/empty-'+n+'.webp';assert.ok(fs.existsSync(f),f);assert.ok(sw.includes("'./"+f+"'"),f)}
+});
+test('Drops are labelled beta in both languages, and the paused line reads naturally',()=>{
+  const ui=fs.readFileSync('ui-i18n.js','utf8');
+  assert.match(ui,/'feed\.beta':'Beta'/);assert.match(ui,/'feed\.beta':'Bêta'/);
+  assert.doesNotMatch(ui,/since \$\{when\}|depuis \$\{when\}/);
+  assert.match(fs.readFileSync('restock-feed.js','utf8'),/feed\.betaNote/);
+});
+test('the eBay notice speaks to visitors, not to the site owner',()=>{
+  assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g,''),/EBAY_CLIENT_ID|docs\/EBAY-SETUP\.md/);
 });

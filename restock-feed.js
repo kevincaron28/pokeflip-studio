@@ -95,9 +95,9 @@ function draw(){
  const when=feed.checkedAt?ago(feed.checkedAt,now,locale()):'';
  const line=state==='live'||state==='thin'?t('feed.'+state,when,feed.shops,feed.total):state==='paused'?t('feed.paused',when):t('feed.never');
  el.hidden=false;
- el.innerHTML=`<h2>${esc(t('feed.title'))}</h2><p class="${state==='live'?'note':'feed-paused'}" role="status">${esc(line)}</p>
+ el.innerHTML=`<h2>${esc(t('feed.title'))}</h2><p class="note">${esc(t('feed.betaNote'))}</p><p class="${state==='live'?'note':'feed-paused'}" role="status">${esc(line)}</p>
   <label class="checkline"><input type="checkbox" id="feedMine"${only?' checked':''}> ${esc(t('feed.mine'))}</label>
-  ${list.length?`<ul class="feed-list">${list.slice(0,shown).map(x=>row(x,now)).join('')}</ul>`:`<p class="empty">${esc(t(only&&feed.items.length?'feed.noneMine':'feed.none'))}</p>`}
+  ${list.length?`<ul class="feed-list">${list.slice(0,shown).map(x=>row(x,now)).join('')}</ul>`:`<div class="empty empty-art"><img src="./assets/empty/empty-shelf.svg" alt="" width="112" height="112" loading="lazy"><p>${esc(t(only&&feed.items.length?'feed.noneMine':'feed.none'))}</p></div>`}
   ${list.length>shown?`<p><button type="button" class="btn" data-feed-more>${esc(t('feed.more',list.length-shown))}</button></p>`:''}
   <p class="note">${esc(t('feed.note'))}</p>`;
 }

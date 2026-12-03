@@ -8,7 +8,7 @@
  * original text back. Saved data is never touched: only what is on screen. Newer screens use ui-i18n.js. */
 (function(root){
 'use strict';
-const ATTRS=['placeholder','aria-label','title','alt'];
+const ATTRS=['placeholder','aria-label','title','alt','data-label'];
 const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','CODE','PRE','NOSCRIPT','svg']);
 // Screens built bilingual (ui-i18n.js) translate themselves.
 const OWN='[data-i18n],[data-no-translate],#home,#prices,#product,#compareDialog';
