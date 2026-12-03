@@ -8,11 +8,16 @@ test('the feed keeps only rows with a name, a shop, a safe link and a time, newe
     {...item,url:'javascript:alert(1)'},{...item,url:'http://a.example.ca/'},{...item,seen_at:'soon'},{...item,name:''},null]});
   assert.deepStrictEqual(got.items.map(x=>x.name),['Newer','Box']);
   assert.equal(got.items[0].price,null);assert.equal(got.items[0].image,null);assert.equal(got.items[0].inStock,false);
-  assert.equal(got.items[1].price,199.99);assert.equal(got.shops,41);assert.equal(got.checkedAt,Date.parse('2026-11-26T11:55:00Z'));
+  assert.equal(got.items[1].price,199.99);assert.equal(got.shops,41);assert.equal(got.total,0,'no total from an older database function');assert.equal(got.checkedAt,Date.parse('2026-11-26T11:55:00Z'));
+  assert.equal(F.clean({checked_at:null,shops_checked:12,shops_total:'99',items:[]}).total,99);
+  assert.equal(F.clean({checked_at:null,shops_checked:12,shops_total:5,items:[]}).total,0,'a total under the count read is ignored');
   for(const bad of [null,{},{items:null},'x',{message:'Could not find the function'}])assert.equal(F.clean(bad),null);
 });
-test('stopped checks are called paused, never live',()=>{
+test('stopped checks are called paused, never live; a few shops read out of many is called thin',()=>{
   assert.equal(F.status(now-5*60000,now),'live');
+  assert.equal(F.status(now-5*60000,now,1,99),'thin','one shop read in the hour is not "live" (audit 3 December 2026)');
+  assert.equal(F.status(now-5*60000,now,49,99),'thin');assert.equal(F.status(now-5*60000,now,50,99),'live');
+  assert.equal(F.status(now-31*60000,now,99,99),'paused');
   assert.equal(F.status(now-31*60000,now),'paused');
   assert.equal(F.status(null,now),'never');
   assert.equal(F.ago(now-3*60000,now,'en-CA'),'3 minutes ago');
@@ -43,4 +48,14 @@ test('typical prices come only from shops with stock that answered lately, three
   const sql=fs.readFileSync('migrations/009-shop-prices.sql','utf8');
   assert.match(sql,/s\.in_stock and s\.price_cad > 0/);assert.match(sql,/having count\(\*\) >= 3/);
   assert.doesNotMatch(sql.replace(/^--.*$/gm,''),/reporter|discord|auth\.|user_id|disable row level/i);
+});
+test('coverage (migration 010): only a successful read moves checked_at, and the feed says N of the shops tried',()=>{
+  const sql=fs.readFileSync('migrations/010-shop-read-coverage.sql','utf8');
+  assert.match(sql,/'checked_at', \(select max\(last_read_at\) from public\.shop_check_state\)/);
+  assert.match(sql,/'shops_checked', \(select count\(\*\) from public\.shop_check_state where last_read_at > now\(\) - interval '1 hour'\)/);
+  assert.match(sql,/'shops_total'/);
+  assert.match(sql,/last_read_at = case when p_row \? 'last_read_at' then excluded\.last_read_at else s\.last_read_at end/,'a save without last_read_at (a refusal) keeps it');
+  assert.match(sql,/perform public\.checker_auth\(p_key\);/);assert.match(sql,/e\.source = 'shop_check' and e\.seller = 'store'/);
+  assert.doesNotMatch(sql.replace(/^--.*$/gm,''),/reporter|discord|auth\.|user_id|disable row level/i);
+  assert.match(sql,/revoke all on function public\.checker_save_state\(text, jsonb\) from public, authenticated/);
 });

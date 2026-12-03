@@ -14,7 +14,7 @@ limit, low priority).
 
 **What runs:** the same checker code as the Supabase function (`supabase/functions/_shared/shop-checker.mjs`): public
 storefront data only, a named User-Agent, ETags, back-off after 403/429, in-stock changes confirmed on the product page
-before any alert. Every 2 minutes, it reads the shops that are due (each about every 4 to 5 minutes), 3 at a time.
+before any alert. Every 2 minutes, it reads the shops that are due (each every 15 minutes or more), one at a time about 10 seconds apart, with the same shared one-hour back-off after repeated 429s; code comes only from `checker-vX.Y.Z` release tags.
 
 **No Supabase secret on the VM.** It uses the public key (the website already ships it) plus its own **checker key**.
 Supabase makes the key once (`checker_new_key`, SQL Editor only), shows it once, and stores only its SHA-256. The owner

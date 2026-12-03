@@ -1,6 +1,7 @@
 /* Recent restocks: what Cardstead's own shop checks saw at Canadian shops in the last 7 days, for everyone,
  * no account needed. Reads one public database function (migrations/008-restock-feed.sql) when the Drops page is
- * opened. Says plainly when the checks have stopped, so an old list never looks live.
+ * opened. Says plainly when the checks have stopped, so an old list never looks live, and how many of the shops being
+ * checked were read in the past hour (each shop's last successful read; migrations/010-shop-read-coverage.sql).
  * Typical asking price (migrations/009-shop-prices.sql): the middle price among 3 or more shops with stock, in CA$,
  * shown on a sealed product's page and next to each restock. Asking prices, never sales. */
 (function(root){'use strict';
@@ -23,10 +24,15 @@ function clean(data){
    image:https(r.image)?r.image:null});
  }
  items.sort((a,b)=>b.seen-a.seen);
- return {checkedAt:when(data.checked_at),shops:Math.max(0,Number(data.shops_checked)||0),items};
+ const shops=Math.max(0,Math.floor(Number(data.shops_checked))||0),total=Math.max(0,Math.floor(Number(data.shops_total))||0);
+ return {checkedAt:when(data.checked_at),shops,total:total>=shops?total:0,items};
 }
-/** 'live' when a shop was read in the last half hour, else 'paused' (or 'never'). Pure. */
-function status(checkedAt,now){if(!checkedAt)return 'never';return now-checkedAt<=STALE_MIN*60000?'live':'paused'}
+/** 'paused' when no shop was read in the last half hour (or 'never'); 'thin' when fewer than half of the shops being
+ *  checked were read in the past hour (total unknown: never thin); else 'live'. Pure. */
+function status(checkedAt,now,shops=0,total=0){
+ if(!checkedAt)return 'never';if(now-checkedAt>STALE_MIN*60000)return 'paused';
+ return total>0&&shops*2<total?'thin':'live';
+}
 /** "3 minutes ago" in the language shown. Pure. */
 function ago(then,now,locale){
  const s=Math.max(0,Math.round((now-then)/1000)),f=new Intl.RelativeTimeFormat(locale,{numeric:'auto'});
@@ -84,9 +90,10 @@ function row(x,now){
 }
 function draw(){
  const el=panel();if(!el||!feed)return;
- const now=Date.now(),state=status(feed.checkedAt,now),only=mine(),P=root.CardsteadStorePrefs;
+ const now=Date.now(),state=status(feed.checkedAt,now,feed.shops,feed.total),only=mine(),P=root.CardsteadStorePrefs;
  const list=only&&P?feed.items.filter(x=>P.hostOn(x.store)):feed.items;
- const line=state==='live'?t('feed.live',ago(feed.checkedAt,now,locale()),feed.shops):state==='paused'?t('feed.paused',ago(feed.checkedAt,now,locale())):t('feed.never');
+ const when=feed.checkedAt?ago(feed.checkedAt,now,locale()):'';
+ const line=state==='live'||state==='thin'?t('feed.'+state,when,feed.shops,feed.total):state==='paused'?t('feed.paused',when):t('feed.never');
  el.hidden=false;
  el.innerHTML=`<h2>${esc(t('feed.title'))}</h2><p class="${state==='live'?'note':'feed-paused'}" role="status">${esc(line)}</p>
   <label class="checkline"><input type="checkbox" id="feedMine"${only?' checked':''}> ${esc(t('feed.mine'))}</label>

@@ -19,7 +19,7 @@ def item(name, host, **k):
     return {"name": name, "lang": "EN", "store": host, "store_name": "Shop " + name, "city": "Calgary", "url": f"https://{host}/products/x",
             "price_cad": 59.99, "in_stock": True, "seen_at": ago(hours=2), "market_cad": 48.5, "market_as_of": "2026-11-25", "image": None, **k}
 # A Canada-wide online shop is followed by default; an Alberta local shop is not for a new Québec user.
-FEED = {"checked_at": ago(minutes=3), "shops_checked": 41, "items": [
+FEED = {"checked_at": ago(minutes=3), "shops_checked": 41, "shops_total": 45, "items": [
     item("Followed <b>box</b>", "shopverse.com"), item("Far away tin", "bentogaming.ca", in_stock=False, seen_at=ago(hours=1))]}
 try:
     with sync_playwright() as p:
@@ -54,7 +54,7 @@ try:
         answer.update(status=200, body=FEED); drops()
         panel = page.locator("#restockFeed"); panel.wait_for(timeout=10000)
         text = panel.inner_text()
-        assert "Shops last checked 3 minutes ago (41 in the past hour)." in text, text
+        assert "41 of 45 shops read in the past hour (last read 3 minutes ago)." in text, text
         assert "Followed <b>box</b>" in text and "Far away tin" not in text, text
         assert "Shop price $59.99" in text and "TCGplayer market price $48.50" in text and "Seen in stock 2 hours ago" in text, text
         page.locator("#restockFeed .feed-verdict.above").wait_for(timeout=10000)
@@ -65,7 +65,14 @@ try:
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), "sideways scroll at 320 px"
         page.evaluate("CardsteadI18n.set('fr')")
         text = panel.inner_text()
-        assert "Arrivages récents" in text and "Boutiques vérifiées il y a 3 minutes" in text and "Épuisé" in text, text
+        assert "Arrivages récents" in text and "41 boutiques sur 45 lues dans la dernière heure (dernière lecture il y a 3 minutes)" in text and "Épuisé" in text, text
+
+        # A few shops read out of many is not shown as live.
+        page.evaluate("CardsteadI18n.set('en')")
+        answer.update(body={**FEED, "shops_checked": 3, "shops_total": 99}); drops()
+        page.locator("#restockFeed .feed-paused").wait_for(timeout=10000)
+        assert "Only 3 of 99 shops could be read in the past hour" in page.locator("#restockFeed .feed-paused").inner_text()
+        page.evaluate("CardsteadI18n.set('fr')")
 
         # Stopped checks are said plainly.
         answer.update(body={**FEED, "checked_at": ago(hours=6), "shops_checked": 0}); drops()

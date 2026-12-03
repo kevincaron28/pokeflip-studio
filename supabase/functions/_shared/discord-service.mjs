@@ -49,7 +49,7 @@ export function service(deps) {
     const g = await guild();
     const key = C.postKey(e);
     const prev = await store.getPost(key);
-    const plan = C.planAlert(e, prev, now());
+    const plan = C.planAlert(e, prev, now(), { knownAt: C.knownAt(raw) });
     if (plan.action === 'skip') return `skipped: ${plan.reason}`;
     const opts = { roleIds: g.roles, siteUrl: env.CARDSTEAD_URL, amazonTag: e.chain_key === 'amazon-ca' ? await amazonTag() : null, now: now() };
     const t = new Date(now()).toISOString();
@@ -62,11 +62,13 @@ export function service(deps) {
     if (!channelId) return `rejected: no channel #${C.channelFor(e)} (run setup)`;
     const id = deps.uuid();
     const msg = await discord.send(channelId, C.alertMessage(e, 'live', { ...opts, postId: id, ping: plan.ping }));
-    await store.upsertPost({
-      id, key, channel_id: channelId, message_id: msg.id, state: 'live', posted_at: t, last_seen_at: t,
-      pinged_at: plan.ping ? t : prev?.pinged_at || null, first_seen_at: e.first_seen_at, store_name: e.store_name,
-      wasnt_there: 0, reporter_id: e.reporter_id, event: e,
-    });
+    try {
+      await store.upsertPost({
+        id, key, channel_id: channelId, message_id: msg.id, state: 'live', posted_at: t, last_seen_at: t,
+        pinged_at: plan.ping ? t : prev?.pinged_at || null, first_seen_at: e.first_seen_at, store_name: e.store_name,
+        wasnt_there: 0, reporter_id: e.reporter_id, event: e,
+      });
+    } catch (err) { err.noRetry = true; err.message = `posted, but not saved: ${err.message}`; throw err; } // a retry would post twice
     let dms = 0;
     if (plan.ping) dms = await directMessages(e, opts);
     return `posted: ${plan.reason}${plan.ping ? ', pinged' : ''}${dms ? `, ${dms} DM(s)` : ''}`;
@@ -91,9 +93,15 @@ export function service(deps) {
     const events = (await store.newEvents(50)) || [];
     const out = [];
     for (const ev of events) {
-      let outcome;
-      try { outcome = await publishEvent(ev); } catch (err) { outcome = `error: ${err.message}`; }
-      await store.markEvent(ev.id, outcome, now());
+      let outcome, retry = false;
+      try { outcome = await publishEvent(ev); } catch (err) {
+        // A failed post (Discord outage, rate limit, missing permission) stays queued and is tried again on the next
+        // tick, up to MAX_TRIES; by then a sighting older than 30 minutes is skipped instead of announced late.
+        const tries = C.triesSoFar(ev.discord_outcome) + 1;
+        retry = !err.noRetry && tries < C.MAX_TRIES;
+        outcome = retry ? `retry ${tries}: ${err.message}` : `error after ${tries} ${tries === 1 ? 'try' : 'tries'}: ${err.message}`;
+      }
+      if (retry) await store.retryEvent(ev.id, outcome); else await store.markEvent(ev.id, outcome, now());
       out.push({ id: ev.id, outcome });
     }
     return out;

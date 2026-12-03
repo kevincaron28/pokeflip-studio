@@ -15,6 +15,8 @@ export function supabaseStore({ url, serviceKey, fetch: f = globalThis.fetch }) 
   const one = (rows) => (Array.isArray(rows) ? rows[0] || null : rows);
   return {
     newEvents: (limit = 50) => q('GET', `/drop_events?processed_at=is.null&order=created_at.asc&limit=${limit}`),
+    /** Leaves the event queued (processed_at stays empty) and records why, for the next try. */
+    retryEvent: (id, outcome) => q('PATCH', `/drop_events?id=eq.${e(id)}`, { discord_outcome: String(outcome).slice(0, 200) }),
     markEvent: (id, outcome, now) => q('PATCH', `/drop_events?id=eq.${e(id)}`, { processed_at: new Date(now).toISOString(), discord_outcome: String(outcome).slice(0, 200) }),
     insertEvent: (ev) => q('POST', '/drop_events?on_conflict=event_key', ev, 'resolution=ignore-duplicates,return=minimal'),
     getPost: async (key) => one(await q('GET', `/discord_posts?key=eq.${e(key)}&limit=1`)),

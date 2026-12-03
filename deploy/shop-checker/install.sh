@@ -53,9 +53,11 @@ install -d -o cardstead -g cardstead -m 0755 "$ROOT"
 # Settings are root-only: systemd reads the EnvironmentFile as root before it starts the pass as user cardstead.
 install -d -o root -g root -m 0700 "$ENV_DIR"
 
-echo "== code (only the checker files)"
+echo "== code (only the checker files, from the newest checker-vX.Y.Z release tag, never a branch)"
+TAG=$(git ls-remote --tags "$REPO" 'checker-v*' | sed -n 's#^[0-9a-f]\{40\}[[:space:]]*refs/tags/\(checker-v[0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V | tail -n 1)
+[ -n "$TAG" ] || { echo "No checker release tag (checker-vX.Y.Z) on GitHub yet: tag a reviewed commit of main first." >&2; exit 1; }
 if [ ! -d "$ROOT/app/.git" ]; then
-  sudo -u cardstead git clone -q --depth 1 --filter=blob:none --sparse --branch main "$REPO" "$ROOT/app"
+  sudo -u cardstead git clone -q --depth 1 --filter=blob:none --sparse --branch "$TAG" "$REPO" "$ROOT/app"
   sudo -u cardstead git -C "$ROOT/app" sparse-checkout set supabase/functions/_shared deploy/shop-checker
 fi
 chmod 0755 "$ROOT/app/deploy/shop-checker/run.sh"

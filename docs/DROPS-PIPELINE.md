@@ -3,7 +3,7 @@
 Status 24 Nov 2026. Feeds `public.drop_events`, which the Discord bot (`docs/DISCORD-DROPS.md`) and, later, phone push read.
 
 ## What it does
-`supabase/functions/shop-checker` runs every 2 minutes (Supabase Cron). Each run reads the shops that are due, so every shop is read about every 4 to 5 minutes, with the app closed.
+`supabase/functions/shop-checker` runs every 2 minutes (Supabase Cron). Each run reads the shops that are due, one at a time about 10 seconds apart (at most 10 a run), so every shop is read every 15 minutes or more, with the app closed. After 3 refusals (429) in a row the home checker pauses every shop for an hour (`docs/SHOP-CHECKER-WINDOWS.md`).
 
 | Step | Rule |
 |---|---|
