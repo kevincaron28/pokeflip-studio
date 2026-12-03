@@ -1,7 +1,7 @@
 // Cardstead server shop checker. Supabase Cron calls it every 2 minutes with {"task":"tick"}; each call reads the shops
-// that are due (each shop about every 4-5 minutes) and writes drop events. See docs/DROPS-PIPELINE.md.
+// that are due (one at a time, about 10 seconds apart; each shop every 15 minutes or more) and writes drop events. See docs/DROPS-PIPELINE.md.
 // Only callers holding a server key (service role or sb_secret_) are accepted, like discord-publisher.
-import { runPass, checkerStore, probeShops } from '../_shared/shop-checker.mjs';
+import { runPass, checkerStore, probeShops, PACE } from '../_shared/shop-checker.mjs';
 import { isServiceRole, serverKeys } from '../_shared/discord-auth.mjs';
 import shops from '../_shared/drop-shops.json' with { type: 'json' };
 
@@ -35,8 +35,8 @@ Deno.serve(async (req) => {
       store: checkerStore({ url: env.SUPABASE_URL, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY }),
       fetch, now: () => Date.now(), shops: (shops as { shops: unknown[] }).shops, catalogue: await loadCatalogue(),
       log: (m: string) => console.log(m),
-      // Optional pacing from secrets (defaults: 45 shops, 6 at a time, no gap). Keep a run under the 150-second limit.
-      maxShops: Number(env.CHECKER_MAX_SHOPS) || 45, concurrency: Number(env.CHECKER_CONCURRENCY) || 6, gapMs: Number(env.CHECKER_GAP_MS) || 0,
+      // Same polite pace as the home checker (PACE: 10 shops, one at a time, 10 s apart); a run stays under the 150-second limit.
+      maxShops: PACE.maxShops, concurrency: PACE.concurrency, gapMs: PACE.gapMs, stopAt: Date.now() + 110000,
     });
     return Response.json(summary);
   } catch (e) {

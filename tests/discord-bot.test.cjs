@@ -26,6 +26,7 @@ function fakes(now){
  const store={
   newEvents:async()=>db.events.filter(e=>!e.processed_at),
   markEvent:async(id,outcome)=>{const e=db.events.find(x=>x.id===id);e.processed_at=1;e.outcome=outcome},
+  retryEvent:async(id,outcome)=>{const e=db.events.find(x=>x.id===id);e.discord_outcome=outcome},
   insertEvent:async e=>{db.events.push({...e})},
   getPost:async k=>[...db.posts.values()].find(p=>p.key===k)||null,
   getPostById:async id=>db.posts.get(id)||null,
@@ -364,4 +365,37 @@ test('coming drops: same grouping as the website calendar, one message edited da
  assert.deepEqual(await bot.comingDrops(),{sets:2,action:'posted'});
  assert.deepEqual(await bot.comingDrops(),{sets:2,action:'updated'});
  assert.equal(posted.length,1,'never a second message');assert.deepEqual(edited,[{ch:'C-cd',id:'P0'}]);
+});
+
+test('a failed post stays queued and is tried again, up to 5 tries; a post saved nowhere is never sent twice',async()=>{
+ const {service}=await load('discord-service.mjs');const C=await load('discord-core.mjs');const now={t:T0};const F=fakes(now);
+ let down=true;const send=F.discord.send;F.discord.send=async(ch,msg)=>{if(down){const e=Error('Discord POST /channels -> 503: unavailable');e.status=503;throw e}return send(ch,msg)};
+ F.db.events.push(ev());
+ let out=await service(F.deps).publishPending();
+ assert.match(out[0].outcome,/^retry 1: Discord POST/);assert.equal(F.db.events[0].processed_at,undefined,'still queued');assert.equal(C.triesSoFar(F.db.events[0].discord_outcome),1);
+ down=false;now.t+=60000;out=await service(F.deps).publishPending();
+ assert.match(out[0].outcome,/^posted: restock, pinged/);assert.equal(F.db.events[0].processed_at,1);assert.equal(F.sent.length,1);
+ // Gives up after MAX_TRIES.
+ down=true;F.db.events.push(ev({id:'e9',store_key:'other',store_name:'Other',first_seen_at:new Date(now.t).toISOString(),discord_outcome:'retry 4: Discord 503'}));
+ out=await service(F.deps).publishPending();assert.match(out[0].outcome,/^error after 5 tries: /);assert.equal(F.db.events.at(-1).processed_at,1);
+ // Sent but not saved: never retried (it would post twice).
+ down=false;const G=fakes(now);G.store.upsertPost=async()=>{throw Error('Database POST /discord_posts -> 500')};G.db.events.push(ev({first_seen_at:new Date(now.t).toISOString()}));
+ out=await service(G.deps).publishPending();assert.match(out[0].outcome,/^error after 1 try: posted, but not saved/);assert.equal(G.sent.length,1);assert.equal(G.db.events[0].processed_at,1);
+});
+
+test('stock seen more than 30 minutes ago is never announced as in stock (after a pause); sold out still updates the post',async()=>{
+ const {service}=await load('discord-service.mjs');const C=await load('discord-core.mjs');const now={t:T0};const F=fakes(now);
+ const old=new Date(T0-45*60000).toISOString();
+ assert.equal(C.knownAt({first_seen_at:old,created_at:new Date(T0).toISOString()}),T0,'a member report confirmed late is new news');
+ F.db.events.push(ev({first_seen_at:old,created_at:old}));
+ let out=await service(F.deps).publishPending();
+ assert.match(out[0].outcome,/^skipped: in-stock sighting older than 30 min/);assert.equal(F.sent.length,0);
+ F.db.events.push(ev({id:'e2',first_seen_at:new Date(T0).toISOString()}));await service(F.deps).publishPending();assert.equal(F.sent.length,1);
+ now.t+=2*3600e3;F.db.events.push(ev({id:'e3',in_stock:false,first_seen_at:old,created_at:old}));out=await service(F.deps).publishPending();
+ assert.match(out[0].outcome,/^edited: sold out/,'an old sold-out still corrects a live post');
+ const {runPush}=await load('push-core.mjs');
+ const marked=[],sent=[];const store={pendingEvents:async()=>[ev({id:'p1',first_seen_at:old,created_at:old}),ev({id:'p2',first_seen_at:new Date(T0).toISOString()})],
+  subscriptions:async()=>[{id:'s',prefs:{},lang:'en'}],lastDelivery:async()=>null,recordDelivery:async()=>{},markEvent:async id=>marked.push(id),removeSubscription:async()=>{}};
+ const r=await runPush({store,send:async(s,p)=>{sent.push(p);return {ok:true}},now:()=>T0});
+ assert.equal(r.stale,1);assert.equal(r.sent,1);assert.deepEqual(marked,['p1','p2']);
 });

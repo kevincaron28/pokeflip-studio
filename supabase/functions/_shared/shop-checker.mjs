@@ -5,15 +5,20 @@
 //  - Only allowed sources: /products.json and /products/<handle>.js are the shops' own public storefront data, served
 //    with no bot wall; a shop that refuses (403/429) is left alone for 30 minutes, then an hour, up to 6 hours.
 //  - Polite: a named User-Agent with a contact URL, one request per shop per pass, If-None-Match with the shop's ETag,
-//    at most 6 shops at a time, a 10-second timeout. Each shop is read about every 4 to 5 minutes.
+//    one shop at a time about 10 seconds apart, a 10-second timeout. Each shop is read about every 15 to 25 minutes.
+//  - One shared back-off: all shops are read from the same address, so after PAUSE_AFTER_429 refusals (429) in a row,
+//    across shops and passes, the whole checker stops for an hour (pausedUntil), not just the shops that refused.
 //  - Confirmed before alerting: an in-stock change is re-read from the product's own page (/products/<handle>.js);
 //    only if that says available too does it become a drop event. Title matches are Medium confidence at most.
 //  - Detection lag: first_seen_at is when we saw it; source_updated_at is the shop's own update time for the product.
 import { setPhrases, parseTitle, variantKind, upcOf, KIND, REGION } from './drop-match.mjs';
 
 export const UA = 'Cardstead-stock-check/1.0 (+https://pokeflip-studio.vercel.app/privacy.html)';
-const MIN_GAP_MS = 4 * 60 * 1000;
+const MIN_GAP_MS = 15 * 60 * 1000;
 const BACKOFF_MIN = [30, 60, 120, 360];
+/** Polite pace (audit 3 December 2026): one shop at a time, about one every 10 seconds, at most 10 per pass. */
+export const PACE = { maxShops: 10, concurrency: 1, gapMs: 10000 };
+export const PAUSE_AFTER_429 = 3, PAUSE_MS = 3600 * 1000;
 
 /** In stock and lowest price among the variants that are the product itself (never a pack or case option). Pure. */
 export function stockOf(product) {
@@ -77,8 +82,16 @@ export function eventFor({ shop, change, now, confirmedAt }) {
   };
 }
 
-/** One pass over the shops that are due. deps: {store, fetch, now, shops, catalogue}. */
-export async function runPass({ store, fetch: f, now, shops, catalogue, maxShops = 45, concurrency = 6, gapMs = 0, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = () => {} }) {
+/** One pass over the shops that are due. deps: {store, fetch, now, shops, catalogue}.
+ *  Shared back-off: pass in what the previous pass returned (refusedInARow, pausedUntil); while paused nothing is read.
+ *  stopAt (ms): no new shop is started after it, so a pass ends inside the scheduler's time limit. */
+export async function runPass({ store, fetch: f, now, shops, catalogue, maxShops = PACE.maxShops, concurrency = PACE.concurrency, gapMs = PACE.gapMs,
+  refusedInARow = 0, pausedUntil = null, stopAt = Infinity, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = () => {} }) {
+  const pausedMs = Date.parse(pausedUntil || '');
+  if (Number.isFinite(pausedMs) && pausedMs > now()) {
+    return { shops: 0, unchanged: 0, read: 0, refused: 0, failed: 0, events: 0, refusedInARow, pausedUntil: new Date(pausedMs).toISOString() };
+  }
+  let inARow = Math.max(0, Number(refusedInARow) || 0), pauseUntil = null;
   const index = catalogueIndex(catalogue);
   const states = new Map((await store.shopStates()).map((s) => [s.host, s]));
   const t = now();
@@ -87,7 +100,7 @@ export async function runPass({ store, fetch: f, now, shops, catalogue, maxShops
     return !st.last_checked_at || t - Date.parse(st.last_checked_at) >= MIN_GAP_MS; })
     .sort((a, b) => (Date.parse(states.get(a.host)?.last_checked_at || 0) || 0) - (Date.parse(states.get(b.host)?.last_checked_at || 0) || 0))
     .slice(0, maxShops);
-  const summary = { shops: due.length, unchanged: 0, read: 0, refused: 0, failed: 0, events: 0 };
+  const summary = { shops: due.length, unchanged: 0, read: 0, refused: 0, failed: 0, events: 0, refusedInARow: inARow, pausedUntil: null };
   const queue = due.slice();
   async function one(shop) {
     const st = states.get(shop.host) || { host: shop.host, fails: 0 };
@@ -97,13 +110,18 @@ export async function runPass({ store, fetch: f, now, shops, catalogue, maxShops
     try { res = await f(`https://${shop.host}/products.json?limit=250`, { headers, redirect: 'follow', signal: AbortSignal.timeout(10000) }); }
     catch (e) { summary.failed++; await store.saveShopState({ host: shop.host, last_checked_at: new Date(now()).toISOString(), last_status: 0, fails: (st.fails || 0) + 1 }); return; }
     const base = { host: shop.host, last_checked_at: new Date(now()).toISOString(), last_status: res.status };
-    if (res.status === 304) { summary.unchanged++; await store.saveShopState({ ...base, fails: 0 }); return; }
+    // last_read_at: the shop answered with its catalogue (200) or "unchanged" (304). The public feed counts only these.
+    if (res.status === 304) { summary.unchanged++; inARow = 0; await store.saveShopState({ ...base, last_read_at: base.last_checked_at, fails: 0 }); return; }
     if (res.status === 403 || res.status === 429) {
       summary.refused++; const fails = (st.fails || 0) + 1, mins = BACKOFF_MIN[Math.min(fails - 1, BACKOFF_MIN.length - 1)];
+      if (res.status === 429 && ++inARow >= PAUSE_AFTER_429 && !pauseUntil) {
+        pauseUntil = new Date(now() + PAUSE_MS).toISOString(); queue.length = 0;
+        log(`${inARow} refusals (429) in a row: every shop paused until ${pauseUntil}`);
+      }
       await store.saveShopState({ ...base, fails, backoff_until: new Date(now() + mins * 60000).toISOString() }); log(`${shop.host}: ${res.status}, back off ${mins} min`); return; }
     if (!res.ok) { summary.failed++; await store.saveShopState({ ...base, fails: (st.fails || 0) + 1 }); return; }
     let body; try { body = await res.json(); } catch { summary.failed++; await store.saveShopState({ ...base, fails: (st.fails || 0) + 1 }); return; }
-    summary.read++;
+    summary.read++; inARow = 0;
     const before = new Map((await store.shopStock(shop.host)).map((r) => [r.product_key + '|' + r.handle, r]));
     const { seen, changes } = diffShop({ shop, products: body.products, before, index, now: now() });
     // First successful read of a shop: record what is there without alerting (it was not a restock we saw happen).
@@ -129,11 +147,12 @@ export async function runPass({ store, fetch: f, now, shops, catalogue, maxShops
       else keep.push({ ...r, changed_at: prev?.changed_at || r.seen_at });
     }
     if (keep.length) await store.saveShopStock(keep);
-    await store.saveShopState({ ...base, etag: res.headers.get('etag') || null, last_ok_at: base.last_checked_at, fails: 0, backoff_until: null });
+    await store.saveShopState({ ...base, etag: res.headers.get('etag') || null, last_ok_at: base.last_checked_at, last_read_at: base.last_checked_at, fails: 0, backoff_until: null });
   }
   // gapMs: pause between two shops in the same worker (concurrency 1 + a gap = one shop at a time, spaced out).
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, async () => { let first = true;
-    while (queue.length) { if (!first && gapMs) await sleep(gapMs); first = false; await one(queue.shift()); } }));
+    while (queue.length) { if (!first && gapMs) await sleep(gapMs); first = false; if (!queue.length || now() >= stopAt) break; await one(queue.shift()); } }));
+  summary.refusedInARow = inARow; summary.pausedUntil = pauseUntil;
   return summary;
 }
 

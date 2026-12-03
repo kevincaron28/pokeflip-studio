@@ -2,6 +2,18 @@
 // Used by the Supabase functions (Deno) and by tests/discord-bot.test.cjs (Node).
 
 export const COOLDOWN_MS = 30 * 60 * 1000;
+// A sighting older than this is never announced as in stock (after a pause or a failing job), and a post that fails is
+// tried again at most MAX_TRIES times (audit 3 December 2026).
+export const MAX_ALERT_AGE_MS = 30 * 60 * 1000;
+export const MAX_TRIES = 5;
+/** When an event became known: the later of the sighting and its arrival in the queue (a member report confirmed late
+ *  is new news). NaN when neither is a time. Pure. */
+export function knownAt(ev) {
+  const times = [ev?.first_seen_at, ev?.created_at].map((v) => Date.parse(v || '')).filter(Number.isFinite);
+  return times.length ? Math.max(...times) : NaN;
+}
+/** How many times a post was already tried, from the outcome text the last try left ("retry 2: ..."). Pure. */
+export const triesSoFar = (outcome) => Number(/^retry (\d+):/.exec(String(outcome || ''))?.[1]) || 0;
 export const REPORT_TTL_MS = 30 * 60 * 1000;
 export const MIN_ACCOUNT_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export const STALE_AFTER = 2;            // "Wasn't there" taps that mark an alert stale
@@ -159,13 +171,14 @@ const HOW = {
  * Returns { action: 'post'|'edit'|'skip', state, ping, reason }.
  * One ping per restock: only a sold-out (or never seen) -> in-stock change pings, and never within 30 min of the last ping.
  */
-export function planAlert(e, prev, now) {
+export function planAlert(e, prev, now, { knownAt: since } = {}) {
   if (e.confidence === 'low') return { action: 'skip', reason: 'low confidence is never posted' };
   if (amazonPriceExpired(e, now)) return { action: 'skip', reason: 'Amazon price older than 24 h' };
   const live = prev && prev.state === 'live';
   if (!e.in_stock) return live ? { action: 'edit', state: 'sold_out', ping: false, reason: 'sold out' } : { action: 'skip', reason: 'sold out, nothing live' };
   const market = isMarketplace(e);
   if (live) return { action: 'edit', state: 'live', ping: false, reason: 'still in stock' };
+  if (Number.isFinite(since) && Number.isFinite(now) && now - since > MAX_ALERT_AGE_MS) return { action: 'skip', reason: 'in-stock sighting older than 30 min' };
   const cooling = prev && prev.pinged_at && now - Date.parse(prev.pinged_at) < COOLDOWN_MS;
   if (prev && cooling) return { action: 'edit', state: 'live', ping: false, reason: 'back in stock inside cooldown' };
   return { action: 'post', state: 'live', ping: !market, marketplace: market, reason: market ? 'marketplace price' : 'restock' };

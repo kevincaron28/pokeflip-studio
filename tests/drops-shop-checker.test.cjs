@@ -39,7 +39,7 @@ test('first read is quiet; a confirmed restock becomes one drop event with detec
  const f=fakeShop(products);const run=()=>C.runPass({store,fetch:f.fetch,now:()=>t,shops:[shop],catalogue});
  let r=await run();assert.equal(r.read,1);assert.equal(store.s.events.length,0,'first read records stock, no alerts');
  assert.match(f.calls[0][1]['user-agent'],/^Cardstead-stock-check\/1\.0 \(\+https:/);
- inStock=true;t+=5*60000;r=await run();
+ inStock=true;t+=16*60000;r=await run();
  assert.equal(store.s.events.length,1);const e=store.s.events[0];
  assert.equal(e.product_key,'delta-reign|box|EN');assert.equal(e.product_kind,'booster_box');assert.equal(e.store_key,'hastycards.com');assert.equal(e.region,'on-gta');
  assert.equal(e.in_stock,true);assert.equal(e.price_cad,279.99);assert.equal(e.market_cad,277.91);assert.equal(e.confidence,'medium');assert.equal(e.matched_by,'title');
@@ -47,13 +47,13 @@ test('first read is quiet; a confirmed restock becomes one drop event with detec
  assert.match(e.event_key,/^hastycards\.com\|delta-reign\|box\|EN\|true\|2026-11-24T19$/);
  assert.ok(f.calls.some(c=>/\/products\/dr-box\.js$/.test(c[0])),'confirmed on the product page');
  assert.equal(f.calls.filter(c=>/products\.json/.test(c[0]))[1][1]['if-none-match'],ETAG,'ETag sent');
- t+=60000;r=await run();assert.equal(r.shops,0,'not read again within 4 minutes');
- inStock=false;t+=5*60000;await run();assert.equal(store.s.events.length,2);assert.equal(store.s.events[1].in_stock,false,'sold out is reported too');
+ t+=10*60000;r=await run();assert.equal(r.shops,0,'not read again within 15 minutes');
+ inStock=false;t+=6*60000;await run();assert.equal(store.s.events.length,2);assert.equal(store.s.events[1].in_stock,false,'sold out is reported too');
 });
 test('an unconfirmed restock is not reported and is looked at again next pass',async()=>{
  const {C}=await load();const store=fakeStore();let inStock=false,t=Date.parse('2026-11-24T19:00:00Z');
  const f=fakeShop(()=>[prod('dr-box','Delta Reign Booster Box',inStock,279.99)],{confirm:false});
- await C.runPass({store,fetch:f.fetch,now:()=>t,shops:[shop],catalogue});inStock=true;t+=5*60000;
+ await C.runPass({store,fetch:f.fetch,now:()=>t,shops:[shop],catalogue});inStock=true;t+=16*60000;
  await C.runPass({store,fetch:f.fetch,now:()=>t,shops:[shop],catalogue});assert.equal(store.s.events.length,0);
  assert.equal([...store.s.stock.values()][0].in_stock,false,'old state kept');
 });
@@ -70,4 +70,44 @@ test('shop list: every host is an allow-listed Shopify shop or a checked chain; 
  for(const s of sh.shops)assert.ok(R.AUTO_HOSTS.includes(s.host)||['www.mastermindtoys.com','www.indigo.ca'].includes(s.host),s.host);
  const c=B.catalogueFile();const dr=c.sets.find(s=>s.name==='Delta Reign');assert.ok(dr.products.find(p=>p.kind==='box').marketCad>100);
  const committed=require('../supabase/functions/_shared/drop-shops.json');assert.equal(committed.shops.length,sh.shops.length,'drop-shops.json is up to date: run node tools/build-drop-sources.mjs');
+});
+test('polite pace: one shop at a time about 10 s apart, each shop at most every 15 minutes, no new shop after stopAt',async()=>{
+ const {C}=await load();assert.deepEqual(C.PACE,{maxShops:10,concurrency:1,gapMs:10000});
+ const store=fakeStore();let t=Date.parse('2026-12-03T12:00:00Z');const waits=[];
+ const shops=Array.from({length:14},(_,i)=>({host:`s${i}.example.ca`,name:'S'+i,region:'gta'}));
+ const f=fakeShop(()=>[]);
+ const r=await C.runPass({store,fetch:f.fetch,now:()=>t,shops,catalogue,sleep:async ms=>{waits.push(ms);t+=ms}});
+ assert.equal(r.shops,10,'at most 10 shops a pass');assert.equal(r.read,10);assert.ok(waits.every(w=>w===10000));assert.equal(waits.length,9);
+ const r2=await C.runPass({store,fetch:f.fetch,now:()=>t,shops,catalogue,sleep:async ms=>{t+=ms},stopAt:t+25000});
+ assert.equal(r2.shops,4,'only the 4 not read yet are due');assert.equal(r2.read,3,'no new shop once the pass time is up');
+});
+test('shared back-off: 3 refusals (429) in a row, across passes, pause every shop for an hour',async()=>{
+ const {C}=await load();const store=fakeStore();let t=Date.parse('2026-12-03T12:00:00Z');
+ const shops=Array.from({length:6},(_,i)=>({host:`s${i}.example.ca`,name:'S'+i,region:'gta'}));
+ const f=fakeShop(()=>[],{status:429});const sleep=async()=>{};const logs=[];
+ let r=await C.runPass({store,fetch:f.fetch,now:()=>t,shops:shops.slice(0,2),catalogue,sleep});
+ assert.equal(r.refusedInARow,2);assert.equal(r.pausedUntil,null);
+ r=await C.runPass({store,fetch:f.fetch,now:()=>t,shops:shops.slice(2),catalogue,sleep,log:m=>logs.push(m),refusedInARow:r.refusedInARow});
+ assert.equal(r.refused,1,'stops at the third refusal in a row: the other shops are not asked');
+ assert.equal(r.pausedUntil,new Date(t+3600000).toISOString());assert.ok(logs.some(m=>/every shop paused/.test(m)));
+ const calls=f.calls.length;t+=30*60000;
+ const p=await C.runPass({store,fetch:f.fetch,now:()=>t,shops,catalogue,sleep,refusedInARow:r.refusedInARow,pausedUntil:r.pausedUntil});
+ assert.equal(p.shops,0);assert.equal(f.calls.length,calls,'nothing read while paused');assert.equal(p.pausedUntil,r.pausedUntil);
+ // A read that succeeds resets the count; a 403 (one shop's own wall) does not count toward the shared pause.
+ const ok=fakeShop(()=>[]);t+=31*60000;
+ const q=await C.runPass({store:fakeStore(),fetch:ok.fetch,now:()=>t,shops:shops.slice(0,1),catalogue,sleep,refusedInARow:r.refusedInARow,pausedUntil:r.pausedUntil});
+ assert.equal(q.read,1);assert.equal(q.refusedInARow,0);assert.equal(q.pausedUntil,null);
+ const wall=fakeShop(()=>[],{status:403});
+ const w=await C.runPass({store:fakeStore(),fetch:wall.fetch,now:()=>t,shops,catalogue,sleep});
+ assert.equal(w.refused,6);assert.equal(w.refusedInARow,0);assert.equal(w.pausedUntil,null);
+});
+test('last_read_at moves only when a shop answered (200 or 304), never on a refusal or an error',async()=>{
+ const {C}=await load();const store=fakeStore();let t=Date.parse('2026-12-03T12:00:00Z');const sleep=async()=>{};
+ await C.runPass({store,fetch:fakeShop(()=>[]).fetch,now:()=>t,shops:[shop],catalogue,sleep});
+ const first=store.s.states.get(shop.host).last_read_at;assert.equal(first,new Date(t).toISOString());
+ t+=16*60000;await C.runPass({store,fetch:fakeShop(()=>[],{status:304}).fetch,now:()=>t,shops:[shop],catalogue,sleep});
+ assert.equal(store.s.states.get(shop.host).last_read_at,new Date(t).toISOString(),'304 = read, unchanged');
+ const read=new Date(t).toISOString();t+=16*60000;
+ await C.runPass({store,fetch:fakeShop(()=>[],{status:429}).fetch,now:()=>t,shops:[shop],catalogue,sleep});
+ assert.equal(store.s.states.get(shop.host).last_read_at,read);assert.equal(store.s.states.get(shop.host).last_checked_at,new Date(t).toISOString());
 });

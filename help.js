@@ -26,7 +26,7 @@ const HELP={
     '“Set” counts one of each card up to the printed total; “Master set” counts every printing. You see the owned value, the missing value and the cost to complete, and can add the missing cards to your Watchlist.']},
    {id:'push',q:'How do I get push notifications?',a:[
     'Settings → Drop alerts on this device → Turn on drop alerts. You need to sign in to your Cardstead account first.',
-    'You get a notification when a sealed product comes back in stock at a shop in your area, at most one per product per store every 30 minutes. It is not a guarantee of stock.',
+    'You get a notification when Cardstead’s periodic shop checks see a sealed product back in stock at a shop in your area, at most one per product per store every 30 minutes. Checks are not real time and can pause or miss a restock, and stock is never guaranteed.',
     'If Settings says the Android app cannot receive them yet, open Cardstead in Chrome on your phone and turn them on there. If nothing arrives, check that notifications are allowed in your phone’s settings.']},
    {id:'data',q:'Is my collection saved?',a:[
     'It stays on this device and works without an account. Clearing the app’s data or uninstalling erases what you have not backed up.',
@@ -56,7 +56,7 @@ const HELP={
     '« Extension » compte une de chaque carte jusqu’au total imprimé; « Master set » compte toutes les impressions. Tu vois la valeur possédée, la valeur manquante et le coût pour compléter, et tu peux ajouter les cartes manquantes à ta liste de suivi.']},
    {id:'push',q:'Comment recevoir des notifications?',a:[
     'Réglages → Alertes d’arrivage sur cet appareil → active les alertes. Connecte-toi d’abord à ton compte Cardstead.',
-    'Tu reçois une notification quand un produit scellé revient en stock dans une boutique de ta région, au plus une par produit et par boutique toutes les 30 minutes. Le stock n’est pas garanti.',
+    'Tu reçois une notification quand les vérifications périodiques de Cardstead voient un produit scellé de retour en stock dans une boutique de ta région, au plus une par produit et par boutique toutes les 30 minutes. Les vérifications ne sont pas en temps réel et peuvent s’arrêter ou manquer un arrivage, et le stock n’est jamais garanti.',
     'Si les réglages disent que l’application Android ne peut pas encore les recevoir, ouvre Cardstead dans Chrome sur ton téléphone et active-les là. Si rien n’arrive, vérifie que les notifications sont autorisées dans les réglages du téléphone.']},
    {id:'data',q:'Ma collection est-elle sauvegardée?',a:[
     'Elle reste sur cet appareil et fonctionne sans compte. Effacer les données de l’application ou la désinstaller supprime ce que tu n’as pas sauvegardé.',

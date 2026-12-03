@@ -12,32 +12,40 @@ address, used openly with the same named User-Agent and the same polite rules. *
 **What it means for the owner.**
 - Alerts only arrive while the PC is on and he is signed in. There is no fallback when it is off: the Supabase cron job
   `shop-checker-tick` stays **paused** (Shopify refuses Supabase's address anyway). Pause it, never delete it.
-- About 45 shop requests every 2 minutes leave his home connection, about 1 MB of data, with one light Node process for
-  a few seconds.
+- One shop request about every 10 seconds leaves his home connection (at most 10 a pass, each shop read every 15 to 25
+  minutes), with one light Node process. Slower on purpose (audit of 3 December 2026): fewer reads that succeed beat many
+  that are refused.
 - If Shopify ever throttles his home address, he may see slower Shopify shop pages himself for a while. The checker backs
-  off from any shop that refuses (30 minutes, then up to 6 hours).
+  off from any shop that refuses (30 minutes, then up to 6 hours), and after 3 refusals (429) in a row, across shops and
+  passes, it stops reading **every** shop for an hour (one shared back-off, kept in `cache\throttle.json`).
+- The code on the PC comes only from a **checker release tag** (`checker-vX.Y.Z`), never from `main`: a push to `main`
+  does not run on the PC until someone tags a reviewed commit.
 
 | File | What |
 | --- | --- |
 | `deploy/shop-checker/windows/install-windows.ps1` | One-time setup, no admin needed. Copies only the checker files into `%LOCALAPPDATA%\Cardstead\checker\app`, creates `checker.env` readable by his Windows account only, and registers the task **switched off**. Safe to run again |
-| `deploy/shop-checker/windows/run-windows.mjs` | One pass, started by the task. Updates its code from `main` at most once an hour (installed copy only), skips if a pass is still running, writes to `logs\checker.log` (1 MB cap, one older file kept) and a one-line `status.txt`; `--status` prints it |
+| `deploy/shop-checker/windows/run-windows.mjs` | One pass, started by the task. Moves its code to the newest `checker-vX.Y.Z` release tag, looking at most once an hour (installed copy only; never a branch), skips if a pass is still running, writes to `logs\checker.log` (1 MB cap, one older file kept) and a one-line `status.txt`; `--status` prints it |
 | `deploy/shop-checker/windows/uninstall-windows.ps1` | Removes the task. `-RemoveFiles` also deletes the code, logs and settings |
-| `%LOCALAPPDATA%\Cardstead\checker\checker.env` | Supabase URL and public key, **`CHECKER_KEY` (the only secret)**, pacing (same as the server: 3 shops at a time; a shop that answers 429 or 403 is left alone for 30 minutes, then up to 6 hours) |
+| `%LOCALAPPDATA%\Cardstead\checker\checker.env` | Supabase URL and public key, **`CHECKER_KEY` (the only secret)**, pacing (one shop at a time, `CHECKER_GAP_MS=10000` apart, `CHECKER_MAX_SHOPS=10` a pass, no new shop after `CHECKER_PASS_SECONDS=90`; these can make it slower, never faster) |
 
 The task:
 - Runs `conhost.exe --headless node run-windows.mjs`, so no window appears.
-- Runs every 2 minutes, never two at once, and stops a pass after 2 minutes.
+- Runs every 2 minutes, never two at once; a pass starts no new shop after 90 seconds and is stopped after 4 minutes.
 - Runs only while the PC is on and he is signed in, with normal rights.
 - Has low priority and never wakes the PC.
 - Needs no administrator rights and stores no password.
 
 ## Install
 
-1. Requirements: Node.js 22 or later and Git. Check with `node -v` and `git --version`.
-2. Download and run the installer in a normal PowerShell window (it installs under `%LOCALAPPDATA%\Cardstead\checker`,
-   nothing in the repository folders):
+1. Requirements: Node.js 22 or later and Git. Check with `node -v` and `git --version`. A checker release tag must exist
+   on GitHub: after a reviewed checker change is merged, tag that commit of `main`, for example
+   `git tag -a checker-v1.0.0 -m "Shop checker 1.0.0" <commit>` then `git push origin checker-v1.0.0`. Installed
+   checkers pick up a newer tag within the hour.
+2. Download and run the installer from that tag in a normal PowerShell window (it installs under
+   `%LOCALAPPDATA%\Cardstead\checker`, nothing in the repository folders; running it again moves an older install that
+   followed `main` to the tag):
    ```powershell
-   Invoke-WebRequest https://raw.githubusercontent.com/kevincaron28/pokeflip-studio/main/deploy/shop-checker/windows/install-windows.ps1 -OutFile $env:TEMP\cardstead-install.ps1
+   Invoke-WebRequest https://raw.githubusercontent.com/kevincaron28/pokeflip-studio/checker-v1.0.0/deploy/shop-checker/windows/install-windows.ps1 -OutFile $env:TEMP\cardstead-install.ps1
    powershell -ExecutionPolicy Bypass -File $env:TEMP\cardstead-install.ps1
    ```
    It ends with "CHECKER_KEY: missing. The task is OFF."
@@ -54,8 +62,8 @@ The task:
    node "$env:LOCALAPPDATA\Cardstead\checker\app\deploy\shop-checker\windows\run-windows.mjs"
    node "$env:LOCALAPPDATA\Cardstead\checker\app\deploy\shop-checker\windows\run-windows.mjs" --status
    ```
-   For example: `Last pass less than a minute ago (...): OK 45 shops due: 44 read, 0 unchanged, 1 refused (429/403,
-   backing off), 0 failed, 0 new drops`. The first read of each shop records what is there without alerting.
+   For example: `Last pass less than a minute ago (...): OK 10 shops due: 9 read, 0 unchanged, 1 refused (429/403,
+   backing off), 0 failed, 0 new drops`. During a shared back-off it says `PAUSED until <time> after repeated refusals (429)`. The first read of each shop records what is there without alerting.
 5. Turn the task on: `Enable-ScheduledTask -TaskName 'Cardstead shop checker'`.
 
 ## Day to day
@@ -70,7 +78,10 @@ The task:
 
 Troubleshooting:
 - **"checker key not accepted"**: make a new key (step 3).
-- **Many `back off` lines**: set `CHECKER_CONCURRENCY=1` and `CHECKER_GAP_MS=2000` in `checker.env`.
+- **Many `back off` lines or frequent `PAUSED`**: slow down further, for example `CHECKER_GAP_MS=20000` and
+  `CHECKER_MAX_SHOPS=5` in `checker.env`.
+- **`code update skipped: no checker release tag`**: no `checker-vX.Y.Z` tag exists yet (step 1). The checker keeps
+  running the code it has.
 
 ## Sanctioned routes (researched 24 November 2026)
 

@@ -50,16 +50,16 @@ The new short descriptions avoid "$". On 27 Nov the editor said the app may not 
 
 ## English (United States), default
 
-### Short description (80 characters at most; 77)
+### Short description (80 characters at most; 80)
 
 <!-- short:start -->
-Check TCG card prices in Canadian dollars, track your sets and spot restocks.
+Check TCG card prices in Canadian dollars, track your sets, see recent restocks.
 <!-- short:end -->
 
-### Full description (4,000 characters at most; 3275)
+### Full description (4,000 characters at most; 3393)
 
 <!-- full:start -->
-Cardstead is a TCG card price checker made for collectors in Canada. Know what a card is worth in Canadian dollars before you buy, sell or trade, keep an eye on the cards you want, and spot restocks. It covers the Pokémon Trading Card Game, and the app works in English and French.
+Cardstead is a TCG card price checker made for collectors in Canada. Know what a card is worth in Canadian dollars before you buy, sell or trade, keep an eye on the cards you want, and see restocks it has spotted (beta). It covers the Pokémon Trading Card Game, and the app works in English and French.
 
 KNOW WHAT YOUR CARDS ARE WORTH
 • Search sealed products and the cards of every listed set by name or number. French names work too.
@@ -83,14 +83,14 @@ FINISH YOUR SETS
 • Count one of each, or every printing in Master set mode, then add the missing ones to your watchlist.
 • Compare the value of a booster pack opened or sealed, where pull rates are published.
 
-CATCH RESTOCKS IN CANADA
+RESTOCKS SEEN AT CANADIAN SHOPS (BETA)
 • See coming release dates for new sets and sealed products.
-• Browse restocks seen at Canadian online shops over the last 7 days, with the time of each sighting.
+• Browse restocks that Cardstead’s periodic shop checks saw at Canadian online shops over the last 7 days, with the time of each sighting. Not real time.
 • See the typical shop asking price of a sealed product when at least three checked shops have it in stock.
 • Watch a product with the most you would pay, and choose your province and stores.
 
 OPTIONAL ALERTS (SIGN-IN NEEDED)
-• Drop alerts: a notification when a shop check sees a sealed product back in stock in your area.
+• Drop alerts (beta): a notification when a periodic shop check sees a sealed product back in stock in your area. Not real time.
 • Price alerts: at most one notification a day when a card reaches your target. For ungraded English Near Mint cards added from a set page, using your cloud backup.
 • Shop checks can pause, and alerts can be late or missed. Only a store can confirm availability.
 
@@ -108,16 +108,16 @@ Cardstead is an independent app. It is not affiliated with, endorsed or sponsore
 
 ## French (Canada)
 
-### Short description (74)
+### Short description (80)
 
 <!-- short-fr:start -->
-Trouve le prix de cartes TCG en dollars canadiens et repère les arrivages.
+Trouve le prix de cartes TCG en dollars canadiens et vois les arrivages récents.
 <!-- short-fr:end -->
 
-### Full description (3735)
+### Full description (3872)
 
 <!-- full-fr:start -->
-Cardstead montre le prix de cartes TCG aux collectionneurs du Canada. Sache ce que vaut une carte en dollars canadiens avant d’acheter, de vendre ou d’échanger, surveille les cartes que tu veux et repère les arrivages. Elle couvre le Jeu de cartes à collectionner Pokémon, en français et en anglais.
+Cardstead montre le prix de cartes TCG aux collectionneurs du Canada. Sache ce que vaut une carte en dollars canadiens avant d’acheter, de vendre ou d’échanger, surveille les cartes que tu veux et vois les arrivages repérés (bêta). Elle couvre le Jeu de cartes à collectionner Pokémon, en français et en anglais.
 
 SACHE CE QUE VALENT TES CARTES
 • Cherche les produits scellés et les cartes des extensions répertoriées, par nom ou numéro, en français aussi.
@@ -141,14 +141,14 @@ COMPLÈTE TES EXTENSIONS
 • Compte une de chaque, ou toutes les impressions en mode Master set, puis ajoute les manquantes à ta liste de suivi.
 • Compare la valeur d’un booster ouvert ou scellé, quand les taux de tirage sont publiés.
 
-REPÈRE LES ARRIVAGES AU CANADA
+ARRIVAGES VUS DANS DES BOUTIQUES CANADIENNES (BÊTA)
 • Les dates de sortie à venir des nouvelles extensions et des produits scellés.
-• Les arrivages vus dans des boutiques en ligne canadiennes depuis 7 jours, avec l’heure de chaque observation.
+• Les arrivages vus par les vérifications périodiques de Cardstead dans des boutiques en ligne canadiennes depuis 7 jours, avec l’heure de chaque observation. Pas en temps réel.
 • Le prix demandé habituel d’un produit scellé quand au moins trois boutiques vérifiées l’ont en stock.
 • Surveille un produit avec le maximum que tu paierais, et choisis ta province et tes magasins.
 
 ALERTES FACULTATIVES (CONNEXION REQUISE)
-• Alertes d’arrivage : une notification quand une vérification voit un produit scellé de retour en stock dans ta région.
+• Alertes d’arrivage (bêta) : une notification quand une vérification périodique voit un produit scellé de retour en stock dans ta région. Pas en temps réel.
 • Alertes de prix : au plus une notification par jour quand une carte atteint ta cible. Pour les cartes anglaises non gradées Near Mint ajoutées depuis la page d’une extension, avec ta sauvegarde infonuagique.
 • Les vérifications peuvent s’arrêter, et une alerte peut tarder ou manquer. Seul le magasin confirme la disponibilité.
 
@@ -180,6 +180,7 @@ Cardstead est une application indépendante, sans affiliation, approbation ni co
 - **Ads:** one banner, on Prices and Sets only (`mobile/web-overlay/native-ads.js`). If another format or screen is added, change this text, `privacy.html` and [data-safety.md](data-safety.md).
 - **Drop alerts and price alerts** are described because app push is switched on in the released build, `/api/config` offers price alerts (`priceAlerts`), and a shop checker is installed. **Delivery to a phone has not been verified.** Test it, or remove the OPTIONAL ALERTS section.
 - **Restocks and typical asking price** depend on the shop checker (`docs/SHOP-CHECKER-WINDOWS.md`). On 26 Nov most requests were refused (429), and no product had a typical price (it needs three shops).
+- **Restocks and drop alerts are worded as beta and "not real time"** (audit of 3 December 2026) until the checker has held a week of good reads. Never promise real-time, instant or guaranteed alerts, or coverage of every shop.
 - Price alerts cover only ungraded English Near Mint cards added from a set page (`docs/DROPS-PUSH.md`).
 - **Buy or Pass** is under Settings, Advanced. **eBay deals** is under Drops and covers a fixed list of sought-after cards.
 - eBay alerts and watchlist price checks run while the app is open.

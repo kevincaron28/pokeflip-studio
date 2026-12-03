@@ -41,7 +41,8 @@ test('VM settings: the three values are required, a secret key is refused, pacin
  assert.throws(()=>settings({}),/SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, CHECKER_KEY/);
  assert.throws(()=>settings({...ok,SUPABASE_PUBLISHABLE_KEY:'sb_secret_abc'}),/never a secret key/);
  assert.throws(()=>settings({...ok,SUPABASE_URL:'http://evil.example'}),/supabase\.co/);
- const s=settings({...ok,CHECKER_CONCURRENCY:'50',CHECKER_GAP_MS:'-5'});assert.equal(s.concurrency,6);assert.equal(s.gapMs,0);assert.equal(s.maxShops,45);
+ const s=settings({...ok,CHECKER_CONCURRENCY:'50',CHECKER_GAP_MS:'-5',CHECKER_MAX_SHOPS:'45'});assert.equal(s.concurrency,1);assert.equal(s.gapMs,10000);assert.equal(s.maxShops,10,'settings can slow the checker, never speed it up');
+ assert.equal(settings(ok).passMs,90000);const slow=settings({...ok,CHECKER_GAP_MS:'30000',CHECKER_MAX_SHOPS:'4',CHECKER_PASS_SECONDS:'60'});assert.deepEqual([slow.gapMs,slow.maxShops,slow.passMs],[30000,4,60000]);
 });
 
 test('migration 006: only the hash is stored; functions check the key; events are shop_check from a store only',()=>{

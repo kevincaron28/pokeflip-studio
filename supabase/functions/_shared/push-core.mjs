@@ -6,6 +6,7 @@
 //   (empty = all), langs: ['EN','FR'...] (empty = all), goodPriceOnly: true (default) = skip prices over market + 10%.
 
 const COOLDOWN_MS = 30 * 60 * 1000;
+const MAX_AGE_MS = 30 * 60 * 1000; // same limit as the Discord bot (discord-core.mjs MAX_ALERT_AGE_MS)
 const KIND = { booster_box: ['Booster box', 'Boîte de boosters'], etb: ['Elite Trainer Box', 'Coffret Dresseur d’élite'], etb_pc: ['Pokémon Center ETB', 'ETB Pokémon Center'],
   pack: ['Booster pack', 'Paquet booster'], bundle: ['Booster bundle', 'Lot de boosters'], blister: ['Blister', 'Blister'], build_battle: ['Build & Battle', 'Build & Battle'],
   collection: ['Collection', 'Collection'], tin: ['Tin', 'Boîte métal'], other: ['Product', 'Produit'] };
@@ -53,10 +54,13 @@ export async function runPush({ store, send, now, site, limit = 100 }) {
   // Drop delivery records are only for the 30-minute cooldown (price alerts keep theirs until the price rises again).
   await store.pruneDeliveries?.(new Date(now() - COOLDOWN_MS).toISOString());
   const events = await store.pendingEvents(limit);
-  const out = { events: events.length, sent: 0, skipped: 0, removed: 0 };
+  const out = { events: events.length, sent: 0, skipped: 0, removed: 0, stale: 0 };
   if (!events.length) return out;
   const subs = await store.subscriptions();
   for (const ev of events) {
+    // Never push stock seen more than 30 minutes ago (after a pause or a failing job): marked done, sent to nobody.
+    const known = [ev.first_seen_at, ev.created_at].map((v) => Date.parse(v || '')).filter(Number.isFinite);
+    if (known.length && now() - Math.max(...known) > MAX_AGE_MS) { out.stale++; await store.markEvent(ev.id, new Date(now()).toISOString()); continue; }
     for (const sub of subs) {
       if (!matches(ev, sub.prefs)) continue;
       const key = dedupeKey(ev), last = await store.lastDelivery(sub.id, key);
