@@ -1,5 +1,5 @@
 /* Android app only (build-web.mjs adds this file to mobile/www; the website and PWA never load it).
- * One adaptive AdMob banner just above the bottom tab bar, on the Prices and Sets screens only.
+ * One standard 320x50 AdMob banner (BANNER; owner, 4 Dec 2026: the adaptive one was too tall) just above the bottom tab bar, on the Prices and Sets screens only.
  * - Google's consent tool (UMP) runs before any ad request; ads are non-personalized until consent.
  * - Ads are limited to content rated T (Teen) or lower.
  * - The space is reserved while a banner is loading or shown; when none loads, nothing is left on screen. */
@@ -13,6 +13,8 @@ const COVERS='dialog[open],.sc-sheet:not([hidden])';
 // Space between the ad and what can be tapped, so it is not hit by accident.
 const GAP_TOP=8,GAP_BOTTOM=12;
 const RETRY_MS=60000;
+// Google's standard BANNER is 320x50: the reserved space is this plus the two gaps, nothing more.
+const BANNER_HEIGHT=50;
 // A phone held sideways has too little height: the banner would cover the side menu.
 const MIN_HEIGHT=560;
 const LABEL={en:'Ad privacy choices',fr:'Choix de confidentialité des annonces'};
@@ -27,7 +29,7 @@ function eligible(doc){
  return !doc.querySelector(COVERS)&&doc.visibilityState!=='hidden';
 }
 /** Non-personalized unless the person has answered Google's consent form; Google's SDK then applies that answer. */
-function bannerOptions(adId,consent,margin){return {adId,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin,npa:consent?.status!=='OBTAINED'}}
+function bannerOptions(adId,consent,margin){return {adId,adSize:'BANNER',position:'BOTTOM_CENTER',margin,npa:consent?.status!=='OBTAINED'}}
 
 function createController({AdMob,adId,win,doc,now=Date.now}){
  let consent=null,asking=null,formShown=false,started=false;
@@ -93,10 +95,10 @@ function createController({AdMob,adId,win,doc,now=Date.now}){
   if(state!=='none'&&at!==key)await drop();
   try{
    if(state==='none'){
-    // It answers from Android's screen thread, so a banner removed just above is really gone before the next one.
-    const size=await AdMob.getAdaptiveBannerSize();
+    // Asked only to wait: it answers from Android's screen thread, so a banner removed just above is really gone before the next one.
+    await AdMob.getAdaptiveBannerSize();
     if(!eligible(doc))return step();
-    state='loading';visible=true;key=at;height=Math.ceil(size.height);reserve();
+    state='loading';visible=true;key=at;height=BANNER_HEIGHT;reserve();
     await AdMob.showBanner(bannerOptions(adId,consent,margin));
    }else if(!visible){visible=true;await AdMob.resumeBanner()}
    reserve();
@@ -128,7 +130,7 @@ function createController({AdMob,adId,win,doc,now=Date.now}){
  return {sync,listen,choices,ask,privacyButton,get state(){return {state,visible,height,consent}}};
 }
 
-const STYLE=`body.has-ad::before{content:"";position:fixed;left:0;right:0;bottom:var(--ad-dock,0px);height:var(--ad-block,0px);background:#0b1220;border-top:1px solid #33415c;z-index:29}
+const STYLE=`body.has-ad::before{content:"";position:fixed;left:0;right:0;bottom:var(--ad-dock,0px);height:var(--ad-block,0px);background:#0b1220;z-index:29}
 body.has-ad::after{content:"";display:block;height:var(--ad-block,0px)}
 body.has-ad .to-top,body.has-ad .add-card-fab,body.has-ad #toast{margin-bottom:var(--ad-block,0px)}`;
 
@@ -154,5 +156,5 @@ if(root?.document&&root.PokeFlipNative?.isNative){
  const go=()=>root.setTimeout(()=>start(root).catch(()=>{}),800);
  if(root.document.readyState==='complete')go();else root.addEventListener('load',go);
 }
-return {AD_PAGES,COVERS,GAP_TOP,GAP_BOTTOM,RETRY_MS,MIN_HEIGHT,eligible,bannerOptions,createController,start};
+return {AD_PAGES,COVERS,GAP_TOP,GAP_BOTTOM,RETRY_MS,BANNER_HEIGHT,MIN_HEIGHT,eligible,bannerOptions,createController,start};
 });
