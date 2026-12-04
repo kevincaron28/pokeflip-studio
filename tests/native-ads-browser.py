@@ -94,7 +94,7 @@ with sync_playwright() as p:
     assert order == ["requestConsentInfo", "initialize", "showBanner"], order
     assert calls(page, "initialize") == [{"maxAdContentRating": "Teen"}]
     options = calls(page, "showBanner")[0]
-    assert options["adId"] == TEST_UNIT and options["npa"] is True and options["adSize"] == "ADAPTIVE_BANNER" and options["position"] == "BOTTOM_CENTER", options
+    assert options["adId"] == TEST_UNIT and options["npa"] is True and options["adSize"] == "BANNER" and options["position"] == "BOTTOM_CENTER", options
     # The ad sits above the tab bar, with room on both sides, and the page can scroll clear of it.
     settle(page)
     geo = page.evaluate("""(() => { const r = e => e.getBoundingClientRect(), s = getComputedStyle(document.body);

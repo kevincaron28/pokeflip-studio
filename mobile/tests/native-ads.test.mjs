@@ -50,6 +50,11 @@ test('only Prices and Sets may carry the banner', () => {
   for (const o of [{ classes: ['kb-open'] }, { classes: ['mobile-menu-open'] }, { cover: true }, { height: 360 }, { visibility: 'hidden' }])
     assert.equal(A.eligible(doc('prices', o)), false, JSON.stringify(o));
 });
+test('the banner is the small 320x50 one, in a slot of its height plus the two gaps (owner, 4 Dec 2026)', () => {
+  assert.equal(A.bannerOptions('x', undefined, 0).adSize, 'BANNER');
+  assert.equal(A.BANNER_HEIGHT, 50);
+  assert.deepEqual([A.GAP_TOP, A.GAP_BOTTOM], [8, 12]);
+});
 test('ads are non-personalized until the consent form has been answered', () => {
   for (const status of ['UNKNOWN', 'REQUIRED', 'NOT_REQUIRED', undefined]) assert.equal(A.bannerOptions('x', { status }, 0).npa, true, String(status));
   assert.equal(A.bannerOptions('x', undefined, 0).npa, true);
