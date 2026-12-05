@@ -6,7 +6,7 @@
  * Files starting with "_" in api/ are not routes on Vercel. */
 'use strict';
 const TAG=/^[a-z0-9][a-z0-9-]{1,38}-20$/;
-const BASE_ORIGINS=['https://pokeflip-studio.vercel.app','https://cardstead.pages.dev','https://localhost','capacitor://localhost','http://localhost'];
+const BASE_ORIGINS=['https://cardstead.kcaron.top','https://pokeflip-studio.vercel.app','https://cardstead.pages.dev','https://localhost','capacitor://localhost','http://localhost'];
 function origins(env={}){return new Set([...BASE_ORIGINS,...String(env.CARDSTEAD_ORIGINS||'').split(',').map(s=>s.trim()).filter(s=>/^https:\/\/[\w.-]+$/.test(s))])}
 // VAPID_PUBLIC_KEY: the Web Push public key (tools/make-vapid-keys.mjs). Public by design; the private key stays in Supabase.
 const VAPID=/^[A-Za-z0-9_-]{80,100}$/;

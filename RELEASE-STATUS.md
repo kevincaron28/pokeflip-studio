@@ -2,7 +2,7 @@
 
 - 25 Nov 2026: focus on price checks and alerts. The camera scanner (OCR, set-symbol matcher, grading-photo screen, Android camera permission) and the portfolio pages (value graph, gain/loss dashboard, lots, sales) were removed; **My cards** replaces them. Older lots and sales stay in the data and backups.
 - Source: https://github.com/kevincaron28/pokeflip-studio
-- Hosted Vercel project: https://pokeflip-studio.vercel.app
+- Hosted site: https://cardstead.kcaron.top (Cloudflare Pages, project `cardstead`). The old Vercel project https://pokeflip-studio.vercel.app stays up during the move (docs/CLOUDFLARE-MOVE.md).
 - v3.5 adds explicit opt-in cloud autosave while the app is open, with revision conflict detection, and eBay/alert data-change signals.
 - Local validation: 62 Node tests, Chromium mobile UI interaction with 1,200-entry inventory pagination, and cloud-autosave browser test using simulated Supabase calls. **Not an actual live account test.**
 - Available TCGdex price context is shown with original currency, specific finish and last-update age; never silently converted or applied to inventory. Data may be missing or mismapped to variants.

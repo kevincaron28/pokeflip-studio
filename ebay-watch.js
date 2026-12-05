@@ -164,10 +164,10 @@ if(!root?.document)return;
 const doc=root.document,$=id=>doc.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=s=>{const t=Date.parse(s);return Number.isFinite(t)?new Date(t).toLocaleDateString(LOC(),{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'unknown date'};
-// Where eBay is asked: this site's /api, the Vercel site from the Android app, and the Vercel site as a fallback when this
-// host has no eBay keys (e.g. a Cloudflare Pages copy without keys answers 503).
-const VERCEL='https://pokeflip-studio.vercel.app',native=()=>!!(root.PokeFlipNative&&root.PokeFlipNative.isNative);
-let base=native()?VERCEL:'',resolving=null;
+// Where eBay is asked: this site's /api, the Cardstead site from the Android app, and the old Vercel site as a fallback
+// while this host has no eBay keys (a Cloudflare Pages copy without keys answers 503). docs/CLOUDFLARE-MOVE.md step 3.
+const SITE='https://cardstead.kcaron.top',VERCEL='https://pokeflip-studio.vercel.app',native=()=>!!(root.PokeFlipNative&&root.PokeFlipNative.isNative);
+let base=native()?SITE:'',resolving=null;
 const API=()=>base+'/api/ebay-search';
 // Another origin asks with its own URL, so the CDN never hands it a copy cached for the website (CORS).
 const SRC=()=>base?'&src='+(native()?'app':'web'):'';

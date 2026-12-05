@@ -680,3 +680,5 @@ section:has(>h1)>h1:not(:has(+ .muted)){border-radius:18px;border-bottom:1px sol
 section>h1 .beta-badge{font-size:13px;letter-spacing:1.2px;transform:translateY(-4px)}
 /* A shop listing without a picture gets a sealed-box sketch instead of an empty gap. */
 .feed-noimg{display:block;border-radius:8px;background:#1a2740 url('./assets/empty/sealed-box.svg') center / 30px no-repeat;border:1px solid var(--pf-line)}
+/* The old Vercel address asks people to move their data (nav.js movedNotice). */
+.moved-notice{border-color:#f6c85b99;background:linear-gradient(156deg,#3a2f17 0%,#1c2a43 70%)}.moved-notice p{margin:0 0 12px}

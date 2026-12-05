@@ -1,6 +1,6 @@
 # Cardstead (formerly PokéFlip Studio) v4.3 — Hosted collection and resale workbench
 
-**App:** https://pokeflip-studio.vercel.app  
+**App:** https://cardstead.kcaron.top (the old address https://pokeflip-studio.vercel.app stays up while people move)  
 **Source:** https://github.com/kevincaron28/pokeflip-studio
 
 Price checks and alerts for Pokémon TCG collectors in Canada (EN/FR). Look up card and sealed-product prices in CA$ with their sources and confidence, keep a light list of your cards with target prices (**My cards**), get drop alerts from Canadian shops, and spot eBay.ca listings under value. Prices are estimates: always check before you buy or sell.
@@ -31,7 +31,7 @@ Price checks and alerts for Pokémon TCG collectors in Canada (EN/FR). Look up c
 Run `npm run check`, `python tests/browser_embedded.py`, and `python tests/cloud_autosave_browser.py` (Playwright + Chromium required). See [release status](RELEASE-STATUS.md) and [GitHub issues](https://github.com/kevincaron28/pokeflip-studio/issues).
 
 ## Deployment
-The existing Vercel project hosts https://pokeflip-studio.vercel.app. Production source can be deployed directly from a chosen GitHub SHA. Installing and authorizing Vercel's GitHub integration is still needed for automatic push-to-deploy. Preview protection is enabled, production frontend public; inventory requires Supabase account authentication.
+Cardstead is served by Cloudflare Pages at https://cardstead.kcaron.top (project `cardstead`, built from `main`). The old Vercel project still hosts https://pokeflip-studio.vercel.app during the move, with a notice asking people to export a backup and import it on the new address. Production source can be deployed directly from a chosen GitHub SHA. Installing and authorizing Vercel's GitHub integration is still needed for automatic push-to-deploy. Preview protection is enabled, production frontend public; inventory requires Supabase account authentication.
 
 Moving off Vercel Hobby (non-commercial only): the site is ready for Cloudflare Pages (free, commercial use allowed). `node tools/build-pages.mjs` builds `dist/`, `functions/` holds the eBay route and the security headers, and `npm run pages:dev` runs it locally. Setup, side-by-side run and the cut-over checklist: [docs/CLOUDFLARE-MOVE.md](docs/CLOUDFLARE-MOVE.md).
 

@@ -78,7 +78,16 @@ function simplifyWatchForm(){
   root.addEventListener('cardstead:show',async e=>{if(e.detail!=='restock'||dl.options.length)return;try{await root.CardsteadProduct?.ensure?.()}catch{}
    const items=(root.CardsteadProduct?.items?.()||[]).filter(x=>x.kind==='sealed');dl.replaceChildren(...items.map(x=>{const o=doc.createElement('option');o.value=x.name;return o}))})}
 }
+/** On the old Vercel address only: ask people to carry their data to the new one (docs/CLOUDFLARE-MOVE.md, step 2).
+ * Local data is kept per address, so the new site starts empty until a backup is imported or cloud sync is used. */
+const OLD_HOST='pokeflip-studio.vercel.app';
+function movedNotice(){
+ const box=$('movedNotice');if(!box||root.location?.hostname!==OLD_HOST||root.PokeFlipNative?.isNative)return;
+ box.hidden=false;$('movedExport')?.addEventListener('click',()=>$('backupTop')?.click());
+}
+core.OLD_HOST=OLD_HOST;
 function init(){
+ movedNotice();
  if(typeof root.go!=='function')return;
  foldSettings();simplifyWatchForm();
  const orig=root.go;

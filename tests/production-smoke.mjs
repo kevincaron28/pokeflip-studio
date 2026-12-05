@@ -1,5 +1,5 @@
 // Public live deployment smoke test; uses no credentials or user inventory.
-const base = new URL(process.env.POKEFLIP_URL || 'https://pokeflip-studio.vercel.app/');
+const base = new URL(process.env.POKEFLIP_URL || 'https://cardstead.kcaron.top/');
 const failures = [];
 const checked = [];
 async function get(path) {
