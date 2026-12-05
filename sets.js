@@ -26,7 +26,7 @@ const I=()=>root.CardsteadI18n,t=(k,...a)=>I()?I().t(k,...a):k,M=v=>I()?I().mone
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let index=null,fx=null,series=null,open=null,sort='number',query='';
 // The Android app has no data/ folder in its bundle: read the published files from the website.
-const BASE=()=>root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://pokeflip-studio.vercel.app':'.';
+const BASE=()=>root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'.';
 const cad=usd=>isNum(usd)&&isNum(fx)?usd*fx:null;
 const day=d=>{const x=Date.parse(d||'');return Number.isFinite(x)?new Date(x).toLocaleDateString(I()?.lang?.()==='fr'?'fr-CA':'en-CA',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):''};
 const img=id=>root.CardsteadPics?root.CardsteadPics.imgOr(root.CardsteadPics.tcgSrc(id),{cls:'pic'}):'';

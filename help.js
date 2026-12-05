@@ -92,7 +92,7 @@ function render(){
  const open=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.topic));
  host.innerHTML=`<h1>${esc(h.title)}</h1><p class="muted">${esc(h.intro)}</p>
  ${h.topics.map(t=>`<details class="panel faq" data-topic="${t.id}"${open.has(t.id)?' open':''}><summary>${esc(t.q)}</summary>${t.a.map(p=>`<p class="note">${esc(p)}</p>`).join('')}</details>`).join('')}
- <div class="panel"><h2>${esc(h.more)}</h2><div class="row"><button type="button" class="btn primary" data-report>${esc(h.report)}</button><button type="button" class="btn" data-tour>${esc(h.tour)}</button><a class="btn" href="https://pokeflip-studio.vercel.app/privacy.html" data-privacy="" target="_blank" rel="noopener">${esc(h.privacy)}</a></div></div>`;
+ <div class="panel"><h2>${esc(h.more)}</h2><div class="row"><button type="button" class="btn primary" data-report>${esc(h.report)}</button><button type="button" class="btn" data-tour>${esc(h.tour)}</button><a class="btn" href="https://cardstead.kcaron.top/privacy.html" data-privacy="" target="_blank" rel="noopener">${esc(h.privacy)}</a></div></div>`;
 }
 
 let step=0;

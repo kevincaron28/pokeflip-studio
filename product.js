@@ -115,7 +115,7 @@ async function ensure(){
  items=catalog(data,root.CardsteadSoughtCards);
 }
 // The Android app has no data/ folder in its bundle: read the published files from the website.
-const BASE=()=>root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://pokeflip-studio.vercel.app':'.';
+const BASE=()=>root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'.';
 /** Every card of every set, loaded the first time someone searches. */
 function loadCards(){
  return allCards||(allCards=(async()=>{const get=async p=>{const r=await fetch(BASE()+p,{cache:'no-cache'});if(!r.ok)throw Error(p+' '+r.status);return r.json()};

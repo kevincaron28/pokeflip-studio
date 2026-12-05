@@ -17,7 +17,7 @@ import {fileURLToPath} from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data/sets');
-const UA = {headers: {'User-Agent': 'Cardstead-Sets/1.0 (+https://pokeflip-studio.vercel.app)'}};
+const UA = {headers: {'User-Agent': 'Cardstead-Sets/1.0 (+https://cardstead.kcaron.top)'}};
 const BASE = 'https://tcgcsv.com/tcgplayer/3';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean).map(Number);

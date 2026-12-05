@@ -18,5 +18,5 @@ jobs:
           node-version: '22'
       - run: node tests/production-smoke.mjs
         env:
-          POKEFLIP_URL: ${{ vars.CARDSTEAD_URL || 'https://pokeflip-studio.vercel.app/' }}
+          POKEFLIP_URL: ${{ vars.CARDSTEAD_URL || 'https://cardstead.kcaron.top/' }}
       - run: node tests/anon-access-smoke.mjs

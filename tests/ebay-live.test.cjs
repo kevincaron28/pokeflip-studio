@@ -91,5 +91,5 @@ test('alerts do not wait for the eBay deals page; notifications are asked for; c
  assert.ok(core.origins({}).has('https://cardstead.pages.dev'));
  for(const f of ['affiliate.js','push-link.js'])assert.ok(read(f).includes("?src=app"),f);
  assert.ok(read('collection-value.js').includes('for(let attempt=0;attempt<2;attempt++)'),'one retry when TCGdex fails');
- assert.ok(JSON.parse(read('vercel.json')).headers[0].headers.find(h=>h.key==='Content-Security-Policy').value.includes("connect-src 'self' https://pokeflip-studio.vercel.app"));
+ assert.ok(JSON.parse(read('vercel.json')).headers[0].headers.find(h=>h.key==='Content-Security-Policy').value.includes("connect-src 'self' https://cardstead.kcaron.top https://pokeflip-studio.vercel.app"));
 });

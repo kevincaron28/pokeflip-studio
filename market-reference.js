@@ -94,7 +94,7 @@ async function gradedValue(card,grade,box,fx,check=null){
  const c={id:'scan',name:card.name,number:num&&total?num+'/'+total:num,set:card.set?.name||'',grade,exclude:[]};
  const raw=grade==='raw',q=[card.name,c.number,card.set?.name,raw?'':grade].filter(Boolean).join(' ').slice(0,120);
  const slot=root.document.createElement('div');slot.className='note';slot.textContent=raw?'Checking eBay.ca for a second opinion…':`Looking for ${grade} copies on eBay.ca…`;box.appendChild(slot);
- try{const base=(root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://pokeflip-studio.vercel.app':'')+'/api/ebay-search';
+ try{const base=(root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'')+'/api/ebay-search';
   const r=await fetch(base+'?q='+encodeURIComponent(q),{cache:'no-store'});const j=await r.json();if(seq!==gradedSeq)return;
   if(!r.ok)throw Error(j.error||('eBay search '+r.status));
   const v=W.listingValue(j.items||[],c,fx?.usdToCad,{nmOnly:raw});

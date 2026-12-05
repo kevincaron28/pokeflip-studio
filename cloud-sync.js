@@ -4,7 +4,7 @@ const CONFIG_KEY='pokeflip-cloud-config-v1',REV_KEY='pokeflip-cloud-revision-v1'
 // Public project URL and publishable key only. Never embed a service-role key.
 const DEFAULT_CONFIG={url:'https://fehvorwdcswhhonavyit.supabase.co',key:'sb_publishable_uRWUN4b6l2Op-rd0nDIOOg_r__6Tz-g'};
 const $=id=>document.getElementById(id);
-const PRIVACY_URL='https://pokeflip-studio.vercel.app/privacy.html';
+const PRIVACY_URL='https://cardstead.kcaron.top/privacy.html';
 const core={
  /** The privacy policy in the app's language, at its deletion section when asked. Pure. */
  privacyUrl(lang,section){const fr=lang==='fr';return PRIVACY_URL+(section==='delete'?(fr?'#supprimer':'#delete'):(fr?'#fr':''))},

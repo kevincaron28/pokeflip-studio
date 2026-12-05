@@ -45,7 +45,7 @@ async function refresh(){
    progress={done:n,total:list.length};root.dispatchEvent(new CustomEvent('cardstead:prices-progress',{detail:progress}));
    for(let attempt=0;attempt<2;attempt++){try{const r=await fetch('https://api.tcgdex.net/v2/en/cards/'+encodeURIComponent(i.idCode),{cache:'no-store'});if(r.ok){const j=await r.json();const m=marketFor(i,j.pricing,fx,MR);if(m)updates.push([i.id,m]);if(!i.image&&typeof j.image==='string')images.push([i.id,j.image+'/low.webp']);break}if(r.status===404)break}catch{}await new Promise(r=>setTimeout(r,1500))}
    await new Promise(r=>setTimeout(r,1100))}
-  if(tcgDue.length&&fx){const BASE=root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://pokeflip-studio.vercel.app':'.',sets=new Map();
+  if(tcgDue.length&&fx){const BASE=root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'.',sets=new Map();
    for(const i of tcgDue){try{if(!sets.has(i.tcgGroup)){const r=await fetch(`${BASE}/data/sets/${i.tcgGroup}.json`);sets.set(i.tcgGroup,r.ok?await r.json():null)}const d=sets.get(i.tcgGroup);const card=d?.cards?.find(c=>c[0]===i.tcgplayerId);const m=card&&tcgMarket(card,i.tcgPrint,fx.usdToCad);if(m)updates.push([i.id,m])}catch{}}}
   if(images.length&&L.updateImages)L.updateImages(images);
   if(updates.length){L.updateMarkets(updates);changed=updates.map(u=>u[0])}

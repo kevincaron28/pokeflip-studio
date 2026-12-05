@@ -21,7 +21,7 @@ const doc=root.document;if(!doc)return;
 const $=id=>doc.getElementById(id);
 const I=()=>root.CardsteadI18n,t=(k,...a)=>I()?I().t(k,...a):k,M=v=>I()?I().money(v):'$'+Number(v).toFixed(2);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const BASE=()=>root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://pokeflip-studio.vercel.app':'.';
+const BASE=()=>root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'.';
 const day=d=>{const x=Date.parse(d+'T12:00:00Z');return Number.isFinite(x)?new Date(x).toLocaleDateString(I()?.lang?.()==='fr'?'fr-CA':'en-CA',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}):d};
 let cache=null;
 async function load(){if(cache)return cache;const get=async p=>{try{const r=await fetch(BASE()+p,{cache:'no-cache'});return r.ok?await r.json():null}catch{return null}};

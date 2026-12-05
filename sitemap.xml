@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://pokeflip-studio.vercel.app/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pokeflip-studio.vercel.app/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://pokeflip-studio.vercel.app/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pokeflip-studio.vercel.app/"/>
+    <loc>https://cardstead.kcaron.top/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cardstead.kcaron.top/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cardstead.kcaron.top/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cardstead.kcaron.top/"/>
   </url>
   <url>
-    <loc>https://pokeflip-studio.vercel.app/?lang=en</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pokeflip-studio.vercel.app/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://pokeflip-studio.vercel.app/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pokeflip-studio.vercel.app/"/>
+    <loc>https://cardstead.kcaron.top/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cardstead.kcaron.top/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cardstead.kcaron.top/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cardstead.kcaron.top/"/>
   </url>
   <url>
-    <loc>https://pokeflip-studio.vercel.app/?lang=fr</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pokeflip-studio.vercel.app/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://pokeflip-studio.vercel.app/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pokeflip-studio.vercel.app/"/>
+    <loc>https://cardstead.kcaron.top/?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cardstead.kcaron.top/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cardstead.kcaron.top/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cardstead.kcaron.top/"/>
   </url>
   <url>
-    <loc>https://pokeflip-studio.vercel.app/privacy.html</loc>
+    <loc>https://cardstead.kcaron.top/privacy.html</loc>
   </url>
 </urlset>

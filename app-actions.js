@@ -3,7 +3,7 @@
  * alert (never when the app starts, and never with a question before Google's own card).
  * French uses "tu". Nothing here sends data: a problem report is a draft in the person's own email app. */
 (function(root){'use strict';
-const SITE='https://pokeflip-studio.vercel.app/';
+const SITE='https://cardstead.kcaron.top/';
 const REVIEW_KEY='cardstead-review-asked-v1',REVIEW_WAIT_MS=2500;
 const TEXT={
  en:{privacy:'Privacy policy',close:'Close',sections:'Sections',web:'Open on the web',loading:'Loading…',failed:'The privacy policy could not be loaded here. Open it on the web.',
