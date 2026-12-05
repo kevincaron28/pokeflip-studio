@@ -111,3 +111,43 @@ test('last_read_at moves only when a shop answered (200 or 304), never on a refu
  await C.runPass({store,fetch:fakeShop(()=>[],{status:429}).fetch,now:()=>t,shops:[shop],catalogue,sleep});
  assert.equal(store.s.states.get(shop.host).last_read_at,read);assert.equal(store.s.states.get(shop.host).last_checked_at,new Date(t).toISOString());
 });
+// Paging (audit 5 December 2026): /products.json gives at most 250 products a page; big shops were cut at the newest 250.
+function pagedShop(pages,{statusAt={}}={}){const calls=[];return {calls,fetch:async(url,opts)=>{calls.push([url,(opts&&opts.headers)||{}]);
+ if(/\.js$/.test(url))return {ok:true,status:200,json:async()=>({variants:[{available:true}]})};
+ const n=Number((url.match(/[?&]page=(\d+)/)||[])[1]||1);const status=statusAt[n]||200;
+ return {ok:status===200,status,headers:{get:k=>k==='etag'?ETAG:null},json:async()=>({products:pages(n)})}}}}
+const filler=(n,from=0)=>Array.from({length:n},(_,i)=>({id:from+i,handle:'misc-'+(from+i),title:'Sleeves '+(from+i),variants:[{available:true,price:'5'}]}));
+test('paging: every page is read until a short page, 2 s apart; a restock on page 3 is found; no ETag for many-page shops',async()=>{
+ const {C}=await load();assert.deepEqual(C.PAGE,{size:250,maxPages:10,gapMs:2000});
+ const store=fakeStore();let t=Date.parse('2026-12-05T12:00:00Z'),inStock=false;const waits=[];const sleep=async ms=>{waits.push(ms);t+=ms};
+ const pages=n=>n===1?filler(250):n===2?filler(250,250):n===3?filler(10,500).concat([{id:999,...prod('dr-box','Delta Reign Booster Box',inStock,279.99)}]):[];
+ const f=pagedShop(pages);
+ let r=await C.runPass({store,fetch:f.fetch,now:()=>t,shops:[shop],catalogue,sleep});
+ const urls=f.calls.map(c=>c[0]);
+ assert.deepEqual(urls,['https://hastycards.com/products.json?limit=250','https://hastycards.com/products.json?limit=250&page=2','https://hastycards.com/products.json?limit=250&page=3']);
+ assert.deepEqual(waits,[2000,2000]);assert.equal(r.read,1);assert.equal(r.pages,3);
+ assert.equal(store.s.states.get(shop.host).etag,null,'a 304 on page 1 says nothing about page 3');
+ assert.ok([...store.s.stock.values()].some(x=>x.handle==='dr-box'),'product on page 3 recorded');
+ inStock=true;t+=16*60000;f.calls.length=0;r=await C.runPass({store,fetch:f.fetch,now:()=>t,shops:[shop],catalogue,sleep});
+ assert.equal(store.s.events.length,1,'restock on page 3 reported');assert.equal(f.calls[0][1]['if-none-match'],undefined);
+});
+test('paging: one-page shops keep the ETag; at most 10 pages; a refusal on a later page counts and saves nothing',async()=>{
+ const {C}=await load();const sleep=async()=>{};let t=Date.parse('2026-12-05T12:00:00Z');
+ let store=fakeStore();await C.runPass({store,fetch:pagedShop(()=>filler(3)).fetch,now:()=>t,shops:[shop],catalogue,sleep});
+ assert.equal(store.s.states.get(shop.host).etag,ETAG);
+ store=fakeStore();const logs=[];const endless=pagedShop(n=>filler(250,n*1000));
+ const r=await C.runPass({store,fetch:endless.fetch,now:()=>t,shops:[shop],catalogue,sleep,log:m=>logs.push(m)});
+ assert.equal(endless.calls.length,10);assert.equal(r.pages,10);assert.ok(logs.some(m=>/stopped at 10 pages/.test(m)));
+ store=fakeStore();const ref=pagedShop(n=>filler(250,n*1000),{statusAt:{2:429}});
+ const q=await C.runPass({store,fetch:ref.fetch,now:()=>t,shops:[shop],catalogue,sleep});
+ assert.equal(ref.calls.length,2);assert.equal(q.refused,1);assert.equal(q.read,0);assert.equal(q.refusedInARow,1,'counts toward the shared back-off');
+ const st=store.s.states.get(shop.host);assert.equal(st.last_status,429);assert.equal(st.last_read_at,undefined);assert.ok(Date.parse(st.backoff_until)>t);
+ assert.equal(store.s.stock.size,0,'half-read catalogue not saved');
+});
+test('paging: a shop cut short by the pass time limit is not saved and is first due next pass',async()=>{
+ const {C}=await load();const store=fakeStore();let t=Date.parse('2026-12-05T12:00:00Z');const sleep=async ms=>{t+=ms};
+ const f=pagedShop(n=>n<3?filler(250,n*1000):filler(5,9000));
+ const r=await C.runPass({store,fetch:f.fetch,now:()=>t,shops:[shop],catalogue,sleep,stopAt:t+1000});
+ assert.equal(r.cut,1);assert.equal(r.read,0);assert.equal(f.calls.length,1);assert.equal(store.s.states.get(shop.host),undefined);
+ const q=await C.runPass({store,fetch:f.fetch,now:()=>t,shops:[shop],catalogue,sleep});assert.equal(q.read,1);assert.equal(q.pages,3);
+});

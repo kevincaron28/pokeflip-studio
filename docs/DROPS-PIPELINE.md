@@ -7,7 +7,7 @@ Status 24 Nov 2026. Feeds `public.drop_events`, which the Discord bot (`docs/DIS
 
 | Step | Rule |
 |---|---|
-| Sources | The public storefront data of 89 Canadian card shops on Shopify (`canada-shops.js`) plus Indigo and Mastermind Toys (also Shopify): `/products.json?limit=250` (newest 250 products). Robots and terms checked when each shop was added; no bot wall. |
+| Sources | The public storefront data of 89 Canadian card shops on Shopify (`canada-shops.js`) plus Indigo and Mastermind Toys (also Shopify): `/products.json?limit=250`, page by page (`&page=2`, 3, … two seconds apart) until a short page, at most 10 pages (2,500 products) a shop. Robots and terms checked when each shop was added; no bot wall. |
 | Politeness | `User-Agent: Cardstead-stock-check/1.0 (+https://pokeflip-studio.vercel.app/privacy.html)`, one request per shop per pass, `If-None-Match` with the shop's ETag (an unchanged catalogue answers `304` with no body), at most 6 shops at a time, 10-second timeout. A shop that answers 403 or 429 is left alone for 30 min, then 1 h, 2 h, 6 h. |
 | Matching | Same rules as the app's restock matcher (#45): one known set, one product size, one language. Cases, "bundle of 24", single promo cards, accessories and era-only names ("Scarlet & Violet … Collection") are skipped. Collections, tins and blisters keep their own product key (`30th-celebration|collection:ditto|EN`). |
 | Price sanity | Under 40% or over 3× the TCGplayer market value of that set and size: another product sold under the set's name, skipped. |
