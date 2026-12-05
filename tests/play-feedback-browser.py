@@ -37,12 +37,12 @@ def context(browser, native=False, width=360, locale="en-CA"):
     ctx.route("**/api/**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
     # The Android app asks the public website for the daily data; here that is the local copy.
     def site(route):
-        path = route.request.url.split("vercel.app/", 1)[1].split("?")[0]
+        path = route.request.url.split("kcaron.top/", 1)[1].split("?")[0]
         if path.startswith("data/") and ".." not in path and (ROOT / path).is_file():
             route.fulfill(status=200, content_type="application/json", body=(ROOT / path).read_bytes(), headers={"Access-Control-Allow-Origin": "*"})
         else:
             route.fulfill(status=200 if path.startswith("api/") else 404, content_type="application/json", body="{}", headers={"Access-Control-Allow-Origin": "*"})
-    ctx.route("https://pokeflip-studio.vercel.app/**", site)
+    ctx.route("https://cardstead.kcaron.top/**", site)
     if native:
         ctx.add_init_script(PHONE + (ROOT / "mobile/web-overlay/native-bridge.js").read_text(encoding="utf-8"))
     return ctx
@@ -135,7 +135,7 @@ def app(browser, lang):
     about.locator("[data-share-app]").click()
     page.wait_for_function("window.__calls.some(c=>c[0]==='share')")
     shared = calls(page, "share")[0]
-    assert shared["url"] == "https://pokeflip-studio.vercel.app/" and shared["title"] == "Cardstead" and shared["dialogTitle"] == "Cardstead"
+    assert shared["url"] == "https://cardstead.kcaron.top/" and shared["title"] == "Cardstead" and shared["dialogTitle"] == "Cardstead"
 
     about.locator('[data-page-link="help"]').click(); page.locator("#help details.faq").first.wait_for()
     shot(page, f"{lang}-03-help")

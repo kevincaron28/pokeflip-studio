@@ -114,7 +114,7 @@ function loadPrices(){
 core.productPrice=async(el,it)=>{
  if(!el||it?.kind!=='sealed')return;
  try{
-  if(!catalogue){const base=root.PokeFlipNative?.isNative?'https://pokeflip-studio.vercel.app':'.';const r=await root.fetch(base+'/data/drop-catalogue.json');if(!r.ok)return;catalogue=await r.json()}
+  if(!catalogue){const base=root.PokeFlipNative?.isNative?'https://cardstead.kcaron.top':'.';const r=await root.fetch(base+'/data/drop-catalogue.json');if(!r.ok)return;catalogue=await r.json()}
   const keys=productKeys(catalogue,it.id);if(!keys.length)return;
   const all=await loadPrices();
   const lines=keys.filter(k=>all.has(k.key)).map(k=>{const p=all.get(k.key);return `<p><strong>${esc(t(k.lang==='FR'?'typ.titleFr':'typ.title',money(p.typical)))}</strong> <span class="note">${esc(t('typ.range',p.shops,money(p.low),money(p.high)))}</span></p>`});

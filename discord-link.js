@@ -13,7 +13,7 @@ function show(t){const m=$('discordStatus');if(m)m.textContent=t}
 // The panel stays out of the way until the server can be joined, or this account is already linked.
 let invite=null,linked=false,asked=false;
 function reveal(){const p=$('discordPanel');if(p)p.hidden=!(invite||linked);const j=$('discordJoin');if(j){j.hidden=!invite||linked;if(invite)j.querySelector('a').href=invite}}
-async function loadInvite(){const base=root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://pokeflip-studio.vercel.app':'';
+async function loadInvite(){const base=root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'';
  try{const r=await fetch(base+'/api/config'+(base?'?src=app':''));if(r.ok)invite=core.invite((await r.json()).discordInvite)}catch{}reveal()}
 async function rpc(name,args){const client=root.PokeFlipCloudClient&&root.PokeFlipCloudClient();if(!client)throw Error('Sign in first (Settings, Your account and backup).');const {data:u}=await client.auth.getUser();if(!u?.user)throw Error('Sign in first (Settings, Your account and backup).');const {data,error}=await client.rpc(name,args||{});if(error)throw Error(error.message);return data}
 async function refresh(){try{const rows=await rpc('discord_link_status');const s=Array.isArray(rows)?rows[0]:rows;linked=!!s?.linked;reveal();show(core.statusText(s));const t=$('discordDms');if(t){t.disabled=!s?.linked;t.textContent=s?.dms_enabled?'Turn DMs off':'Turn DMs on';t.dataset.on=s?.dms_enabled?'1':''}const un=$('discordUnlink');if(un)un.disabled=!s?.linked}catch(e){show(e.message)}}

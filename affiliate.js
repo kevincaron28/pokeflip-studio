@@ -23,7 +23,7 @@ const doc=root.document;
 function show(){for(const el of doc.querySelectorAll('[data-affiliate-disclosure]'))el.hidden=!tag}
 try{const c=JSON.parse(root.localStorage.getItem(KEY)||'null');if(c&&Date.now()-c.at<TTL)setTag(c.amazonTag)}catch{}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',show);else show();
-const base=(root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://pokeflip-studio.vercel.app':'');
+const base=(root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'');
 // Local static servers (tests, file previews) have no /api: skip the lookup there instead of logging a 404.
 const local=!base&&(root.location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(root.location.hostname));
 if(!local)fetch(base+'/api/config'+(base?'?src=app':''),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;setTag(j.amazonTag);

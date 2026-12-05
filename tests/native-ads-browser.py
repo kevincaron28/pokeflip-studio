@@ -57,12 +57,12 @@ def context(browser, native=True, width=360, height=780, setup="", seen=True):
         ctx.route(pat, lambda r: r.fulfill(status=404, body=""))
     ctx.route("**/api/**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
     def site(route):
-        path = route.request.url.split("vercel.app/", 1)[1].split("?")[0]
+        path = route.request.url.split("kcaron.top/", 1)[1].split("?")[0]
         if path.startswith("data/") and ".." not in path and (ROOT / path).is_file():
             route.fulfill(status=200, content_type="application/json", body=(ROOT / path).read_bytes(), headers={"Access-Control-Allow-Origin": "*"})
         else:
             route.fulfill(status=200 if path.startswith("api/") else 404, content_type="application/json", body="{}", headers={"Access-Control-Allow-Origin": "*"})
-    ctx.route("https://pokeflip-studio.vercel.app/**", site)
+    ctx.route("https://cardstead.kcaron.top/**", site)
     if native:
         scripts = [(ROOT / f"mobile/web-overlay/{f}").read_text(encoding="utf-8") for f in ("native-bridge.js", "native-ads.js")]
         if seen: setup += "\ntry{localStorage.setItem(%s,'1')}catch{}" % json.dumps("cardstead-tour-v1")

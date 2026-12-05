@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert'),fs=require('node:fs');
 const R=require('../routes.js');
-const read=f=>fs.readFileSync(f,'utf8'),html=read('index.html'),SITE='https://pokeflip-studio.vercel.app/';
+const read=f=>fs.readFileSync(f,'utf8'),html=read('index.html'),SITE='https://cardstead.kcaron.top/';
 test('page addresses go both ways, and only our own are read',()=>{
   for(const page of Object.keys(R.PAGES))assert.deepStrictEqual(R.parse(R.toHash(page)),{page},page);
   assert.deepStrictEqual(R.parse(R.toHash('sets',24380)),{page:'sets',id:24380});

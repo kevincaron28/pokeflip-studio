@@ -44,7 +44,7 @@ jobs:
       - run: python tests/restock-region-browser.py
       - run: python tests/live-browser.py
         env:
-          POKEFLIP_URL: ${{ vars.CARDSTEAD_URL || 'https://pokeflip-studio.vercel.app/' }}
+          POKEFLIP_URL: ${{ vars.CARDSTEAD_URL || 'https://cardstead.kcaron.top/' }}
       - run: python tests/pack-ev-browser.py
       - run: python tests/alert-card-browser.py
       - run: python tests/compare-stores-browser.py
@@ -76,5 +76,5 @@ jobs:
           node-version: '22'
       - run: node tests/production-smoke.mjs
         env:
-          POKEFLIP_URL: ${{ vars.CARDSTEAD_URL || 'https://pokeflip-studio.vercel.app/' }}
+          POKEFLIP_URL: ${{ vars.CARDSTEAD_URL || 'https://cardstead.kcaron.top/' }}
       - run: node tests/anon-access-smoke.mjs

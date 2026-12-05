@@ -5,16 +5,16 @@ const sql=read('migrations/007-delete-account.sql');
 
 test('the app shows the privacy policy and an account deletion button (Google Play requirements)',()=>{
  const html=read('index.html');
- assert.match(html,/id="accountDelete"/);assert.match(html,/href="https:\/\/pokeflip-studio\.vercel\.app\/privacy\.html" data-privacy=""/);
+ assert.match(html,/id="accountDelete"/);assert.match(html,/href="https:\/\/cardstead\.kcaron\.top\/privacy\.html" data-privacy=""/);
  assert.match(html,/class="footer-link"[^>]*data-privacy/);
  const page=read('privacy.html');for(const id of ['delete','supprimer','fr'])assert.ok(page.includes('id="'+id+'"'),id);
 });
 
 test('privacy links follow the language and the deletion section',()=>{
- assert.equal(core.privacyUrl('en',''),'https://pokeflip-studio.vercel.app/privacy.html');
- assert.equal(core.privacyUrl('fr',''),'https://pokeflip-studio.vercel.app/privacy.html#fr');
- assert.equal(core.privacyUrl('en','delete'),'https://pokeflip-studio.vercel.app/privacy.html#delete');
- assert.equal(core.privacyUrl('fr','delete'),'https://pokeflip-studio.vercel.app/privacy.html#supprimer');
+ assert.equal(core.privacyUrl('en',''),'https://cardstead.kcaron.top/privacy.html');
+ assert.equal(core.privacyUrl('fr',''),'https://cardstead.kcaron.top/privacy.html#fr');
+ assert.equal(core.privacyUrl('en','delete'),'https://cardstead.kcaron.top/privacy.html#delete');
+ assert.equal(core.privacyUrl('fr','delete'),'https://cardstead.kcaron.top/privacy.html#supprimer');
 });
 
 test('a database without the deletion function is recognised, other errors are not',()=>{
