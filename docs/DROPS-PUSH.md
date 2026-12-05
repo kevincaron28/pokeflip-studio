@@ -55,4 +55,6 @@ Without step 5 the sender skips app devices (browser alerts keep working). Witho
 
 The privacy policy now has a "Drop alerts" section (English and French). Add "push address and alert choices" to the Play data-safety form when the app gets push.
 
+**Device cap.** `migrations/011-push-device-cap.sql` (run once after 005) limits each member to 10 alert devices (browsers and app installs together). A new device past the cap gets the message "Alerts are already on for 10 devices…" in Settings; saving again on a device that is already on, or turning one off, always works. Change the cap in the SQL Editor: `update public.app_limits set value = 5 where name = 'push_devices_per_member';`
+
 Cost: free tier (one call a minute, about 45,000 a month; push services are free).

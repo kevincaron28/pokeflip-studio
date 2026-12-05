@@ -45,3 +45,34 @@ test('Browse API call: client-credentials token reused, ebay.ca marketplace, Can
  assert.equal(a.items[1].url,null);assert.equal(a.items[1].image,null);
 });
 test('rate limit per IP',()=>{for(let i=0;i<60;i++)assert.equal(T.limited('9.9.9.9',1000+i),false);assert.equal(T.limited('9.9.9.9',1100),true)});
+// Daily cap (audit 5 December 2026): eBay allows 5,000 Browse calls a day for the whole app.
+const core=require('../api/_ebay-core.js');
+function ebayFake(){const calls=[];return {calls,fetchImpl:async(url)=>{calls.push(url);
+ if(url.includes('oauth2'))return {ok:true,status:200,json:async()=>({access_token:'tok',expires_in:7200})};
+ return {ok:true,status:200,json:async()=>({total:0,itemSummaries:[]})}}}}
+test('daily cap: default 4,000, configurable with EBAY_DAILY_CAP; bad values fall back to the default',()=>{
+ assert.equal(core.DAILY_CAP,4000);assert.equal(core.dailyCap({}),4000);assert.equal(core.dailyCap({EBAY_DAILY_CAP:'250'}),250);
+ assert.equal(core.dailyCap({EBAY_DAILY_CAP:'0'}),0);for(const v of ['-1','abc','1e3',''])assert.equal(core.dailyCap({EBAY_DAILY_CAP:v}),4000,v);
+});
+test('daily cap: stops calling eBay once reached, answers 503 capped, logs once, starts again the next UTC day',async()=>{
+ const f=ebayFake();const logs=[];const env={EBAY_CLIENT_ID:'id',EBAY_CLIENT_SECRET:'secret',EBAY_DAILY_CAP:'2'};
+ const t=Date.parse('2026-12-05T10:00:00Z');const log=m=>logs.push(m);
+ await core.search('umbreon one',{env,fetchImpl:f.fetchImpl,now:t,log});
+ await core.search('umbreon one',{env,fetchImpl:f.fetchImpl,now:t+1000,log});// cache hit: free
+ await core.search('umbreon two',{env,fetchImpl:f.fetchImpl,now:t+2000,log});
+ for(const q of ['umbreon three','umbreon four'])await assert.rejects(core.search(q,{env,fetchImpl:f.fetchImpl,now:t+3000,log}),e=>e.status===503&&e.capped===true);
+ assert.equal(f.calls.filter(u=>u.includes('item_summary')).length,2,'no eBay search after the cap');
+ assert.equal(logs.length,1,'logged once');assert.match(logs[0],/daily cap reached: 2 of 2 calls on 2026-12-05/);
+ await core.search('umbreon three',{env,fetchImpl:f.fetchImpl,now:Date.parse('2026-12-06T00:00:01Z'),log});
+ assert.equal(f.calls.filter(u=>u.includes('item_summary')).length,3,'new UTC day, new count');
+ const r=await core.handle({url:'/api/ebay-search?q=umbreon+five',env:{...env,EBAY_DAILY_CAP:'0'},fetchImpl:f.fetchImpl,now:Date.parse('2026-12-06T01:00:00Z')});
+ assert.equal(r.status,503);assert.deepEqual(JSON.parse(r.body),{error:'Daily eBay search limit reached; try again tomorrow.',capped:true});assert.equal(r.headers['Cache-Control'],'no-store');
+});
+test('daily cap: shared through a KV namespace bound as EBAY_USAGE',async()=>{
+ const store=new Map();const kv={get:async k=>store.has(k)?store.get(k):null,put:async(k,v,o)=>{assert.equal(o.expirationTtl,172800);store.set(k,v)}};
+ const f=ebayFake();const env={EBAY_CLIENT_ID:'id',EBAY_CLIENT_SECRET:'secret',EBAY_DAILY_CAP:'3',EBAY_USAGE:kv};const t=Date.parse('2026-12-05T10:00:00Z');
+ await core.search('pikachu one',{env,fetchImpl:f.fetchImpl,now:t,log:()=>{}});assert.equal(store.get('ebay-calls:2026-12-05'),'1');
+ store.set('ebay-calls:2026-12-05','3');// other instances used the rest
+ await assert.rejects(core.search('pikachu two',{env,fetchImpl:f.fetchImpl,now:t,log:()=>{}}),e=>e.capped===true);
+ assert.equal(f.calls.filter(u=>u.includes('item_summary')).length,1);
+});
