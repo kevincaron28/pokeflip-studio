@@ -76,7 +76,7 @@ Click the extension icon:
 
 **Phone push (optional)**: install the free **ntfy** app, subscribe to a long, hard-to-guess topic name (for example `cardstead-7fk29x-drops`), and type the same name in Settings. No account is needed. Anyone who knows the name can read the alerts.
 
-**Cardstead alerts**: when Cardstead (pokeflip-studio.vercel.app, open in the same Chrome) records an in-stock alert with an Amazon.ca or Pokémon Center link for a product you watch, the extension checks it right away. It never checks the same product more than once a minute.
+**Cardstead alerts**: when Cardstead (cardstead.kcaron.top, or the old pokeflip-studio.vercel.app, open in the same Chrome) records an in-stock alert with an Amazon.ca or Pokémon Center link for a product you watch, the extension checks it right away. It never checks the same product more than once a minute.
 
 ## How it behaves
 

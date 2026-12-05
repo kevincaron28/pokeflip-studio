@@ -3,7 +3,7 @@ Creates only test records in an isolated browser profile (no Supabase login).
 """
 import os
 from playwright.sync_api import sync_playwright
-URL = os.getenv("POKEFLIP_URL", "https://pokeflip-studio.vercel.app/")
+URL = os.getenv("POKEFLIP_URL", "https://cardstead.kcaron.top/")
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
     context = browser.new_context(

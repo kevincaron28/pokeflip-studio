@@ -23,7 +23,7 @@ for line in md.splitlines():
     for s in re.findall(r"[a-z0-9][a-z0-9\-]+",body):
         if len(s)>2:slugs.setdefault(s,prov)
 # The site origin the shops must allow (CORS). Set CARDSTEAD_ORIGIN to probe a new domain before a move.
-ORIGIN=os.environ.get("CARDSTEAD_ORIGIN","https://pokeflip-studio.vercel.app")
+ORIGIN=os.environ.get("CARDSTEAD_ORIGIN","https://cardstead.kcaron.top")
 
 def get(url,limit=3_000_000):
     time.sleep(0.8)  # politeness: never burst

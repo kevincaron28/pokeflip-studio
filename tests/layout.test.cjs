@@ -45,3 +45,15 @@ test('Drops are labelled beta in both languages, and the paused line reads natur
 test('the eBay notice speaks to visitors, not to the site owner',()=>{
   assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g,''),/EBAY_CLIENT_ID|docs\/EBAY-SETUP\.md/);
 });
+test('cut-over to cardstead.kcaron.top: moved notice on the old address only, both languages, new origins kept beside the old',()=>{
+  assert.match(html,/id="movedNotice"[^>]*hidden/);
+  const nav=read('nav.js'),ui=read('ui-i18n.js');
+  assert.match(nav,/OLD_HOST='pokeflip-studio\.vercel\.app'/);
+  assert.match(nav,/hostname!==OLD_HOST\|\|root\.PokeFlipNative\?\.isNative\)return/);
+  assert.match(ui,/'moved\.text':'Cardstead moved: Export backup here, then open cardstead\.kcaron\.top and Import it \(or sign in to sync\)\.'/);
+  assert.match(ui,/'moved\.text':'Cardstead a déménagé : exporte une sauvegarde ici, puis ouvre cardstead\.kcaron\.top et importe-la/);
+  assert.match(read('ebay-watch.js'),/let base=native\(\)\?SITE:''/);
+  for(const f of ['api/_ebay-core.js','api/_config-core.js']){const s=read(f);assert.ok(s.includes("'https://cardstead.kcaron.top'")&&s.includes("'https://pokeflip-studio.vercel.app'"),f)}
+  const m=JSON.parse(read('extension/manifest.json')).content_scripts.find(c=>c.js.includes('content/cardstead-signal.js')).matches;
+  assert.deepEqual(m,['https://cardstead.kcaron.top/*','https://pokeflip-studio.vercel.app/*']);
+});
