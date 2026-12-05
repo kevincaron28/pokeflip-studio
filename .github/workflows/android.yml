@@ -76,6 +76,9 @@ jobs:
           v="${GITHUB_REF_NAME#v}"; IFS=. read -r a b c <<<"${v%%-*}"
           echo "VERSION_NAME=$v" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$((a*10000 + b*100 + c))" >> "$GITHUB_ENV"
+      - name: Site and server checks (npm run check) before a release build
+        working-directory: .
+        run: npm run check
       - name: Decode upload keystore
         env: { KS: '${{ secrets.ANDROID_KEYSTORE_BASE64 }}' }
         run: |
