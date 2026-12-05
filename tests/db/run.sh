@@ -18,3 +18,5 @@ run migrations/009-shop-prices.sql    # safe to run again
 run tests/db/shop-prices.sql
 run migrations/010-shop-read-coverage.sql   # safe to run again
 run tests/db/read-coverage.sql
+run migrations/011-push-device-cap.sql   # safe to run again
+run tests/db/push-device-cap.sql

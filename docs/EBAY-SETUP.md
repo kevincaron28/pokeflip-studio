@@ -36,6 +36,7 @@ Never paste these values into the code, a commit, an issue or a chat. If the sec
   - the function caches each search for 10 minutes and limits each visitor to 60 searches a minute;
   - a full scan of the 137 preloaded cards is 137 calls;
   - the hourly scan, which only runs while Cardstead is open, stays under the Browse API's default limit of 5,000 calls a day.
+  - a daily cap stops eBay searches at 4,000 a day (UTC) and logs it once; the endpoint then answers 503 until midnight UTC. Change it with the `EBAY_DAILY_CAP` variable (`wrangler.toml`, or the Vercel environment). On Cloudflare the count is per instance unless a KV namespace is bound to the Pages project as `EBAY_USAGE` (Settings > Bindings), which shares one count.
 - **Filters**: listings with "proxy", "custom", "orica", "read description", empty boxes, lots, other languages, a wrong grade or a missing card number are left out.
 - **Prices**: in CAD, including shipping. US-dollar listings are converted at the snapshot's Bank of Canada rate and labelled.
 - **Verdict** against the card's dated market value:

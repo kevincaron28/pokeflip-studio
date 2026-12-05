@@ -11,3 +11,6 @@ compatibility_date = "2026-11-01"
 PRICE_ALERTS = "1"
 # Public half of the Web Push key pair (the same value Vercel serves at /api/config); the private half stays a secret.
 VAPID_PUBLIC_KEY = "BCdm2l_tFKaXlL18E1x714B3AW0VJpp-2tyd2kPj8917rzV070JhPhnuMs1JOZR9yM7QAdW0Wf0Oct9eMTO2wa4"
+# Most eBay searches a day (UTC) before /api/ebay-search answers 503 until midnight; eBay allows 5,000 (api/_ebay-core.js).
+# For one count across all Cloudflare instances, bind a KV namespace named EBAY_USAGE (docs/EBAY-SETUP.md).
+EBAY_DAILY_CAP = "4000"
