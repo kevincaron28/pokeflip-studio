@@ -42,7 +42,16 @@ const AdMob = {
   resumeBanner: async () => { log('resumeBanner'); window.__hidden = false; if (box()) box().style.display = ''; },
   removeBanner: async () => { log('removeBanner'); box()?.remove(); },
 };
-window.Capacitor = { isNativePlatform: () => true, Plugins: { AdMob,
+// Google Play: offers "Remove ads", and owns it after a purchase (or from the start with window.__owned).
+const owned = () => window.__owned || window.__bought;
+const NativePurchases = {
+  isBillingSupported: async () => ({ isBillingSupported: true }),
+  getPurchases: async () => ({ purchases: owned() ? [{ productIdentifier: 'remove_ads', purchaseState: '1' }] : [] }),
+  getProducts: async () => ({ products: [{ identifier: 'remove_ads', priceString: 'CA$3.99' }] }),
+  purchaseProduct: async o => { log('purchaseProduct', o); window.__bought = true; },
+  restorePurchases: async () => {},
+};
+window.Capacitor = { isNativePlatform: () => true, Plugins: { AdMob, NativePurchases,
   AdConfig: { get: async () => ({ bannerAdUnitId: '%s' }) },
   App: { addListener: () => {}, getLaunchUrl: async () => null, exitApp: async () => {}, getInfo: async () => ({ version: '4.8.0', build: '40800' }) },
   Browser: { open: async () => {} }, StatusBar: {}, SplashScreen: {} } };
@@ -64,7 +73,7 @@ def context(browser, native=True, width=360, height=780, setup="", seen=True):
             route.fulfill(status=200 if path.startswith("api/") else 404, content_type="application/json", body="{}", headers={"Access-Control-Allow-Origin": "*"})
     ctx.route("https://cardstead.kcaron.top/**", site)
     if native:
-        scripts = [(ROOT / f"mobile/web-overlay/{f}").read_text(encoding="utf-8") for f in ("native-bridge.js", "native-ads.js")]
+        scripts = [(ROOT / f"mobile/web-overlay/{f}").read_text(encoding="utf-8") for f in ("native-bridge.js", "native-billing.js", "native-ads.js")]
         if seen: setup += "\ntry{localStorage.setItem(%s,'1')}catch{}" % json.dumps("cardstead-tour-v1")
         ctx.add_init_script("\n;".join([setup, PHONE, *scripts]))
     return ctx
@@ -165,6 +174,20 @@ with sync_playwright() as p:
     assert not calls(page, "initialize") and not calls(page, "showBanner") and not has_ad(page)
     ctx.close()
 
+    # "Remove ads" is offered in Settings only; buying it takes the banner away for good.
+    ctx = context(browser); page = open_page(ctx); page.wait_for_selector("body.has-ad")
+    assert not page.locator("#removeAdsPanel").is_visible(), "not on a page that carries the ad"
+    go(page, "settings"); assert page.inner_text("#removeAdsBuy") == "Remove ads · CA$3.99"; shot(page, "remove-ads")
+    page.click("#removeAdsBuy"); page.wait_for_selector("#removeAdsBuy", state="hidden")
+    assert calls(page, "purchaseProduct") and calls(page, "removeBanner")
+    go(page, "prices"); assert not has_ad(page) and not ad_visible(page) and len(calls(page, "showBanner")) == 1
+    ctx.close()
+
+    # Already bought: no consent question, no ads SDK, no banner.
+    ctx = context(browser, setup="window.__owned = true;"); page = open_page(ctx); page.wait_for_timeout(1800)
+    assert not calls(page, "requestConsentInfo") and not calls(page, "initialize") and not calls(page, "showBanner") and not has_ad(page)
+    ctx.close()
+
     # Wide screens have no tab bar.
     ctx = context(browser, width=1000); page = open_page(ctx); page.wait_for_selector("body.has-ad")
     assert calls(page, "showBanner")[0]["margin"] == 12; shot(page, "ad-wide")
@@ -180,7 +203,7 @@ with sync_playwright() as p:
     # The website: no ad code at all.
     ctx = context(browser, native=False); requests = []; ctx.on("request", lambda r: requests.append(r.url)); page = open_page(ctx); page.wait_for_timeout(1500)
     assert page.evaluate("typeof window.CardsteadAds") == "undefined" and not has_ad(page)
-    assert not [u for u in requests if "native-ads" in u or "googleads" in u or "doubleclick" in u or "googlesyndication" in u]
+    assert not [u for u in requests if "native-ads" in u or "native-billing" in u or "googleads" in u or "doubleclick" in u or "googlesyndication" in u]
     ctx.close()
     assert not errors, errors
     browser.close()
