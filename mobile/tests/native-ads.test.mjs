@@ -30,9 +30,9 @@ test('Android project: AdMob app ID, delayed measurement, plugins registered, li
 });
 test('ad code is in the app only: the website and its service worker have none', () => {
   const index = read('../../index.html'), sw = read('../../sw.js');
-  for (const text of [index, sw]) assert.doesNotMatch(text, /native-ads|admob|googleads|adsbygoogle|googlesyndication/i);
+  for (const text of [index, sw]) assert.doesNotMatch(text, /native-ads|native-billing|remove_ads|admob|googleads|adsbygoogle|googlesyndication/i);
   assert.ok(!shellFiles(sw).includes('native-ads.js'));
-  assert.match(buildIndex(index), /<script src="\.\/native-bridge\.js" defer><\/script><script src="\.\/native-ads\.js" defer><\/script>/);
+  assert.match(buildIndex(index), /<script src="\.\/native-bridge\.js" defer><\/script><script src="\.\/native-billing\.js" defer><\/script><script src="\.\/native-ads\.js" defer><\/script>/);
 });
 test('app-ads.txt names the AdMob publisher and ships with both website builds', () => {
   assert.equal(read('../../app-ads.txt').trim(), 'google.com, pub-6948243189424271, DIRECT, f08c47fec0942fa0');

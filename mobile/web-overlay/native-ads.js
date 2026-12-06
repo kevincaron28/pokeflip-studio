@@ -2,7 +2,8 @@
  * One standard 320x50 AdMob banner (BANNER; owner, 4 Dec 2026: the adaptive one was too tall) just above the bottom tab bar, on the Prices and Sets screens only.
  * - Google's consent tool (UMP) runs before any ad request; ads are non-personalized until consent.
  * - Ads are limited to content rated T (Teen) or lower.
- * - The space is reserved while a banner is loading or shown; when none loads, nothing is left on screen. */
+ * - The space is reserved while a banner is loading or shown; when none loads, nothing is left on screen.
+ * - Someone who bought "Remove ads" (native-billing.js) gets no banner, no consent question and no ads SDK. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CardsteadAds=api;})(typeof window!=='undefined'?window:undefined,function(root){
 'use strict';
 // An allow list: product pages and Drops (store and Amazon links), eBay deals, calendar and Pack value (shop links),
@@ -13,6 +14,8 @@ const COVERS='dialog[open],.sc-sheet:not([hidden])';
 // Space between the ad and what can be tapped, so it is not hit by accident.
 const GAP_TOP=8,GAP_BOTTOM=12;
 const RETRY_MS=60000;
+// The longest ads wait for Google Play to say whether they were bought off.
+const BILLING_WAIT_MS=4000;
 // Google's standard BANNER is 320x50: the reserved space is this plus the two gaps, nothing more.
 const BANNER_HEIGHT=50;
 // A phone held sideways has too little height: the banner would cover the side menu.
@@ -31,7 +34,7 @@ function eligible(doc){
 /** Non-personalized unless the person has answered Google's consent form; Google's SDK then applies that answer. */
 function bannerOptions(adId,consent,margin){return {adId,adSize:'BANNER',position:'BOTTOM_CENTER',margin,npa:consent?.status!=='OBTAINED'}}
 
-function createController({AdMob,adId,win,doc,now=Date.now}){
+function createController({AdMob,adId,win,doc,now=Date.now,removed=()=>false}){
  let consent=null,asking=null,formShown=false,started=false;
  let state='none',visible=false,height=0,key='',failedAt=-Infinity;
  let queued=false,chain=Promise.resolve();
@@ -83,6 +86,8 @@ function createController({AdMob,adId,win,doc,now=Date.now}){
  function fail(){state='none';visible=false;height=0;failedAt=now();reserve();win.setTimeout?.(sync,RETRY_MS+500)}
  async function drop(){if(state==='none')return;state='none';visible=false;height=0;reserve();try{await AdMob.removeBanner()}catch{}}
  async function step(){
+  // Bought: take the banner away for good, and Google's privacy choice in Settings with it.
+  if(removed()){doc.getElementById('adPrivacy')?.remove();await drop();return}
   if(!eligible(doc)){
    if(state!=='none'&&visible){visible=false;reserve();try{await AdMob.hideBanner()}catch{}}
    return;
@@ -141,13 +146,17 @@ async function start(win){
  const {bannerAdUnitId:adId}=await plugins.AdConfig.get();
  if(!adId)return null;
  const style=doc.createElement('style');style.id='adStyle';style.textContent=STYLE;doc.head.append(style);
- const ads=createController({AdMob,adId,win,doc});
+ // Play is asked first, so an owner on a new phone sees no ad and no consent question. Ads do not wait long for it.
+ const billing=win.CardsteadBilling;
+ if(billing)await Promise.race([billing.whenReady(),new Promise(done=>win.setTimeout(done,BILLING_WAIT_MS))]);
+ const removed=()=>!!billing?.removed();
+ const ads=createController({AdMob,adId,win,doc,removed});
  await ads.listen();
  new win.MutationObserver(()=>ads.sync()).observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','open','hidden']});
- for(const e of ['cardstead:show','resize'])win.addEventListener(e,()=>ads.sync());
+ for(const e of ['cardstead:show','cardstead:noads','resize'])win.addEventListener(e,()=>ads.sync());
  win.addEventListener('cardstead:lang',()=>ads.privacyButton());
  doc.addEventListener('visibilitychange',()=>ads.sync());
- ads.ask().catch(()=>{});
+ if(!removed())ads.ask().catch(()=>{});
  ads.sync();
  return ads;
 }

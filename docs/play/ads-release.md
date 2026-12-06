@@ -49,3 +49,19 @@ Cardstead affiche maintenant une bannière publicitaire sur les écrans Prix et 
 | Airplane mode | No banner, no empty strip |
 | Rotate sideways | No banner on a phone; it returns upright |
 | Settings, with a consent message for your region | **Ad privacy choices** opens Google's form |
+
+## Remove ads (one-time purchase)
+
+A Google Play purchase that removes the banner (`mobile/web-overlay/native-billing.js`; owner decision 4 December 2026:
+no close button on ads). Native plugin `@capgo/native-purchases` (Play Billing). Nothing shows in Settings until Play
+offers the product, and the website has none of this code.
+
+Owner steps, in Play Console, after the trader switch:
+
+1. **Setup > Payments profile**: merchant account with bank and tax details.
+2. Upload a bundle built with this change to a testing track (Play allows creating products only after that).
+3. **Monetize with Play > Products > One-time products**: ID `remove_ads` (exactly), name "Remove ads" / "Retirer les
+   publicités", price CA$3.99, then activate.
+4. **Setup > License testing**: add your account; test buying, restoring after a reinstall, and a refund.
+5. Review **Data safety**: Play handles the payment; the app itself sends no purchase data anywhere.
+6. The privacy page already describes it: deploy the website before releasing the app.
