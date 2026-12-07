@@ -3,7 +3,7 @@
 **Why (7 December 2026).** The owner asked to run the stock checker online for free instead of on his PC. The PC
 checker had stopped on 3 December and its last days were mostly refused (429) even from the home connection. A one-time
 test from a GitHub Actions runner on 7 December read 6 of 6 shops with 200 (one request each, 10 s apart, run
-47829654759), where Supabase and the Oracle VM got 429 on 24 November.
+47829654759), where Supabase and the Oracle VM got 429 on 24 November. The first real run (47830501794, checker-v1.0.0) read 25 shops in 3 passes, 0 refused.
 
 **What runs:** `.github/workflows/shop-checker.yml`, every 10 minutes (GitHub may start a run late or skip one). It
 checks out the newest `checker-vX.Y.Z` release tag (never `main`) and runs `deploy/shop-checker/run.mjs`, the same code

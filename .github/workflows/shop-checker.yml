@@ -13,8 +13,6 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-2ahs5h]  # TEMPORARY: first verified run, removed before merge
 permissions:
   contents: read
 concurrency:
