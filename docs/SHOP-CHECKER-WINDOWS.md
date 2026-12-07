@@ -1,5 +1,7 @@
 # Shop checker on the owner's Windows PC
 
+> **Replaced by GitHub Actions (7 December 2026)**: see [SHOP-CHECKER-ACTIONS.md](SHOP-CHECKER-ACTIONS.md). Keep the PC task off while the online checker runs.
+
 **Why a home PC.** Shopify refuses most requests from cloud and datacenter addresses:
 - Supabase (3.99.206.188, AWS ca-central-1): 95 of 99 shops answered 429, one shop at a time, 4 seconds apart, a single
   small request each (24 November 2026).
