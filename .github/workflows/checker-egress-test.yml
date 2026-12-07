@@ -1,0 +1,17 @@
+name: checker-egress-test
+on:
+  push:
+    branches: [claude/checker-egress-test]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: One request per shop, 10 s apart
+        run: |
+          curl -s https://api.ipify.org; echo
+          UA='Cardstead-stock-check/1.0 (+https://pokeflip-studio.vercel.app/privacy.html)'
+          for h in bentogaming.ca gamesland.ca pokezone.ca houseofcards.ca eclipsegames.ca hpwcards.com; do
+            curl -s -o /dev/null -w "$h %{http_code}\n" -A "$UA" -H 'accept: application/json' "https://$h/products.json?limit=1" --max-time 15 || echo "$h error"
+            sleep 10
+          done
