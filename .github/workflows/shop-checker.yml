@@ -1,0 +1,70 @@
+name: Shop checker
+# The Canadian shop stock checker, online instead of on the owner's PC (docs/SHOP-CHECKER-ACTIONS.md).
+# Same code and rules as the PC and VM runners: deploy/shop-checker/run.mjs from the newest checker-vX.Y.Z release
+# tag (never main), public storefront data only, the named User-Agent, one shop at a time at least 10 s apart, at most
+# 10 shops a pass, back-off after 403/429 and the shared one-hour pause after several 429s in a row.
+# Each run does up to 3 passes 2 minutes apart (the PC ran one pass every 2 minutes). The shared back-off
+# (throttle.json) and the catalogue are carried between runs in the Actions cache.
+# Free: public repository, standard runner minutes are free. GitHub may start a scheduled run late or skip one.
+# Off switch: Actions > Shop checker > ... > Disable workflow (or repository variable SHOP_CHECKER=off).
+# Secret: CHECKER_KEY (Settings > Secrets and variables > Actions), made with
+#   select public.checker_new_key('github-actions');   in Supabase SQL Editor. Nothing else secret is used.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shop-checker
+  cancel-in-progress: false
+jobs:
+  check:
+    if: vars.SHOP_CHECKER != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Newest checker release tag
+        id: tag
+        run: |
+          tag=$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" 'checker-v*' \
+            | sed -n 's#^[0-9a-f]\{40\}[[:space:]]*refs/tags/\(checker-v[0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V | tail -n 1)
+          if [ -z "$tag" ]; then echo "No checker release tag yet"; exit 1; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "Running $tag"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+          sparse-checkout: |
+            deploy/shop-checker
+            supabase/functions/_shared
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Restore the shared back-off
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: .checker-cache
+          key: shop-checker-state-${{ github.run_id }}
+          restore-keys: shop-checker-state-
+      - name: Up to 3 passes
+        env:
+          SUPABASE_URL: https://fehvorwdcswhhonavyit.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_uRWUN4b6l2Op-rd0nDIOOg_r__6Tz-g
+          CARDSTEAD_URL: https://pokeflip-studio.vercel.app/
+          CHECKER_KEY: ${{ secrets.CHECKER_KEY }}
+          CACHE_DIR: ${{ github.workspace }}/.checker-cache
+        run: |
+          if [ -z "$CHECKER_KEY" ]; then echo "::error::CHECKER_KEY secret is missing"; exit 1; fi
+          for i in 1 2 3; do
+            start=$(date +%s)
+            node deploy/shop-checker/run.mjs || exit 1
+            [ "$i" = 3 ] && break
+            wait=$(( 120 - ($(date +%s) - start) )); [ "$wait" -gt 0 ] && sleep "$wait"
+          done
+      - name: Save the shared back-off
+        if: always()
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: .checker-cache
+          key: shop-checker-state-${{ github.run_id }}
