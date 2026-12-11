@@ -72,8 +72,9 @@ try:
             assert page.locator("#restockWatches .watch-row").count() == 2 and page.locator("#restockWatches .alert-card").count() == 1
             height = page.evaluate("document.querySelector('#restock').scrollHeight")
             if SHOTS: page.screenshot(path=f"{SHOTS}/after-watch-{lang}-390.png", full_page=True)
-            # eBay deals keeps the old choices (one card removed, 15% threshold).
-            page.locator('#subnav [data-page="deals"]').click()
+            # eBay deals: its chip waits until eBay is connected (none here); the page keeps the old choices.
+            assert not page.locator('#subnav [data-page="deals"]').is_visible()
+            page.evaluate("go('deals')")
             removed = "1 retirées" if lang == "fr" else "1 removed"
             page.wait_for_function("t=>document.querySelector('#dealsWatchCount').innerText.includes(t)", arg=removed, timeout=15000)
             assert page.locator("#dealsThreshold").input_value() == "15"
