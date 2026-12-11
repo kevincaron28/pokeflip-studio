@@ -36,12 +36,22 @@ function copyTree(from, to, rel = '') {
   }
 }
 
+// functions/_security-headers.js: vercel.json's headers as a plain module. The Pages build image bundles
+// Functions with wrangler 3, which can't read `import ... with {type: 'json'}` (deploys failed from 27 Nov 2026).
+export const HEADERS_MODULE = path.join(ROOT, 'functions', '_security-headers.js');
+export function headersModule(vercel) {
+  const all = vercel.headers.find(h => h.source === '/(.*)').headers;
+  return '/* Generated from vercel.json by tools/build-pages.mjs; edit vercel.json, not this file. */\n'
+    + 'export const SECURITY_HEADERS = ' + JSON.stringify(all, null, 1) + ';\n';
+}
+
 export function build() {
   if (existsSync(OUT)) rmSync(OUT, {recursive: true, force: true});
   mkdirSync(OUT, {recursive: true});
   copyTree(ROOT, OUT);
   const vercel = JSON.parse(readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
   writeFileSync(path.join(OUT, '_headers'), headerRules(vercel));
+  writeFileSync(HEADERS_MODULE, headersModule(vercel));
   writeFileSync(path.join(OUT, '_routes.json'), JSON.stringify({version: 1, include: FUNCTION_ROUTES, exclude: []}, null, 2) + '\n');
   return OUT;
 }
