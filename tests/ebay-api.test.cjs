@@ -76,3 +76,18 @@ test('daily cap: shared through a KV namespace bound as EBAY_USAGE',async()=>{
  await assert.rejects(core.search('pikachu two',{env,fetchImpl:f.fetchImpl,now:t,log:()=>{}}),e=>e.capped===true);
  assert.equal(f.calls.filter(u=>u.includes('item_summary')).length,1);
 });
+// eBay Partner Network (11 December 2026): with EBAY_CAMPAIGN_ID eBay is asked for affiliate links and its own
+// itemAffiliateWebUrl is used; without it, the plain link and no affiliate context.
+test('EPN: campaign id asks eBay for affiliate links and uses them; bad or missing id changes nothing',async()=>{
+ assert.equal(core.campaign({EBAY_CAMPAIGN_ID:'5339012345'}),'5339012345');
+ for(const v of [undefined,'','123','53390123456','abc1234567'])assert.equal(core.campaign({EBAY_CAMPAIGN_ID:v}),null,String(v));
+ const seen=[];const fetchImpl=async(url,opts)=>{if(url.includes('oauth2'))return {ok:true,status:200,json:async()=>({access_token:'tok',expires_in:7200})};
+  seen.push(opts.headers['X-EBAY-C-ENDUSERCTX']);
+  return {ok:true,status:200,json:async()=>({itemSummaries:[{itemId:'1',title:'t',price:{value:'1',currency:'CAD'},itemWebUrl:'https://www.ebay.ca/itm/1',itemAffiliateWebUrl:'https://www.ebay.ca/itm/1?mkcid=1&campid=5339012345'},
+   {itemId:'2',title:'t',price:{value:'1',currency:'CAD'},itemWebUrl:'https://www.ebay.ca/itm/2',itemAffiliateWebUrl:'https://evil.example/2'}]})}};
+ const on=await core.search('umbreon epn on',{env:{EBAY_CLIENT_ID:'id',EBAY_CLIENT_SECRET:'s',EBAY_CAMPAIGN_ID:'5339012345'},fetchImpl,now:2e12});
+ assert.match(seen[0],/affiliateCampaignId=5339012345,affiliateReferenceId=cardstead/);assert.match(seen[0],/^contextualLocation=country%3DCA/);
+ assert.equal(on.items[0].url,'https://www.ebay.ca/itm/1?mkcid=1&campid=5339012345');assert.equal(on.items[1].url,'https://www.ebay.ca/itm/2','a non-eBay affiliate URL is never used');
+ await core.search('umbreon epn off',{env:{EBAY_CLIENT_ID:'id',EBAY_CLIENT_SECRET:'s'},fetchImpl,now:2e12});
+ assert.equal(seen[1],'contextualLocation=country%3DCA');
+});

@@ -199,7 +199,7 @@ function wire(node){node.querySelectorAll('img.ac-img').forEach(i=>i.addEventLis
 function renderDeals(){
  const host=$('dealsList');if(!host)return;const p=prefs(),res=jget(RESULTS,{});
  const all=assess(res.byCard||{},watched(p),data),under=all.filter(r=>r.verdict.code==='under'),rows=under.filter(r=>{const k=ruleFor(r.card,p);return isDeal(r,k.threshold,k.target)}),maybe=under.filter(r=>!rows.includes(r)),suspect=all.filter(r=>r.verdict.code==='suspect').length;
- $('dealsCount').textContent=res.at?`${rows.length} listing(s) under market value · last scan ${new Date(res.at).toLocaleString(LOC())} · alerts at ${Math.round(p.threshold*100)}% under value or your target price${suspect?` · ${suspect} hidden: more than 50% under value, probably not the real card`:''}`:'No scan yet.';
+ $('dealsCount').textContent=res.at?`${rows.length} listing(s) under market value · last scan ${new Date(res.at).toLocaleString(LOC())} · alerts at ${Math.round(p.threshold*100)}% under value or your target price${suspect?` · ${suspect} hidden: more than 50% under value, probably not the real card`:''}`:scanning?'Scanning eBay: deals appear here as they are found.':'No scan yet.';
  host.innerHTML=(rows.length?rows.slice(0,40).map(dealHtml).join(''):'<div class="empty empty-art"><img src="./assets/empty/empty-deals.webp" alt="" width="112" height="112" loading="lazy"><p>No listing is a sure deal in the last scan.</p></div>')
   +(maybe.length?`<details class="panel advanced"><summary>${maybe.length} more under value, not alerted (value uncertain, new seller, or less than your alert level)</summary>${maybe.slice(0,40).map(r=>dealHtml(r)+(doubt(r)?`<p class="note">Not alerted: ${esc(doubt(r))}.</p>`:'')).join('')}</details>`:'');wire(host);
 }
@@ -243,7 +243,9 @@ async function scan(only){
     // Keep the 8 cheapest matching listings per card.
     // Also keep the typical asking price of all matches: the value of graded cards, a second opinion for raw ones.
     const ok=(j.items||[]).filter(it=>matches(it.title,c,it).ok),graded=c.grade&&c.grade!=='raw';
-    res.byCard[c.id]={fetchedAt:j.fetchedAt,items:ok.slice(0,8),stats:listingValue(ok,c,data?.fx?.usdToCad,{nmOnly:!graded})};done++}
+    res.byCard[c.id]={fetchedAt:j.fetchedAt,items:ok.slice(0,8),stats:listingValue(ok,c,data?.fx?.usdToCad,{nmOnly:!graded})};done++
+    // Deals show as they are found: save and redraw every 5 cards, not only at the end of a 5-minute scan.
+    if(done%5===0){jset(RESULTS,res);renderDeals()}}
    catch{failed++}
    await new Promise(r=>setTimeout(r,1200))}
   res.at=new Date().toISOString();jset(RESULTS,res);
@@ -257,7 +259,8 @@ async function open(){
  try{await loadAll()}catch(e){$('dealsMessage').textContent=e.message;return}
  $('dealsThreshold').value=Math.round(prefs().threshold*100);$('dealsAuto').value=autoMode(prefs());
  renderWatch();renderDeals();
- if(await checkStatus()==='ready')autoScan();
+ // First visit: nothing scanned yet, so check every watched card once instead of showing an empty page.
+ if(await checkStatus()==='ready'){if(!jget(RESULTS,{}).at)scan();else autoScan()}
 }
 /** Automatic checks (alerts): a scan when the last one is over an hour old, then every hour while Cardstead is open. */
 function stale(now=Date.now()){const at=Date.parse(jget(RESULTS,{}).at||'');return !Number.isFinite(at)||now-at>55*60*1000}

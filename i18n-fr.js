@@ -608,7 +608,7 @@
 "No published pull-rate table was found for this set.":"Aucun tableau de taux de tirage publié trouvé pour cette extension.",
 "No region followed.":"Aucune région suivie.",
 "No reliable sold benchmark":"Aucune référence de vente fiable",
-"No scan yet.":"Aucun balayage pour l’instant.",
+"No scan yet.":"Aucun balayage pour l’instant.","Cardstead may earn a commission from eBay links.":"Cardstead peut toucher une commission sur les liens eBay.","Scanning eBay: deals appear here as they are found.":"Balayage d’eBay : les aubaines s’affichent ici à mesure qu’elles sont trouvées.",
 "No sealed pack price in the snapshot.":"Aucun prix de booster scellé dans les données.",
 "No set matches these filters.":"Aucune extension ne correspond à ces filtres.",
 "no set name recognized":"aucun nom d’extension reconnu",

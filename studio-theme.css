@@ -658,6 +658,8 @@ details.advanced>summary{cursor:pointer;font-weight:700;min-height:44px;display:
 @media (max-width:640px){.sc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-money{grid-template-columns:1fr 1fr 1fr}.sc-money dd{font-size:14px}}
 /* The Add card button only where cards are looked up or listed; elsewhere it covers forms. */
 body:not([data-group="prices"]):not([data-group="mycards"]) .add-card-fab{display:none}
+/* Booster pack value is filters and a long table: the button covered its options on phones (check of 11 Dec 2026). */
+body[data-page="packs"] .add-card-fab{display:none}
 /* Back to top, above the Add card button (or in its place on pages without it). */
 .to-top{position:fixed;z-index:30;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));min-width:44px;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid var(--pf-line);background:var(--pf-surface);color:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px #060c1ab3}
 .to-top[hidden]{display:none}

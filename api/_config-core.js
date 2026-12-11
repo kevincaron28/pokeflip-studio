@@ -5,6 +5,7 @@
  *   PRICE_ALERTS          = 1 once the daily price-alert job runs (docs/DROPS-PUSH.md). Unset hides that choice.
  *   ebayDeals             = true when EBAY_CLIENT_ID and EBAY_CLIENT_SECRET are both set (only that fact, never the keys);
  *                           it shows the Drops chip of eBay deals without an extra request to eBay's search.
+ *   ebayAffiliate         = true when EBAY_CAMPAIGN_ID (eBay Partner Network) is set: shows the eBay disclosure.
  * Files starting with "_" in api/ are not routes on Vercel. */
 'use strict';
 const TAG=/^[a-z0-9][a-z0-9-]{1,38}-20$/;
@@ -13,7 +14,7 @@ function origins(env={}){return new Set([...BASE_ORIGINS,...String(env.CARDSTEAD
 // VAPID_PUBLIC_KEY: the Web Push public key (tools/make-vapid-keys.mjs). Public by design; the private key stays in Supabase.
 const VAPID=/^[A-Za-z0-9_-]{80,100}$/;
 const INVITE=/^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,64}$/;
-function config(env={}){const t=String(env.AMAZON_ASSOCIATES_TAG||'').trim(),v=String(env.VAPID_PUBLIC_KEY||'').trim(),d=String(env.DISCORD_INVITE_URL||'').trim();return {amazonTag:TAG.test(t)?t:null,vapidPublicKey:VAPID.test(v)?v:null,discordInvite:INVITE.test(d)?d:null,priceAlerts:String(env.PRICE_ALERTS||'').trim()==='1',ebayDeals:!!(env.EBAY_CLIENT_ID&&env.EBAY_CLIENT_SECRET)}}
+function config(env={}){const t=String(env.AMAZON_ASSOCIATES_TAG||'').trim(),v=String(env.VAPID_PUBLIC_KEY||'').trim(),d=String(env.DISCORD_INVITE_URL||'').trim();return {amazonTag:TAG.test(t)?t:null,vapidPublicKey:VAPID.test(v)?v:null,discordInvite:INVITE.test(d)?d:null,priceAlerts:String(env.PRICE_ALERTS||'').trim()==='1',ebayDeals:!!(env.EBAY_CLIENT_ID&&env.EBAY_CLIENT_SECRET),ebayAffiliate:/^\d{10}$/.test(String(env.EBAY_CAMPAIGN_ID||'').trim())}}
 function handle({method='GET',origin,env={}}={}){
  const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, max-age=3600','X-Content-Type-Options':'nosniff'};
  if(origin&&origins(env).has(origin)){headers['Access-Control-Allow-Origin']=origin;headers.Vary='Origin'}

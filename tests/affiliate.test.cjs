@@ -5,6 +5,7 @@ const Af=require('../affiliate.js');const C=require('../api/_config-core.js');
 test('the Associates tag comes only from the AMAZON_ASSOCIATES_TAG setting, never from the code',()=>{
  assert.equal(C.config({}).amazonTag,null);
  assert.equal(C.config({}).ebayDeals,false);assert.equal(C.config({EBAY_CLIENT_ID:'a'}).ebayDeals,false);assert.equal(C.config({EBAY_CLIENT_ID:'a',EBAY_CLIENT_SECRET:'b'}).ebayDeals,true,'eBay deals chip only with both keys');
+ assert.equal(C.config({}).ebayAffiliate,false);assert.equal(C.config({EBAY_CAMPAIGN_ID:'12'}).ebayAffiliate,false);assert.equal(C.config({EBAY_CAMPAIGN_ID:'5339012345'}).ebayAffiliate,true,'eBay disclosure only with a real campaign id');
  assert.ok(!JSON.stringify(C.config({EBAY_CLIENT_ID:'idvalue',EBAY_CLIENT_SECRET:'secretvalue'})).includes('value'),'the keys themselves are never served');
  assert.equal(C.config({AMAZON_ASSOCIATES_TAG:' cardstead-20 '}).amazonTag,'cardstead-20');
  assert.equal(C.config({AMAZON_ASSOCIATES_TAG:'bad tag"><script>'}).amazonTag,null,'only a real .ca tracking id');
