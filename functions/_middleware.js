@@ -4,9 +4,9 @@
  * carries the short headers for every static file; this middleware runs only for the paths in
  * _routes.json (the pages, the service worker and /api/*), where a CSP matters, so ordinary static files
  * stay free and unlimited and only these requests count toward the Workers free plan (100,000 a day). */
-import vercel from '../vercel.json' with {type: 'json'};
+import {SECURITY_HEADERS} from './_security-headers.js';
 
-export const SECURITY_HEADERS = vercel.headers.find(h => h.source === '/(.*)').headers;
+export {SECURITY_HEADERS};
 
 export async function onRequest({next}) {
   const res = await next();

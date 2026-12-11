@@ -21,6 +21,12 @@ test('Pages build: same files as Vercel, short headers in _headers, Functions on
  assert.deepEqual(routes.include,['/','/index.html','/privacy','/privacy.html','/sw.js','/api/*']);
 });
 
+test('functions/_security-headers.js matches vercel.json (wrangler 3 on Pages cannot import JSON)',async()=>{
+ const b=await import('../tools/build-pages.mjs');
+ assert.equal(read('functions/_security-headers.js'),b.headersModule(vercel),'run node tools/build-pages.mjs and commit the file');
+ assert.ok(!/\bwith\s*\{\s*type/.test(read('functions/_middleware.js')),'no import attributes in Functions');
+});
+
 test('middleware sends every vercel.json header, including the full CSP',async()=>{
  const m=await import('../functions/_middleware.js');
  const res=await m.onRequest({next:async()=>new Response('<!doctype html>',{headers:{'Content-Type':'text/html'}})});
