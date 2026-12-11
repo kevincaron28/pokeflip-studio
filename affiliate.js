@@ -20,12 +20,15 @@ root.CardsteadAffiliate=core;
 if(typeof module!=='undefined'&&module.exports)module.exports=core;
 if(!root?.document)return;
 const doc=root.document;
-function show(){for(const el of doc.querySelectorAll('[data-affiliate-disclosure]'))el.hidden=!tag}
-try{const c=JSON.parse(root.localStorage.getItem(KEY)||'null');if(c&&Date.now()-c.at<TTL)setTag(c.amazonTag)}catch{}
+let ebay=false;
+function show(){for(const el of doc.querySelectorAll('[data-affiliate-disclosure]'))el.hidden=!tag;
+ // The eBay deals chip (studio-theme.css) shows once the site says eBay is connected.
+ if(ebay)doc.body?.classList.add('ebay-ready')}
+try{const c=JSON.parse(root.localStorage.getItem(KEY)||'null');if(c&&Date.now()-c.at<TTL){setTag(c.amazonTag);ebay=c.ebayDeals===true}}catch{}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',show);else show();
 const base=(root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'');
 // Local static servers (tests, file previews) have no /api: skip the lookup there instead of logging a 404.
 const local=!base&&(root.location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(root.location.hostname));
-if(!local)fetch(base+'/api/config'+(base?'?src=app':''),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;setTag(j.amazonTag);
- try{root.localStorage.setItem(KEY,JSON.stringify({amazonTag:tag,at:Date.now()}))}catch{}show()}).catch(()=>{});
+if(!local)fetch(base+'/api/config'+(base?'?src=app':''),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;setTag(j.amazonTag);ebay=j.ebayDeals===true;
+ try{root.localStorage.setItem(KEY,JSON.stringify({amazonTag:tag,ebayDeals:ebay,at:Date.now()}))}catch{}show()}).catch(()=>{});
 })(typeof window!=='undefined'?window:globalThis);
