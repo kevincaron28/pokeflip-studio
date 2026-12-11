@@ -44,6 +44,12 @@ jobs:
           set -o pipefail
           for try in 1 2 3; do ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log" && break; echo "Gradle attempt $try failed (dependency downloads can be flaky)"; sleep 20; false; done || { echo "::error title=Gradle failed::$(grep -E 'error|Error|FAILED|What went wrong|Caused by|not found|licen' -A2 "$RUNNER_TEMP/gradle.log" | head -40 | sed 's/%/%25/g' | paste -sd '|' -)"; exit 1; }
         env: { VERSION_CODE: '${{ github.run_number }}' }
+      # Release builds run R8 (Play's DEX code optimization check); an unsigned release build here proves the keep
+      # rules in android/app/proguard-rules.pro still compile before a tag builds the store bundle.
+      - name: Gradle assembleRelease (R8, unsigned)
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        env: { VERSION_CODE: '${{ github.run_number }}' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pokeflip-debug-apk
