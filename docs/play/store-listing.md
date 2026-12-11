@@ -98,7 +98,7 @@ YOUR CARDS STAY YOURS
 • No account needed to check prices, keep a watchlist or tick sets.
 • Everything you enter stays on your phone unless you sign in by email for cloud backup. No password.
 • Export a backup file, or delete your account in the app.
-• A banner ad appears on the Prices and Sets screens. No full-screen or pop-up ads.
+• A small banner ad appears above the bottom tab bar on browsing screens. No full-screen or pop-up ads. One purchase removes it.
 • Some Amazon.ca links may be affiliate links; the app says so on screen when they are.
 
 Prices are informational. They are not appraisals, grades or financial advice. Check the exact card and its condition before you buy or sell.
@@ -156,7 +156,7 @@ TES CARTES RESTENT À TOI
 • Aucun compte requis pour vérifier les prix, tenir une liste de suivi ou cocher des extensions.
 • Ce que tu saisis reste sur ton téléphone, sauf si tu te connectes par courriel pour la sauvegarde infonuagique. Aucun mot de passe.
 • Exporte un fichier de sauvegarde, ou supprime ton compte dans l’application.
-• Une bannière publicitaire s’affiche sur les écrans Prix et Extensions. Aucune publicité plein écran ni fenêtre surgissante.
+• Une petite bannière publicitaire s’affiche au-dessus de la barre d’onglets sur les écrans de navigation. Aucune publicité plein écran ni fenêtre surgissante. Un achat unique la retire.
 • Certains liens Amazon.ca peuvent être affiliés; l’application l’indique à l’écran.
 
 Les prix sont indicatifs : ni évaluations, ni gradations, ni conseils financiers. Vérifie la carte exacte et son état avant d’acheter ou de vendre.
@@ -177,7 +177,7 @@ Cardstead est une application indépendante, sans affiliation, approbation ni co
 
 - Before sending the ad line: 4.8.0 is on the track, the Ads declaration says **Yes**, and the AI declaration still labels the icon and feature graphic if Play asks again.
 - Apart from the ad line, the text describes **4.6.0**. Add later features only once they were seen working.
-- **Ads:** one banner, on Prices and Sets only (`mobile/web-overlay/native-ads.js`). If another format or screen is added, change this text, `privacy.html` and [data-safety.md](data-safety.md).
+- **Ads:** one banner, on the screens in `AD_PAGES` (`mobile/web-overlay/native-ads.js`; Prices, Sets, Pack value, Drops, Calendar, eBay deals, Watchlist, Help since 11 Dec 2026). If another format or screen is added, change this text, `privacy.html` and [data-safety.md](data-safety.md).
 - **Drop alerts and price alerts** are described because app push is switched on in the released build, `/api/config` offers price alerts (`priceAlerts`), and a shop checker is installed. **Delivery to a phone has not been verified.** Test it, or remove the OPTIONAL ALERTS section.
 - **Restocks and typical asking price** depend on the shop checker (`docs/SHOP-CHECKER-WINDOWS.md`). On 26 Nov most requests were refused (429), and no product had a typical price (it needs three shops).
 - **Restocks and drop alerts are worded as beta and "not real time"** (audit of 3 December 2026) until the checker has held a week of good reads. Never promise real-time, instant or guaranteed alerts, or coverage of every shop.

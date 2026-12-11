@@ -66,12 +66,12 @@ const HELP={
 };
 const TOUR={
  en:{label:'Welcome to Cardstead',skip:'Skip',back:'Back',next:'Next',done:'Start',step:(a,b)=>`Step ${a} of ${b}`,steps:[
-  {icon:'◔',title:'Prices in Canadian dollars',text:'Search any card or sealed product. Each price shows where it comes from and how far to trust it.'},
+  {icon:'📈',title:'Prices in Canadian dollars',text:'Search any card or sealed product. Each price shows where it comes from and how far to trust it.'},
   {icon:'★',title:'Your Watchlist and sets',text:'Save cards with a target price. Under All sets, tick the cards you own and see what completing the set costs.'},
   {icon:'🔔',title:'Restocks and drops',text:'See recent restocks at Canadian shops, watch a product with your max price and turn on drop alerts in Settings.'},
   {icon:'⚙',title:'Help is in Settings',text:'Change the language, back up your collection, read Help & FAQ or report a problem there.'}]},
  fr:{label:'Bienvenue dans Cardstead',skip:'Passer',back:'Retour',next:'Suivant',done:'Commencer',step:(a,b)=>`Étape ${a} sur ${b}`,steps:[
-  {icon:'◔',title:'Des prix en dollars canadiens',text:'Cherche une carte ou un produit scellé. Chaque prix indique sa source et à quel point s’y fier.'},
+  {icon:'📈',title:'Des prix en dollars canadiens',text:'Cherche une carte ou un produit scellé. Chaque prix indique sa source et à quel point s’y fier.'},
   {icon:'★',title:'Ta liste de suivi et tes extensions',text:'Enregistre des cartes avec un prix cible. Dans Toutes les extensions, coche tes cartes et vois ce qu’il en coûte pour compléter.'},
   {icon:'🔔',title:'Arrivages et réapprovisionnements',text:'Vois les arrivages récents au Canada, suis un produit avec ton prix maximum et active les alertes dans les réglages.'},
   {icon:'⚙',title:'L’aide est dans les réglages',text:'Change la langue, sauvegarde ta collection, consulte l’aide et la FAQ ou signale un problème à cet endroit.'}]},

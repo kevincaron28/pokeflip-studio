@@ -1,14 +1,15 @@
 /* Android app only (build-web.mjs adds this file to mobile/www; the website and PWA never load it).
- * One standard 320x50 AdMob banner (BANNER; owner, 4 Dec 2026: the adaptive one was too tall) just above the bottom tab bar, on the Prices and Sets screens only.
+ * One standard 320x50 AdMob banner (BANNER; owner, 4 Dec 2026: the adaptive one was too tall) just above the bottom tab bar, on the browsing screens (AD_PAGES).
  * - Google's consent tool (UMP) runs before any ad request; ads are non-personalized until consent.
  * - Ads are limited to content rated T (Teen) or lower.
  * - The space is reserved while a banner is loading or shown; when none loads, nothing is left on screen.
  * - Someone who bought "Remove ads" (native-billing.js) gets no banner, no consent question and no ads SDK. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CardsteadAds=api;})(typeof window!=='undefined'?window:undefined,function(root){
 'use strict';
-// An allow list: product pages and Drops (store and Amazon links), eBay deals, calendar and Pack value (shop links),
-// Watchlist, Settings (sign-in), Help and any new page get no ad unless someone adds it here.
-const AD_PAGES=['prices','sets'];
+// An allow list (owner, 11 Dec 2026: "monetize Cardstead"; before, only Prices and Sets showed it, so most visits saw none).
+// The browsing screens carry it. A product page (the buy decision, with store and Amazon links), Settings (sign-in and the
+// Remove ads purchase), the Advanced tools and any new page get no ad unless someone adds it here.
+const AD_PAGES=['prices','sets','packs','restock','calendar','deals','mycards','help'];
 // Anything drawn over a page: privacy policy, report, walkthrough, store comparison (dialogs) and the set checklist's card sheet.
 const COVERS='dialog[open],.sc-sheet:not([hidden])';
 // Space between the ad and what can be tapped, so it is not hit by accident.

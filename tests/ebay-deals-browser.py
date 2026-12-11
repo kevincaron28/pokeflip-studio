@@ -55,7 +55,10 @@ try:
             page.goto(f"http://127.0.0.1:{server.server_port}/", wait_until="domcontentloaded")
             page.wait_for_function("typeof go==='function'")
             page.locator('.dock-item[data-dock="restock"]').click()
-            page.locator('#subnav [data-page="deals"]').click()
+            # Without keys the chip stays hidden (no /api/config on this test server); the page itself still opens.
+            chip = page.locator('#subnav [data-page="deals"]')
+            assert not chip.is_visible()
+            page.evaluate("go('deals')")
             page.wait_for_function("document.querySelector('#dealsWatchCount').innerText.includes('cards watched')", timeout=15000)
             assert "2 cards watched" in page.locator("#dealsWatchCount").inner_text()
             if not configured:
@@ -66,6 +69,7 @@ try:
             else:
                 page.wait_for_function("!document.querySelector('#dealsScan').disabled", timeout=10000)
                 assert not page.locator("#dealsSetup").is_visible()
+                assert chip.is_visible()  # the page's status check found eBay connected: the chip comes back
                 page.locator("#dealsScan").click()
                 page.wait_for_function("document.querySelector('#dealsMessage').innerText.startsWith('Scan finished')", timeout=30000)
                 assert sorted(queries) == sorted(c["q"] for c in keep), queries

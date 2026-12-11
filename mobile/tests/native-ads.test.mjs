@@ -38,14 +38,14 @@ test('app-ads.txt names the AdMob publisher and ships with both website builds',
   assert.equal(read('../../app-ads.txt').trim(), 'google.com, pub-6948243189424271, DIRECT, f08c47fec0942fa0');
   assert.doesNotMatch(read('../../.vercelignore'), /app-ads|\*\.txt/);
 });
-test('only Prices and Sets may carry the banner', () => {
-  assert.deepEqual(A.AD_PAGES, ['prices', 'sets']);
+test('only the browsing screens may carry the banner (owner, 11 Dec 2026)', () => {
+  assert.deepEqual(A.AD_PAGES, ['prices', 'sets', 'packs', 'restock', 'calendar', 'deals', 'mycards', 'help']);
   const doc = (id, { classes = [], cover = false, height = 780, visibility = 'visible' } = {}) => ({
     querySelector: s => (s === A.COVERS ? (cover ? {} : null) : { id }),
     body: { classList: { contains: c => classes.includes(c) } }, defaultView: { innerHeight: height }, visibilityState: visibility,
   });
-  for (const id of ['prices', 'sets']) assert.equal(A.eligible(doc(id)), true, id);
-  for (const id of ['product', 'packs', 'restock', 'calendar', 'deals', 'mycards', 'settings', 'help', 'deal', 'ebay', 'sealed', 'anything-new'])
+  for (const id of A.AD_PAGES) assert.equal(A.eligible(doc(id)), true, id);
+  for (const id of ['product', 'settings', 'deal', 'ebay', 'sealed', 'anything-new'])
     assert.equal(A.eligible(doc(id)), false, id);
   for (const o of [{ classes: ['kb-open'] }, { classes: ['mobile-menu-open'] }, { cover: true }, { height: 360 }, { visibility: 'hidden' }])
     assert.equal(A.eligible(doc('prices', o)), false, JSON.stringify(o));
