@@ -67,10 +67,10 @@ try:
                 assert page.locator("#dealsScan").is_disabled()
                 print("PASS eBay deals without keys: setup steps shown, scan disabled, watchlist still works")
             else:
-                page.wait_for_function("!document.querySelector('#dealsScan').disabled", timeout=10000)
+                # A first visit (no scan saved yet) scans every watched card by itself, once (11 Dec 2026).
+                page.wait_for_function("document.querySelector('#dealsMessage').innerText.startsWith('Scan finished')", timeout=30000)
                 assert not page.locator("#dealsSetup").is_visible()
                 assert chip.is_visible()  # the page's status check found eBay connected: the chip comes back
-                page.locator("#dealsScan").click()
                 page.wait_for_function("document.querySelector('#dealsMessage').innerText.startsWith('Scan finished')", timeout=30000)
                 assert sorted(queries) == sorted(c["q"] for c in keep), queries
                 deals = page.locator("#dealsList .alert-card")

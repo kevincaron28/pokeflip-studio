@@ -5,6 +5,9 @@
  * The eBay keys come from the host's environment variables and never reach the browser:
  *   EBAY_CLIENT_ID      = the production keyset's App ID (Client ID)
  *   EBAY_CLIENT_SECRET  = the production keyset's Cert ID (Client Secret)
+ *   EBAY_CAMPAIGN_ID    = optional eBay Partner Network campaign id (10 digits, public: it is in every tagged link). When set,
+ *                         eBay is asked for affiliate links (X-EBAY-C-ENDUSERCTX affiliateCampaignId) and its own
+ *                         itemAffiliateWebUrl replaces the plain listing link. Unset: plain links, no commission.
  *   CARDSTEAD_ORIGINS   = optional, comma-separated extra origins allowed by CORS (e.g. a Cloudflare preview URL)
  * Without the keys the endpoint answers 503 {configured:false} and the app shows the setup steps (docs/EBAY-SETUP.md).
  * Two modes: deals (default: the 50 cheapest listings, cached 10 minutes) and value (mode=value: up to 200 listings,
@@ -55,12 +58,15 @@ async function getToken(env={},fetchImpl=fetch,now=Date.now()){
  const j=await res.json();token={value:j.access_token,expires:now+Number(j.expires_in||7200)*1000};return token.value;
 }
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
-/** Keep only what the app shows. */
+/** The EPN campaign id when EBAY_CAMPAIGN_ID is a 10-digit number, else null. */
+function campaign(env={}){const c=String(env.EBAY_CAMPAIGN_ID||'').trim();return /^\d{10}$/.test(c)?c:null}
+const EBAY_URL=/^https:\/\/www\.ebay\.(ca|com)\//;
+/** Keep only what the app shows. The affiliate link (eBay's own, when a campaign is set) wins over the plain one. */
 function slim(it){
  const ship=(it.shippingOptions||[]).map(s=>s.shippingCost).find(Boolean);
  const price=num(it.price?.value),shipping=ship?num(ship.value):null;
  return {id:String(it.itemId||'').slice(0,80),title:String(it.title||'').slice(0,200),price,currency:it.price?.currency||null,
-  shipping,shippingCurrency:ship?.currency||null,url:/^https:\/\/www\.ebay\.(ca|com)\//.test(it.itemWebUrl||'')?it.itemWebUrl:null,
+  shipping,shippingCurrency:ship?.currency||null,url:EBAY_URL.test(it.itemAffiliateWebUrl||'')?it.itemAffiliateWebUrl:EBAY_URL.test(it.itemWebUrl||'')?it.itemWebUrl:null,
   image:/^https:\/\/i\.ebayimg\.com\//.test(it.image?.imageUrl||'')?it.image.imageUrl:null,condition:it.condition||null,
   country:it.itemLocation?.country||null,seller:it.seller?.username||null,feedback:num(it.seller?.feedbackPercentage),
   buyingOptions:it.buyingOptions||[]};
@@ -76,7 +82,7 @@ async function search(q,{env={},fetchImpl=fetch,now=Date.now(),mode='deals',log=
  const t=await getToken(env,fetchImpl,now);
  await countCall(env,now);
  const params=new URLSearchParams({q,limit:M.limit,category_ids:CARDS_CATEGORY,filter:'buyingOptions:{FIXED_PRICE},deliveryCountry:CA'});if(M.sort)params.set('sort',M.sort);
- const res=await fetchImpl(SEARCH_URL+'?'+params,{headers:{Authorization:'Bearer '+t,'X-EBAY-C-MARKETPLACE-ID':'EBAY_CA','X-EBAY-C-ENDUSERCTX':'contextualLocation=country%3DCA','Accept-Language':'en-CA'}});
+ const res=await fetchImpl(SEARCH_URL+'?'+params,{headers:{Authorization:'Bearer '+t,'X-EBAY-C-MARKETPLACE-ID':'EBAY_CA','X-EBAY-C-ENDUSERCTX':'contextualLocation=country%3DCA'+(campaign(env)?',affiliateCampaignId='+campaign(env)+',affiliateReferenceId=cardstead':''),'Accept-Language':'en-CA'}});
  if(res.status===401)token=null;
  if(!res.ok)throw Object.assign(Error('eBay search failed ('+res.status+')'),{status:502});
  const j=await res.json();
@@ -105,4 +111,4 @@ async function handle({method='GET',url,origin,ip='unknown',env={},fetchImpl=fet
   r.headers['Cache-Control']='public, max-age=0, s-maxage='+Math.round(MODES[mode].cacheMs/1000);return r}
  catch(e){return send(e.status||500,e.capped?{error:e.message,capped:true}:{error:e.message})}
 }
-module.exports={handle,slim,search,getToken,configured,limited,origins,MODES,DAILY_CAP,dailyCap,reset:()=>{token=null;cache.clear();hits.clear();day={date:null,calls:0,logged:false}}};
+module.exports={handle,slim,campaign,search,getToken,configured,limited,origins,MODES,DAILY_CAP,dailyCap,reset:()=>{token=null;cache.clear();hits.clear();day={date:null,calls:0,logged:false}}};
