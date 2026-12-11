@@ -20,3 +20,5 @@ run migrations/010-shop-read-coverage.sql   # safe to run again
 run tests/db/read-coverage.sql
 run migrations/011-push-device-cap.sql   # safe to run again
 run tests/db/push-device-cap.sql
+run migrations/012-app-reports.sql   # safe to run again
+run tests/db/app-reports.sql

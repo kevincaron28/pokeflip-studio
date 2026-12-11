@@ -29,6 +29,9 @@ export function supabaseStore({ url, serviceKey, fetch: f = globalThis.fetch }) 
     /** Changes a report only if it still has the expected status; returns the updated row or null (someone else got there first). */
     moveReport: async (id, from, patch) => one(await q('PATCH', `/discord_reports?id=eq.${e(id)}&status=eq.${from}`, patch, 'return=representation')),
     expiredReports: (now) => q('GET', `/discord_reports?status=eq.pending&expires_at=lte.${e(new Date(now).toISOString())}&limit=50`),
+    queuedAppReports: () => q('GET', '/app_drop_reports?status=eq.queued&order=created_at.asc&limit=20'),
+    /** Moves a queued app sighting to sent or refused; returns null when another run already did. */
+    markAppReport: async (id, status, outcome) => one(await q('PATCH', `/app_drop_reports?id=eq.${e(id)}&status=eq.queued`, { status, outcome: String(outcome || '').slice(0, 200) }, 'return=representation')),
     bumpReporter: async (userId, good, bad) => one(await q('POST', '/rpc/discord_bump_reporter', { p_user: String(userId), p_good: good, p_bad: bad })),
     createLinkCode: (code, userId, expiresAt) => q('POST', '/discord_link_codes', { code, discord_user_id: String(userId), expires_at: expiresAt }, 'return=minimal'),
     dmTargets: () => q('POST', '/rpc/discord_dm_targets', {}),

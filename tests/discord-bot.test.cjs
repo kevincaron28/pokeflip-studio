@@ -22,7 +22,7 @@ function fakes(now){
   addRole:async(g,u,r)=>{roleAdds.push({g,u,r})},
   followUp:async()=>{},
  };
- const db={events:[],posts:new Map(),wt:new Map(),reports:new Map(),reporters:new Map(),codes:[],targets:[]};
+ const db={app:[],events:[],posts:new Map(),wt:new Map(),reports:new Map(),reporters:new Map(),codes:[],targets:[]};
  const store={
   newEvents:async()=>db.events.filter(e=>!e.processed_at),
   markEvent:async(id,outcome)=>{const e=db.events.find(x=>x.id===id);e.processed_at=1;e.outcome=outcome},
@@ -39,6 +39,8 @@ function fakes(now){
   expiredReports:async t=>[...db.reports.values()].filter(r=>r.status==='pending'&&Date.parse(r.expires_at)<=t),
   bumpReporter:async(u,g,b)=>{const r=db.reporters.get(u)||{good:0,bad:0,trusted:false};r.good+=g;r.bad+=b;db.reporters.set(u,r);return {...r}},
   createLinkCode:async(c,u)=>db.codes.push({c,u}),
+  queuedAppReports:async()=>db.app.filter(a=>a.status==='queued'),
+  markAppReport:async(id,status,outcome)=>{const a=db.app.find(x=>x.id===id);if(!a||a.status!=='queued')return null;Object.assign(a,{status,outcome});return {...a}},
   dmTargets:async()=>db.targets,
   postsSince:async()=>[...db.posts.values()],
  };
@@ -398,4 +400,31 @@ test('stock seen more than 30 minutes ago is never announced as in stock (after 
   subscriptions:async()=>[{id:'s',prefs:{},lang:'en'}],lastDelivery:async()=>null,recordDelivery:async()=>{},markEvent:async id=>marked.push(id),removeSubscription:async()=>{}};
  const r=await runPush({store,send:async(s,p)=>{sent.push(p);return {ok:true}},now:()=>T0});
  assert.equal(r.stale,1);assert.equal(r.sent,1);assert.deepEqual(marked,['p1','p2']);
+});
+
+test('sightings sent from the app wait for a second member like /report; bad ones are refused with the reason',async()=>{
+ const {service}=await load('discord-service.mjs');const now={t:T0};const F=fakes(now);
+ const base={status:'queued',product:'Destined Rivals Elite Trainer Box',store:'Walmart Brossard',region:'qc-montreal',chain:'walmart',city:'Brossard',link:'https://www.walmart.ca/en/ip/123',price_cad:64.97,lang:'EN'};
+ F.db.app.push({id:'a1',discord_user_id:OLD_USER,...base},{id:'a2',discord_user_id:youngUser(T0),...base},{id:'a3',discord_user_id:OLD_USER,...base,region:'mars'});
+ const bot=service(F.deps);
+ assert.equal(await bot.appReports(),1);
+ assert.equal(F.threads.length,1,'one forum post in #report-a-drop');assert.equal(F.threads[0].ch,'C-rep');
+ const [r]=[...F.db.reports.values()];
+ assert.equal(r.status,'pending');assert.equal(r.reporter_id,OLD_USER);assert.equal(r.chain_key,'walmart');assert.ok(r.thread_id,'thread kept for the confirm button');
+ assert.equal(F.db.events.length,0,'nothing reaches the alert channels before a second member confirms');
+ assert.deepEqual(F.db.app.map(a=>a.status),['sent','refused','refused']);
+ assert.match(F.db.app[1].outcome,/7 days/);assert.match(F.db.app[2].outcome,/region/);
+ assert.equal(await bot.appReports(),0,'each sighting is posted once');assert.equal(F.threads.length,1);
+});
+
+test('the app checks a sighting with the same rules as /report before sending it',async()=>{
+ require('../discord-link.js');const L=globalThis.CardsteadDiscordCore;const C=await load('discord-core.mjs');
+ assert.deepEqual(L.REGIONS.map(r=>r[0]),C.REGIONS.map(r=>r.key),'same regions as the bot');
+ assert.deepEqual(L.CHAINS.map(c=>c[0]).filter(Boolean).sort(),C.CHAINS.map(c=>c.key).sort(),'same chains as the bot');
+ const ok=L.sighting({product:' Destined Rivals ETB ',store:'EB Games Laval',region:'qc-montreal',chain:'bestbuy-ebgames',link:'https://www.ebgames.ca/x',price:'64,97 $',lang:'fr'});
+ assert.deepEqual(ok.args,{p_product:'Destined Rivals ETB',p_store:'EB Games Laval',p_region:'qc-montreal',p_chain:'bestbuy-ebgames',p_city:null,p_link:'https://www.ebgames.ca/x',p_price:64.97,p_lang:'FR'});
+ assert.match(L.sighting({...ok.args,product:'Destined Rivals ETB',store:'x y',region:'qc-montreal',link:'http://a.test/'}).error,/https/);
+ assert.match(L.sighting({product:'Destined Rivals ETB',store:'EB',region:'nowhere',link:'https://a.test/'}).error,/region/);
+ assert.match(L.sighting({product:'Destined Rivals ETB',store:'EB',region:'bc',link:'https://a.test/',price:'0'}).error,/Price/);
+ assert.equal(L.sighting({product:'Destined Rivals ETB',store:'EB',region:'bc',link:'https://a.test/',price:''}).args.p_price,null);
 });
