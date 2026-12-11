@@ -202,6 +202,28 @@ export function service(deps) {
     return 'Thanks! Your report waits for a second member for 30 minutes. · Merci! Ton signalement attend un 2e membre pendant 30 minutes.';
   }
 
+  /** "I saw it in stock" sightings sent from the app: same checks as /report, always waiting for a second member. */
+  async function appReports() {
+    const rows = (await store.queuedAppReports()) || [];
+    if (!rows.length) return 0;
+    const g = await guild();
+    const forum = g.channels['report-a-drop'];
+    if (!forum) return 0; // stays queued until the server is set up
+    let sent = 0;
+    for (const a of rows) {
+      const v = C.validateReport({ product: a.product, store: a.store, region: a.region, chain: a.chain, city: a.city, link: a.link, price: a.price_cad, lang: a.lang }, a.discord_user_id, now());
+      if (v.error) { await store.markAppReport(a.id, 'refused', v.error); continue; }
+      if (!(await store.markAppReport(a.id, 'sent', 'posted for confirmation'))) continue; // another run took it
+      const r = { id: deps.uuid(), ...v.report };
+      const thread = await discord.forumPost(forum, `${r.product_name} · ${r.store_name}`, C.reportMessage(r, 'pending'));
+      r.thread_id = thread.id;
+      r.message_id = thread.message?.id || thread.id;
+      await store.insertReport(r);
+      sent++;
+    }
+    return sent;
+  }
+
   async function button(body, user) {
     const [kind, id] = String(body.data.custom_id || '').split(':');
     if (kind === 'wt') return { response: say('Thanks, noted. · Merci, c’est noté.'), after: () => wasntThere(id, user) };
@@ -354,5 +376,5 @@ export function service(deps) {
     return log;
   }
 
-  return { publishEvent, publishPending, expireReports, weeklySpeedLog, comingDrops, interaction, setup, priceCheck };
+  return { publishEvent, publishPending, expireReports, appReports, weeklySpeedLog, comingDrops, interaction, setup, priceCheck };
 }

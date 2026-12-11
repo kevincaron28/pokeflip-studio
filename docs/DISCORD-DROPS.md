@@ -49,7 +49,7 @@ Region channels are visible only to members with that region's role, and chain c
 
 ## Commands
 
-`/price card:` and `/prix carte:` (TCGplayer and Cardmarket reference prices in CA$ with confidence), `/report` (member report: needs a link or photo and an account 7+ days old; a second member confirms within 30 minutes; trusted reporters post at Medium right away), `/link` (code for Settings → Discord alerts), `/flag` (sends to `#mod-queue`).
+`/price card:` and `/prix carte:` (TCGplayer and Cardmarket reference prices in CA$ with confidence), `/report` (member report: needs a link or photo and an account 7+ days old; a second member confirms within 30 minutes; trusted reporters post at Medium right away), `/link` (code for Settings → Discord alerts). The app's Drops page has the same report as **I saw it in stock** (link only, no photo) for members whose Cardstead account is linked to Discord: `app_report_drop` (migrations/012-app-reports.sql, 5 a day) queues it and the publisher's minute tick checks it with the /report rules and posts it in `#report-a-drop` for a second member, never straight to alerts, `/flag` (sends to `#mod-queue`).
 
 ## Costs
 

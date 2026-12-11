@@ -1,5 +1,5 @@
 // Runs on a schedule (Supabase Cron) and on demand from the dashboard.
-// Body {"task":"tick"} every minute: post new drop events, expire member reports.
+// Body {"task":"tick"} every minute: post new drop events, expire member reports, post sightings sent from the app.
 // Body {"task":"speed-log"} weekly. Body {"task":"coming-drops"} daily (release calendar in #coming-drops). Body {"task":"setup"} once after inviting the bot.
 // Only callers holding a server key (service role or sb_secret_, as Supabase Cron and the dashboard tester send) are accepted.
 import { discordClient } from '../_shared/discord-api.mjs';
@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
   if (!env.DISCORD_BOT_TOKEN) return Response.json({ error: 'DISCORD_BOT_TOKEN secret is not set' }, { status: 500 });
   const { task = 'tick' } = await req.json().catch(() => ({}));
   try {
-    if (task === 'tick') return Response.json({ published: await bot.publishPending(), expired: await bot.expireReports() });
+    if (task === 'tick') return Response.json({ published: await bot.publishPending(), expired: await bot.expireReports(), appReports: await bot.appReports() });
     if (task === 'speed-log') return Response.json({ stores: await bot.weeklySpeedLog() });
     if (task === 'coming-drops') return Response.json(await bot.comingDrops());
     if (task === 'setup') return Response.json({ created: await bot.setup() });
