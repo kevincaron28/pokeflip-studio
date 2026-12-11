@@ -6,7 +6,7 @@ Status 2026-11-23. Implemented in `canada-retailers.js`, `canada-shops.js` (gene
 Manual only: you create a watch (product, format, language, ceiling in CAD), then *record* a check you made yourself; a recorded in-stock check at or under your ceiling raises an on-device notification (browser notification via the service worker, or an Android local notification in the app). No polling, no server.
 
 ## Why most retailers cannot be polled
-No Canadian big-box retailer offers a public stock API. Costco, Walmart, Best Buy, EB Games/GameStop and others restrict automated access in their terms and several use bot management (Akamai / PerimeterX / Cloudflare). A web page also cannot read those sites' pages directly (browser CORS). Cardstead does **not** bypass CAPTCHAs or bot protection, log in, rotate addresses, or scrape. Research found no sanctioned public availability endpoint for bestbuy.ca (third-party scrapers exist; they depend on bypassing protection) and no permission for walmart.ca automation (Walmart's terms are reported to forbid automated collection; its live robots.txt and walmart.ca terms were not verified).
+No Canadian big-box retailer offers a public stock API. Costco, Walmart, Best Buy, EB Games/GameStop and others restrict automated access in their terms and several use bot management (Akamai / PerimeterX / Cloudflare). A web page also cannot read those sites' pages directly (browser CORS). Cardstead does **not** bypass CAPTCHAs or bot protection, log in or rotate addresses. Exception (owner decision, 11 December 2026): Best Buy Canada's own stock is read from the two public JSON addresses its site uses (category listing and stock answer), with Cardstead's named User-Agent, a few requests every few minutes and a back-off after any refusal, even though Best Buy's terms forbid bots; see `supabase/functions/_shared/bestbuy-checker.mjs`. Earlier research found no sanctioned public availability endpoint for bestbuy.ca (third-party scrapers exist; they depend on bypassing protection) and no permission for walmart.ca automation (Walmart's terms are reported to forbid automated collection; its live robots.txt and walmart.ca terms were not verified).
 
 ## Per-retailer status
 
@@ -15,7 +15,7 @@ No Canadian big-box retailer offers a public stock API. Costco, Walmart, Best Bu
 | Costco.ca | **Manual** | One-tap search link for the watched product; record your check |
 | EB Games / GameStop Canada | **Manual** | Search link; store pickup needs your postal code on the product page |
 | Walmart.ca | **Manual** | Search link (check "sold and shipped by Walmart") |
-| Best Buy Canada | **Manual** | Search link (ship vs store pickup shown on the page; `/fr-ca/` for French) |
+| Best Buy Canada | **Auto** (Best Buy's own stock only, since 11 Dec 2026) | Drop alert when an item sold by Best Buy itself (seller `bbyca`) comes back online or for pickup; marketplace resellers never alert |
 | Toys"R"Us Canada | **Manual** | Google site-search link |
 | Amazon.ca | **Manual** | Search link (prefer sold by Amazon.ca) |
 | Indigo, London Drugs, Canadian Tire, Real Canadian Superstore/Loblaws | **Manual** | Search links; stock is per store |

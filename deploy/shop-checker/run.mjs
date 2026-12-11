@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, statSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runPass, checkerRpcStore, UA, PACE } from '../../supabase/functions/_shared/shop-checker.mjs';
+import { runBestBuy } from '../../supabase/functions/_shared/bestbuy-checker.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -62,6 +63,17 @@ export async function main({ e = env, log = (m) => console.log(m), startedAt = D
     maxShops: s.maxShops, concurrency: s.concurrency, gapMs: s.gapMs, stopAt: startedAt + s.passMs, ...throttle, log });
   writeThrottle(s.cacheDir, summary);
   log(JSON.stringify(summary));
+  // Best Buy Canada, its own stock only (bestbuy-checker.mjs). Off with BESTBUY_CHECK=off; skipped while every shop is paused.
+  if (String(e.BESTBUY_CHECK || '').toLowerCase() !== 'off' && !summary.pausedUntil) {
+    const file = join(s.cacheDir, 'bestbuy-list.json');
+    let saved = {}; try { saved = JSON.parse(readFileSync(file, 'utf8')); } catch {}
+    try {
+      const bb = await runBestBuy({ store: checkerRpcStore(s), fetch, now: () => Date.now(), catalogue: await catalogue(s),
+        list: Array.isArray(saved.list) ? saved.list : null, listedAt: Number(saved.listedAt) || 0, stopAt: Date.now() + 60000, log });
+      if (bb.list) { mkdirSync(s.cacheDir, { recursive: true }); writeFileSync(file, JSON.stringify({ list: bb.list, listedAt: bb.listedAt })); }
+      const { list, ...rest } = bb; log('bestbuy ' + JSON.stringify(rest)); summary.bestbuy = rest;
+    } catch (err) { log('bestbuy failed: ' + String(err && err.message || err)); }
+  }
   return summary;
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().catch((e) => { console.error(String(e.message || e)); process.exit(1); });
