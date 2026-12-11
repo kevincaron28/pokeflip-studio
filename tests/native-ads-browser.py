@@ -122,7 +122,11 @@ with sync_playwright() as p:
     assert churn < 5, churn
 
     go(page, "sets"); assert has_ad(page) and ad_visible(page); shot(page, "ad-sets")
-    for name in ("settings", "help", "restock", "calendar", "deals", "mycards", "packs", "deal", "sealed", "ebay"):
+    # Every browsing screen carries it (owner, 11 Dec 2026); Settings and the Advanced tools do not.
+    for name in ("packs", "restock", "calendar", "deals", "mycards", "help"):
+        go(page, name)
+        assert has_ad(page) and ad_visible(page), f"ad on {name}"
+    for name in ("settings", "deal", "sealed", "ebay"):
         go(page, name)
         assert not has_ad(page) and not ad_visible(page), f"no ad on {name}"
         if name == "settings": shot(page, "no-ad-settings")
