@@ -22,7 +22,8 @@ begin
   if (f->'items'->1->>'in_stock')::boolean or (f->'items'->1->>'price_cad')::numeric <> 210 then raise exception 'not the newest sighting: %', f; end if;
   if f->>'shops_checked' <> '1' or (f->>'checked_at')::timestamptz < now() - interval '6 minutes'
      or (f->>'checked_at')::timestamptz > now() - interval '4 minutes' then raise exception 'wrong check status: %', f; end if;
-  if f::text ~ '(reporter|111|member_report|Reported)' then raise exception 'private data returned: %', f; end if;
+-- "111" is the reporter id as a JSON string; a bare 111 also matched timestamps such as 09:49:17.573111.
+  if f::text ~ '(reporter|"111"|member_report|Reported)' then raise exception 'private data returned: %', f; end if;
 end $$;
 -- The function is the only way in.
 do $$ begin
