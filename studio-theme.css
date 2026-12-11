@@ -682,3 +682,12 @@ section>h1 .beta-badge{font-size:13px;letter-spacing:1.2px;transform:translateY(
 .feed-noimg{display:block;border-radius:8px;background:#1a2740 url('./assets/empty/sealed-box.svg') center / 30px no-repeat;border:1px solid var(--pf-line)}
 /* The old Vercel address asks people to move their data (nav.js movedNotice). */
 .moved-notice{border-color:#f6c85b99;background:linear-gradient(156deg,#3a2f17 0%,#1c2a43 70%)}.moved-notice p{margin:0 0 12px}
+
+/* eBay deals: its Drops chip waits until eBay is connected (ebay-watch.js sets body.ebay-ready). */
+body:not(.ebay-ready) #subnav [data-page="deals"]{display:none}
+/* Phones: a shorter page header, so the first results (and, in the app, the banner above the tab bar) leave more of the screen for content. */
+@media(max-width:560px){
+ section>h1{padding-top:16px;font-size:26px}
+ section>h1:before{display:none}
+ section>.muted:first-of-type{padding-bottom:16px;margin-bottom:16px}
+}

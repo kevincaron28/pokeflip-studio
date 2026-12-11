@@ -222,6 +222,8 @@ async function checkStatus(){
  const box=$('dealsSetup');
  try{const r=await fetch(API()+'?status=1',{cache:'no-store'});const j=await r.json().catch(()=>({}));status=j.configured?'ready':'setup'}catch{status='offline'}
  box.classList.toggle('hidden',status==='ready');
+ // The Drops chip for this page shows only once eBay answers (studio-theme.css): an unconnected eBay is not a page to send people to.
+ doc.body.classList.toggle('ebay-ready',status==='ready');
  $('dealsScan').disabled=status!=='ready';
  if(status==='offline')box.querySelector('p').textContent='eBay not connected: the search service could not be reached. It needs an internet connection and the Cardstead website.';
  return status;
@@ -268,6 +270,8 @@ function init(){
  tab.addEventListener('click',()=>{if(!data)open()});
  // Alerts do not wait for the eBay deals page: the background check starts shortly after Cardstead opens.
  setTimeout(background,20000);
+ // One status question shortly after start decides whether the eBay deals chip is shown.
+ setTimeout(()=>{checkStatus().catch(()=>{})},4000);
  $('dealsScan').onclick=()=>scan();
  $('dealsFilter').addEventListener('input',renderWatch);
  $('dealsThreshold').onchange=e=>{const p=prefs(),n=Number(e.target.value);if(n>=0&&n<=90){p.threshold=n/100;jset(KEY,p);renderDeals()}};
