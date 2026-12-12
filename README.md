@@ -36,7 +36,7 @@ Cardstead is served by Cloudflare Pages at https://cardstead.kcaron.top (project
 Moving off Vercel Hobby (non-commercial only): the site is ready for Cloudflare Pages (free, commercial use allowed). `node tools/build-pages.mjs` builds `dist/`, `functions/` holds the eBay route and the security headers, and `npm run pages:dev` runs it locally. Setup, side-by-side run and the cut-over checklist: [docs/CLOUDFLARE-MOVE.md](docs/CLOUDFLARE-MOVE.md).
 
 ## Collaboration
-Read [AGENTS.md](AGENTS.md) and the [architecture](docs/ARCHITECTURE.md) first. Use feature branches and PRs with tests, and never commit personal data or service-role keys.
+Read [AGENTS.md](AGENTS.md), the [project handoff](docs/HANDOFF.md) and the [architecture](docs/ARCHITECTURE.md) first. Use feature branches and PRs with tests, and never commit personal data or service-role keys.
 
 ## Android app (Capacitor)
 `mobile/` wraps this web app as an Android app (offline assets, local notifications, `top.kcaron.cardstudio://auth` sign-in return). The website stays the web backup. See [docs/ANDROID.md](docs/ANDROID.md) for build, CI, signing secrets and Supabase redirect URLs, and [docs/PLAY-STORE-READINESS.md](docs/PLAY-STORE-READINESS.md) for Play Store prerequisites (including a name/trademark risk). Not yet verified on a device.
