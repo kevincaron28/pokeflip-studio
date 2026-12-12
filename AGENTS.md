@@ -4,7 +4,7 @@
 Develop a trustworthy Canadian Pokémon TCG collection and resale web application for a beginner sorting hundreds of French and English cards. Never treat asking prices as completed sales or imply scanned condition equals a formal grade.
 
 ## Working rules
-1. Read `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, and `RELEASE-STATUS.md` before making changes.
+1. Read `docs/HANDOFF.md` (status, owner steps, local paths), `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, and `RELEASE-STATUS.md` before making changes. Cardstead is its own project; its status is no longer tracked in the Guilded repo.
 2. Run `npm run check` and `python tests/browser_embedded.py` for UI-affecting changes. Document tests that cannot run.
 3. Do not commit user inventory exports, `.env`, access tokens, service-role keys, production backups, or personally identifying information.
 4. Cloud saves are revision-checked and user-isolated. Never disable RLS or bypass revision conflict checks.
