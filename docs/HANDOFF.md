@@ -51,8 +51,8 @@ These accounts serve several apps. Changes to them can affect the others, so che
   `node tools/build-pages.mjs`, output `dist`). Plain variables only through `wrangler.toml [vars]`; secrets
   (`EBAY_CLIENT_ID`/`EBAY_CLIENT_SECRET`) set in the Pages dashboard by Kevin. Vercel still serves the old address.
 - **Affiliate income:** Amazon.ca Associates tag `cardstead-20` live on Vercel and Pages (Kevin did payment/tax info).
-  TCGplayer via Impact: site verified, application in review. **eBay Partner Network: application sent 11 Dec, waiting
-  for approval** (see section 6). `/api/config` already reads `EBAY_CAMPAIGN_ID` (#112).
+  TCGplayer via Impact: site verified, application in review. **eBay Partner Network: approved 12 Dec, campaign
+  `5339280109`** (see section 6). `/api/config` already reads `EBAY_CAMPAIGN_ID` (#112).
 - **eBay deals:** live on both hosts (`/api/ebay-search` configured:true). First visit scans by itself (#112).
 - **Drops:** 98 of 99 shops read per hour in the 11 Dec check. **Best Buy Canada** own stock only (seller `bbyca`,
   category 10857174, 210 products followed, 0 refused) since `checker-v1.1.0` (#113). Kevin chose this on 11 Dec
@@ -85,10 +85,9 @@ These accounts serve several apps. Changes to them can affect the others, so che
 
 ## 6. Open work
 
-- **eBay Partner Network (next step):** when EPN approves (email to Kevin), Kevin signs in at partner.ebay.com (eBay
-  asks him to sign in again each time). Then create a campaign "Cardstead", put its 10-digit id in `wrangler.toml`
-  `[vars] EBAY_CAMPAIGN_ID` (PR) and in Vercel env (production + preview), redeploy, check `/api/config` shows
-  `ebayAffiliate: true`. The footer eBay disclosure appears by itself.
+- **eBay Partner Network:** approved 12 Dec. Campaign "Cardstead" id `5339280109` (the "default" campaign 5339279003 is
+  unused) set as `EBAY_CAMPAIGN_ID` in `wrangler.toml` and on Vercel (production + preview). Check `/api/config` shows
+  `ebayAffiliate: true`. EPN pays in USD and needs a W-8 tax form in the EPN dashboard before any payout (Kevin).
 - TCGplayer affiliate links once Impact approves.
 - Android push (Firebase).
 - Retailer back-in-stock email parsing (needs the drops@ mailbox).
@@ -96,7 +95,7 @@ These accounts serve several apps. Changes to them can affect the others, so che
 
 ## 7. Owner-only steps still owed
 
-- EPN sign-in after approval (above).
+- EPN W-8 tax form in the EPN dashboard (needed before eBay pays out).
 - Resend sign-up, then mail.kcaron.top DNS; Kevin pastes the key in Supabase SMTP (`docs/AUTH-EMAIL-SMTP.md`).
 - `CARDSTEAD_URL` in the Supabase function secrets.
 - Supabase Authentication Site URL set to https://cardstead.kcaron.top.

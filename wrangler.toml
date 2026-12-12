@@ -16,3 +16,5 @@ VAPID_PUBLIC_KEY = "BCdm2l_tFKaXlL18E1x714B3AW0VJpp-2tyd2kPj8917rzV070JhPhnuMs1J
 EBAY_DAILY_CAP = "4000"
 # Amazon.ca Associates tracking id: amazon.ca links in the app carry it (api/_config-core.js). Public by design: it appears in every link.
 AMAZON_ASSOCIATES_TAG = "cardstead-20"
+# eBay Partner Network campaign "Cardstead": eBay search results come back as affiliate links (api/_ebay-core.js). Public by design: it appears in every link.
+EBAY_CAMPAIGN_ID = "5339280109"
