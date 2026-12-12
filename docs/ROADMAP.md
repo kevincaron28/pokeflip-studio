@@ -32,3 +32,10 @@ Production build readiness is **not** equivalent to completion of all live accep
 - [ ] Background stock alerts: server poller for allow-listed Shopify shops + FCM/Web Push (design in docs/CANADA-STOCK-ALERTS.md); needs owner decisions on hosting, Firebase and privacy policy.
 
 - [ ] Cardstead Drops Discord server: bot built (docs/DISCORD-DROPS.md); owner creates the bot application, pastes the token into Supabase secrets, runs the migration, deploys, runs setup and the cron jobs; launch after the server-side checker catches real drops.
+
+## Set view: card details and set tracking (requested 2026-12-11, not started)
+- [ ] Card detail view in every set: tapping a card tile opens a detail screen with more info (set, number, rarity, printings, larger image) and its price (current reference quotes, price history, source/age warnings). **Conflict:** today a tap checks the card off as owned (`sc.hint` in `ui-i18n.js`: "Tap a card to check it off. Hold (or ⋯) for quantities and printings"). Checking off must move somewhere else (e.g. a checkbox on the tile or a button in the detail view), and the hint text (EN/FR) must change with it.
+- [ ] Card "⋯" menu actions: add "Add to wishlist/watchlist" and "Add to my set" so set completion progress can be tracked per set. Keep the existing quantities and printings (reverse holo, 1st Edition…) options in the same menu. Reuse the existing Watchlist tab and `set-completion.js` rather than building a parallel tracker.
+
+## Project structure
+- [x] Separate Cardstead from the Guilded project (done 2026-12-12): Cardstead's status and owner steps moved out of the Guilded docs into `docs/HANDOFF.md` (#116, Guilded #1644); local folders gathered in `C:\Users\Kev\Desktop\Cardstead\` (`pokeflip-studio`, `signing`, `play-listing`, `art`). The code already had its own repo, so no git history was split.
