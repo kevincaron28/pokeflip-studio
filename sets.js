@@ -2,8 +2,9 @@
  * Data: data/sets/index.json and data/sets/<id>.json, built daily by tools/build-sets.mjs from TCGplayer's market prices
  * (recent sold averages, USD), shown in CA$ at the Bank of Canada rate stored with the price snapshot (pack-ev-data.js).
  * Set value = one copy of every numbered card at its cheapest printing.
- * Each set page is a checklist (set-completion.js): tap to tick a card, long-press for quantities per printing, progress
- * in Set or Master mode, owned and missing value, cost to complete, filters, and "watch the missing cards". */
+ * Each set page is a checklist (set-completion.js): tap a card for its details and prices (printings, price history);
+ * ⋯ (or a long press) adds it to your set or Watchlist, or sets quantities per printing. Progress in Set or Master mode,
+ * owned and missing value, cost to complete, filters, and "watch the missing cards". */
 (function(root){'use strict';
 const isNum=v=>typeof v==='number'&&Number.isFinite(v);
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -36,7 +37,7 @@ async function load(){
 }
 function source(){return `<p class="note">${esc(t('sets.source',day(index.asOf),fx?fx.toFixed(4):'—'))}</p>`}
 function list(){
- const host=$('setsView');const groups=bySeries(index);series=series||groups[0]?.id;
+ hideSheet();const host=$('setsView');const groups=bySeries(index);series=series||groups[0]?.id;
  const counts=root.CardsteadSetCompletion?root.CardsteadSetCompletion.ownedCounts(root.CardsteadSetCompletion.get()):{};
  const mine=index.sets.filter(s=>counts[s.id]>0);if(series==='mine'&&!mine.length)series=groups[0]?.id;
  const q=norm(query),sets=q?index.sets.filter(s=>norm(s.name+' '+s.code+' '+s.seriesName).includes(q)):series==='mine'?mine:(groups.find(g=>g.id===series)?.sets||[]);
@@ -64,7 +65,7 @@ async function detail(id){
 }
 /** The checklist page of the open set: progress, money, filters and the card grid (drawn in batches as you scroll). */
 function render(){
- const host=$('setsView'),s=index.sets.find(x=>x.id===open),SC=root.CardsteadSetCompletion;if(!s||!setData||!SC)return;
+ hideSheet();const host=$('setsView'),s=index.sets.find(x=>x.id===open),SC=root.CardsteadSetCompletion;if(!s||!setData||!SC)return;
  const st=SC.get(),sum=SC.summary(setData.cards,st,s.id,mode,fx);
  const rarities=[...new Set(setData.cards.map(c=>c[3]).filter(Boolean))].sort();
  let cards=SC.sortCards(setData.cards,sort,st,s.id);
@@ -81,8 +82,7 @@ function render(){
   <select data-sc-rarity aria-label="${esc(t('sc.rarity'))}"><option value="">${esc(t('sc.allRarities'))}</option>${rarities.map(r=>`<option${r===rarity?' selected':''}>${esc(r)}</option>`).join('')}</select>
  </div>
  <p class="note sc-hint">${esc(t('sc.hint'))}</p>
- <ul class="sets-grid sc-grid" id="scGrid"></ul><div id="scMore" class="sc-more"></div>
- <div id="scSheet" class="sc-sheet" hidden></div>`;
+ <ul class="sets-grid sc-grid" id="scGrid"></ul><div id="scMore" class="sc-more"></div>`;
  host.querySelector('[data-sets-back]').onclick=()=>{if(root.CardsteadRoutes?.backTo('sets'))return;open=null;setData=null;list();root.dispatchEvent(new CustomEvent('cardstead:set'))};
  host.querySelectorAll('[data-sc-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.scFilter;shown=BATCH;render()});
  host.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;shown=BATCH;render()});
@@ -123,50 +123,127 @@ function tile(c){
  const SC=root.CardsteadSetCompletion,st=SC.get(),own=SC.ownedOf(st,open,c[0]),n=Object.values(own).reduce((a,q)=>a+q,0);
  const v=SC.cheapest(c),price=v?`<span class="pl-compact"><strong>${esc(M(cad(v.usd)))}</strong> <span class="pill ${v.confidence==='medium'?'gold':'red'} pl-conf" title="${esc(t(v.kind==='sold'?'sc.soldWhy':'sc.listingWhy'))}">${esc(t('pl.'+v.confidence))}</span></span>`:`<span class="sc-ebay" data-sc-ebay="${esc(c[0])}"><span class="note">${esc(t('sc.noPrice'))}</span></span>`;
  const secret=SC.isSecret(c[2]);
- return `<li class="sc-tile${n?' own':''}" data-sc-card="${esc(c[0])}"><button type="button" class="sc-tap" aria-pressed="${n?'true':'false'}" aria-label="${esc(cardName(c)+' '+c[2])}">${img(c[0])}${n?`<span class="sc-check" aria-hidden="true">✓${n>1?' ×'+n:''}</span>`:''}</button>
+ return `<li class="sc-tile${n?' own':''}" data-sc-card="${esc(c[0])}"><button type="button" class="sc-tap" aria-haspopup="dialog" aria-label="${esc(cardName(c)+' '+c[2]+' · '+t('sc.details'))}">${img(c[0])}${n?`<span class="sc-check" aria-hidden="true">✓${n>1?' ×'+n:''}</span>`:''}</button>
   <span class="sets-card"><strong>${esc(cardName(c))}</strong><span class="note">${esc(c[2])} · ${esc(c[3])}${secret?' · '+esc(t('sc.secretTag')):''}</span>${price}
   ${n?`<span class="note sc-own">${esc(Object.entries(own).map(([p,q])=>q+'× '+p).join(' · '))}</span>`:''}</span>
-  <button type="button" class="btn smallbtn sc-more-btn" data-sc-variants="${esc(c[0])}" aria-label="${esc(t('sc.variants'))}">⋯</button></li>`;
+  <button type="button" class="btn smallbtn sc-more-btn" data-sc-menu="${esc(c[0])}" aria-haspopup="dialog" aria-label="${esc(t('sc.menu'))}">⋯</button></li>`;
 }
 function wireTile(li){
  const id=Number(li.dataset.scCard),c=setData.cards.find(x=>x[0]===id),SC=root.CardsteadSetCompletion;if(!c)return;
  const btn=li.querySelector('.sc-tap');let timer=null,long=false;
- // Tap ticks the usual printing (or clears the card); a long press opens quantities per printing.
- btn.addEventListener('pointerdown',()=>{long=false;timer=setTimeout(()=>{long=true;sheet(c)},500)});
+ // Tap opens the card's details and prices; a long press (like ⋯) opens the menu: my set, Watchlist, quantities.
+ btn.addEventListener('pointerdown',()=>{long=false;timer=setTimeout(()=>{long=true;menu(c)},500)});
  for(const ev of ['pointerup','pointerleave','pointercancel'])btn.addEventListener(ev,()=>clearTimeout(timer));
  btn.addEventListener('contextmenu',e=>e.preventDefault());
- btn.addEventListener('click',()=>{if(long){long=false;return}SC.apply(SC.toggle(SC.get(),open,c));refreshTile(li,c)});
- li.querySelector('[data-sc-variants]').onclick=()=>sheet(c);
+ btn.addEventListener('click',()=>{if(long){long=false;return}openCard(c)});
+ li.querySelector('[data-sc-menu]').onclick=()=>menu(c);
  const eb=li.querySelector('[data-sc-ebay]');if(eb&&ebayLeft>0&&root.CardsteadEbayLive){ebayLeft--;const s=index.sets.find(x=>x.id===open);
   root.CardsteadEbayLive.render(eb,{name:cardName(c),number:c[2],set:s?.name||'',printing:'',grade:'raw',lang:'en'},{compact:true})}
 }
 /** Redraw one tile and the progress after a change (keeps the scroll position). */
 function refreshTile(li,c){const tmp=doc.createElement('ul');tmp.innerHTML=tile(c);const nl=tmp.firstElementChild;li.replaceWith(nl);wireTile(nl);updateProgress()}
 function updateProgress(){const box=$('scProgress'),SC=root.CardsteadSetCompletion;if(!box)return;box.innerHTML=progressHtml(SC.summary(setData.cards,SC.get(),open,mode,fx));wireProgress()}
-/** Quantities per printing for one card (the long-press sheet). */
-function sheet(c){
- const box=$('scSheet'),SC=root.CardsteadSetCompletion;if(!box)return;
- const draw=()=>{const own=SC.ownedOf(SC.get(),open,c[0]);
-  box.innerHTML=`<div class="sc-sheet-card" role="dialog" aria-label="${esc(cardName(c))}"><div class="row spread"><strong>${esc(cardName(c))} · ${esc(c[2])}</strong><button type="button" class="btn smallbtn" data-sc-close>${esc(t('sc.done'))}</button></div>
-  <ul class="sc-variants">${SC.printings(c).map(p=>{const v=SC.priceOf(c,p),q=own[p]||0;return `<li><span>${esc(p)}${v?` <span class="note">${esc(M(cad(v.usd)))}</span>`:''}</span><span class="sc-step"><button type="button" class="btn smallbtn" data-sc-dec="${esc(p)}" aria-label="−">−</button><b>${q}</b><button type="button" class="btn smallbtn" data-sc-inc="${esc(p)}" aria-label="+">+</button></span></li>`}).join('')}</ul></div>`;
-  box.querySelectorAll('[data-sc-inc],[data-sc-dec]').forEach(b=>b.onclick=()=>{const p=b.dataset.scInc||b.dataset.scDec,cur=SC.ownedOf(SC.get(),open,c[0])[p]||0;SC.apply(SC.setQty(SC.get(),open,c[0],p,cur+(b.dataset.scInc?1:-1)));draw()});
-  box.querySelector('[data-sc-close]').onclick=()=>{box.hidden=true;const li=doc.querySelector(`[data-sc-card="${c[0]}"]`);if(li)refreshTile(li,c);else updateProgress()};};
- draw();box.hidden=false;
+/* ---------- The sheet at the bottom: card details, the ⋯ menu, quantities per printing (one at a time). ---------- */
+// The sheet lives in <body>: the tab's own box is animated (a transform), which would pin a fixed sheet to the page's
+// bottom instead of the screen's.
+function sheetBox(){let b=$('scSheet');if(!b){b=doc.createElement('div');b.id='scSheet';b.className='sc-sheet';b.hidden=true;doc.body.appendChild(b)}return b}
+function hideSheet(){const b=$('scSheet');if(b&&!b.hidden){b.hidden=true;b.innerHTML='';delete b.dataset.card}}
+function showSheet(html,c){
+ const box=sheetBox();box.innerHTML=html;box.hidden=false;box.dataset.card=c[0];
+ box.querySelectorAll('[data-sc-close]').forEach(b=>b.onclick=()=>closeSheet(c));
+ box.querySelector('[data-sc-close]')?.focus({preventScroll:true});
+ return box;
 }
+/** Close the sheet and redraw the card's tile and the progress (what you own may have changed). */
+function closeSheet(c){const box=$('scSheet');if(!box||box.hidden)return;hideSheet();
+ const li=doc.querySelector(`[data-sc-card="${c[0]}"]`);if(li)refreshTile(li,c);else updateProgress()}
+doc.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const box=$('scSheet');if(!box||box.hidden||!setData)return;const c=setData.cards.find(x=>x[0]===Number(box.dataset.card));if(c)closeSheet(c)});
+const ownsCard=c=>{const SC=root.CardsteadSetCompletion;return SC.has(SC.ownedOf(SC.get(),open,c[0]))};
+/** TCGplayer ids of the cards already in the Watchlist (any printing). */
+function watchedIds(){return new Set((root.pokeflipLedger?.getData?.()?.items||[]).filter(i=>!i.archived&&i.tcgplayerId).map(i=>i.tcgplayerId))}
+/** "Add to my set" / "Remove from my set": ticks the usual printing, or clears every printing of the card (undo restores). */
+function toggleSet(c){const SC=root.CardsteadSetCompletion,was=ownsCard(c);SC.apply(SC.toggle(SC.get(),open,c));
+ if(!was){const sum=SC.summary(setData.cards,SC.get(),open,mode,fx);root.pokeflipToast?.(t('sc.addedSet',sum.owned,sum.total))}}
+/** The buttons shared by the ⋯ menu and the details: my set, Watchlist, quantities (and details in the menu). */
+function actions(c,{details=false}={}){const own=ownsCard(c),w=watchedIds().has(c[0]);
+ return `<div class="sc-actions">
+ <button type="button" class="btn${own?'':' primary'}" data-sc-act="set">${own?'✓ '+esc(t('sc.removeSet')):'＋ '+esc(t('sc.addSet'))}</button>
+ <button type="button" class="btn" data-sc-act="watch"${w?' disabled':''}>${w?'★ '+esc(t('sc.inWatch')):'☆ '+esc(t('sc.addWatch'))}</button>
+ <button type="button" class="btn" data-sc-act="qty">${esc(t('sc.variants'))}</button>
+ ${details?`<button type="button" class="btn" data-sc-act="details">${esc(t('sc.details'))}</button>`:''}</div>`}
+function wireActions(box,c,redraw){
+ box.querySelector('[data-sc-act="set"]').onclick=()=>{toggleSet(c);redraw()};
+ box.querySelector('[data-sc-act="watch"]').onclick=()=>{watchOne(c);redraw()};
+ box.querySelector('[data-sc-act="qty"]').onclick=()=>sheet(c);
+ const d=box.querySelector('[data-sc-act="details"]');if(d)d.onclick=()=>openCard(c);
+}
+const head=c=>`<div class="row spread"><strong>${esc(cardName(c))} · ${esc(c[2])}</strong><button type="button" class="btn smallbtn" data-sc-close>${esc(t('sc.done'))}</button></div>`;
+/** The ⋯ menu (also a long press on the picture): add to my set, add to the Watchlist, quantities, details. */
+function menu(c){
+ const box=showSheet(`<div class="sc-sheet-card" role="dialog" aria-label="${esc(cardName(c))}">${head(c)}${actions(c,{details:true})}</div>`,c);if(!box)return;
+ wireActions(box,c,()=>closeSheet(c));
+}
+/** Card details: bigger picture, set, number, rarity, price of every printing (with its confidence), what you own,
+ *  the price history when Cardstead keeps one for this card, and the same actions as the ⋯ menu. */
+function openCard(c){
+ const SC=root.CardsteadSetCompletion,s=index.sets.find(x=>x.id===open),P=root.CardsteadPics;if(!SC||!s)return;
+ const own=SC.ownedOf(SC.get(),open,c[0]),prs=SC.printings(c),priced=prs.some(p=>SC.priceOf(c,p));
+ const pic=P?P.imgOr(`https://tcgplayer-cdn.tcgplayer.com/product/${Number(c[0])}_in_1000x1000.jpg`,{cls:'pic sc-detail-pic',alt:cardName(c)}):'';
+ const rows=prs.map(p=>{const v=SC.priceOf(c,p);return `<li><span>${esc(p)}${own[p]?` <span class="pill green">${esc(t('cd.youOwn',own[p]))}</span>`:''}</span><span>${v?`<strong>${esc(M(cad(v.usd)))}</strong> <span class="pill ${v.confidence==='medium'?'gold':'red'} pl-conf" title="${esc(t(v.kind==='sold'?'sc.soldWhy':'sc.listingWhy'))}">${esc(t('pl.'+v.confidence))}</span>`:`<span class="note">${esc(t('sc.noPrice'))}</span>`}</span></li>`}).join('');
+ const box=showSheet(`<div class="sc-sheet-card sc-detail" role="dialog" aria-label="${esc(cardName(c))}">${head(c)}
+  <div class="sc-detail-top">${pic}<dl class="sc-facts">
+   <div><dt>${esc(t('cd.set'))}</dt><dd>${esc(s.name)}</dd></div>
+   <div><dt>${esc(t('cd.number'))}</dt><dd>${esc(c[2])}${SC.isSecret(c[2])?' · '+esc(t('sc.secretTag')):''}</dd></div>
+   <div><dt>${esc(t('cd.rarity'))}</dt><dd>${esc(c[3]||'—')}</dd></div>
+   <div><dt>${esc(t('cd.released'))}</dt><dd>${esc(day(s.released))}</dd></div></dl></div>
+  <h3>${esc(t('cd.prices'))}</h3><ul class="sc-variants">${rows}</ul>
+  ${priced?'':`<p class="sc-ebay" data-cd-ebay></p>`}
+  <p class="note">${esc(t('cd.source',day(index.asOf),fx?fx.toFixed(4):'—'))}</p>
+  <div class="sc-detail-chart" data-cd-chart></div>
+  ${actions(c)}</div>`,c);if(!box)return;
+ // A larger picture where TCGplayer has one; the usual 200 px one otherwise.
+ const im=box.querySelector('img.sc-detail-pic');if(im&&P)im.addEventListener('error',()=>{im.src=P.tcgSrc(c[0])},{once:true});
+ wireActions(box,c,()=>{if(box.dataset.card===String(c[0]))openCard(c)});
+ const eb=box.querySelector('[data-cd-ebay]');if(eb&&root.CardsteadEbayLive)root.CardsteadEbayLive.render(eb,{name:cardName(c),number:c[2],set:s.name,printing:'',grade:'raw',lang:'en'},{compact:true});
+ chart(box.querySelector('[data-cd-chart]'),c);
+}
+/** Price history of the card, one printing at a time (only cards Cardstead keeps a history for). */
+async function chart(host,c){
+ const G=root.CardsteadChart;if(!host||!G)return;const h=await G.load();if(!host.isConnected)return;
+ const SC=root.CardsteadSetCompletion,keys=SC.printings(c).filter(p=>h?.series?.[c[0]+'|'+p]);
+ if(!keys.length){host.innerHTML=`<p class="note">${esc(t('cd.noHistory'))}</p>`;return}
+ const draw=p=>{host.innerHTML=`${keys.length>1?`<div class="chips" role="group">${keys.map(k=>`<button type="button" class="chip${k===p?' on':''}" data-cd-print="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}<div class="g-wrap"></div>`;
+  G.render(host.querySelector('.g-wrap'),h,c[0]+'|'+p);host.querySelectorAll('[data-cd-print]').forEach(b=>b.onclick=()=>draw(b.dataset.cdPrint))};
+ const best=SC.cheapest(c);draw(best&&keys.includes(best.printing)?best.printing:keys[0]);
+}
+/** Quantities per printing for one card (from the ⋯ menu or the details). */
+function sheet(c){
+ const SC=root.CardsteadSetCompletion;
+ const draw=()=>{const own=SC.ownedOf(SC.get(),open,c[0]);
+  const box=showSheet(`<div class="sc-sheet-card" role="dialog" aria-label="${esc(cardName(c))}">${head(c)}
+  <ul class="sc-variants">${SC.printings(c).map(p=>{const v=SC.priceOf(c,p),q=own[p]||0;return `<li><span>${esc(p)}${v?` <span class="note">${esc(M(cad(v.usd)))}</span>`:''}</span><span class="sc-step"><button type="button" class="btn smallbtn" data-sc-dec="${esc(p)}" aria-label="−">−</button><b>${q}</b><button type="button" class="btn smallbtn" data-sc-inc="${esc(p)}" aria-label="+">+</button></span></li>`}).join('')}</ul></div>`,c);if(!box)return;
+  box.querySelectorAll('[data-sc-inc],[data-sc-dec]').forEach(b=>b.onclick=()=>{const p=b.dataset.scInc||b.dataset.scDec,cur=SC.ownedOf(SC.get(),open,c[0])[p]||0;SC.apply(SC.setQty(SC.get(),open,c[0],p,cur+(b.dataset.scInc?1:-1)));draw()});};
+ draw();
+}
+/** A Watchlist entry for one card of the open set: exact printing, today's TCGplayer price. */
+function watchEntry(s,c,p,v){const finish=/reverse/i.test(p)?'Reverse Holo':/holo/i.test(p)?'Holo':'Normal',edition=/1st/i.test(p)?'1st':/unlimited/i.test(p)?'unlimited':'';
+ const market=v&&isNum(cad(v.usd))?{cad:Math.round(cad(v.usd)*100)/100,confidence:v.confidence,sources:[{name:'TCGplayer',kind:v.kind==='sold'?'sold':'asking',date:index.asOf}],at:new Date().toISOString(),from:'TCGplayer'}:null;
+ return {name:cardName(c),setName:s.name,number:String(c[2]),lang:'en',finish,edition,grade:'raw',qty:1,market,tcgplayerId:c[0],tcgGroup:s.id,tcgPrint:p,image:root.CardsteadPics?.tcgSrc(c[0])||''}}
+/** "Add to Watchlist" for one card: its cheapest printing (the one a set needs), once. */
+function watchOne(c){const L=root.pokeflipLedger,s=index.sets.find(x=>x.id===open);if(!L?.addCard||!s||watchedIds().has(c[0]))return;
+ const SC=root.CardsteadSetCompletion,v=SC.cheapest(c),p=v?v.printing:SC.defaultPrinting(c);
+ try{const r=L.addCard(watchEntry(s,c,p,v));if(r)root.pokeflipToast?.(t('sc.watchedOne'))}catch{}}
 /** Send the missing cards to the Watchlist (one tap, confirmed): exact printing, today's TCGplayer price. */
 function watchMissing(s,sum){
  const L=root.pokeflipLedger;if(!L?.addCard)return;
  // The most valuable missing cards first (an unpriced card last), at most WATCH_MAX.
  const list=[...sum.missing].sort((a,b)=>(b.price?.usd??-1)-(a.price?.usd??-1)).slice(0,WATCH_MAX);if(!list.length||!confirm(t('sc.watchConfirm',list.length,s.name)))return;
  let added=0;
- for(const m of list){const c=m.card,p=m.printing,v=m.price,num=String(c[2]);
-  const finish=/reverse/i.test(p)?'Reverse Holo':/holo/i.test(p)?'Holo':'Normal',edition=/1st/i.test(p)?'1st':/unlimited/i.test(p)?'unlimited':'';
-  const market=v&&isNum(cad(v.usd))?{cad:Math.round(cad(v.usd)*100)/100,confidence:v.confidence,sources:[{name:'TCGplayer',kind:v.kind==='sold'?'sold':'asking',date:index.asOf}],at:new Date().toISOString(),from:'TCGplayer'}:null;
-  try{const r=L.addCard({name:cardName(c),setName:s.name,number:num,lang:'en',finish,edition,grade:'raw',qty:1,market,tcgplayerId:c[0],tcgGroup:s.id,tcgPrint:p,image:root.CardsteadPics?.tcgSrc(c[0])||''});if(r&&!r.merged)added++}catch{}}
+ for(const m of list){try{const r=L.addCard(watchEntry(s,m.card,m.printing,m.price));if(r&&!r.merged)added++}catch{}}
  root.pokeflipToast?.(t('sc.watched',added));
 }
 async function show(){const host=$('setsView');if(!host)return;try{await load()}catch{host.innerHTML=`<p class="empty">${esc(t('sets.fail'))}</p>`;return}open?detail(open):list()}
-root.addEventListener('cardstead:show',e=>{if(e.detail==='sets')show()});
+root.addEventListener('cardstead:show',e=>{hideSheet();if(e.detail==='sets')show()});
 root.addEventListener('cardstead:lang',()=>{if(root.CardsteadNav?.current?.()==='sets')show()});
 root.addEventListener('cardstead:sets-changed',()=>{if(root.CardsteadNav?.current?.()==='sets')show()});
 core.show=show;
