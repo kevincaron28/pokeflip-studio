@@ -6,7 +6,7 @@ A `v*` tag builds the signed bundle (Android workflow, `release-aab` job). When 
 bundle as a run artifact, as before.
 
 ## Release notes
-Before tagging, update `mobile/play/whatsnew/whatsnew-en-CA` and `whatsnew-fr-CA` (500 characters max each).
+Before tagging, update `mobile/play/whatsnew/whatsnew-en-US` and `whatsnew-fr-CA` (the listing languages are en-US and fr-CA) (500 characters max each).
 They are sent with every upload, so stale notes would ship again.
 
 ## One-time setup (owner)

@@ -43,8 +43,8 @@ These accounts serve several apps. Changes to them can affect the others, so che
 
 ## 3. Current state (12 December 2026)
 
-- **Play:** production access granted 10 Dec. 4.9.0 then 4.9.1 published; **4.9.2 (40902) sent to production review
-  11 Dec**, full rollout, managed publishing off (goes live by itself). R8 is on in main (#109), first in the next build.
+- **Play:** production access granted 10 Dec. 4.9.0 then 4.9.1 published; 4.9.2 (40902) sent 11 Dec. **4.10.0 (41000, card details + ⋯ menu,
+  PR 117) sent to production review 13 Dec**, full rollout, managed publishing off (goes live by itself). R8 is on in main (#109), first in the next build.
   Play app id 4973209881069245345. AdMob app linked to the Play listing (banner on Prices, Sets, Packs, Drops,
   Calendar, eBay deals, Watchlist, Help, #110).
 - **Hosting:** Cloudflare Pages `cardstead` is reconnected to GitHub (auto deploy from `main`, build
