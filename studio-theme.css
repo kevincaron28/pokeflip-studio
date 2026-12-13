@@ -648,7 +648,14 @@ details.advanced>summary{cursor:pointer;font-weight:700;min-height:44px;display:
 .sc-more-btn{position:absolute;bottom:8px;right:8px;padding:2px 8px}
 .sc-own{font-size:12px}
 .sc-more{text-align:center;padding:12px}
-.sc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px;background:#0b1220ee;border-top:1px solid var(--pf-line)}
+.sc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px;background:#0b1220;border-top:1px solid var(--pf-line);max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+.sc-actions{display:grid;gap:8px}.sc-actions .btn{width:100%;justify-content:center}
+.sc-detail h3{margin:4px 0 0;font-size:15px}
+.sc-detail-top{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px;align-items:start}
+.sc-detail-top .pic{width:100%;aspect-ratio:5/7;height:auto;border-radius:10px}
+.sc-facts{margin:0;display:grid;gap:6px}.sc-facts dt{font-size:12px;color:var(--pf-muted,#8a97ad)}.sc-facts dd{margin:0;font-weight:700}
+.sc-detail-chart .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+@media (max-width:420px){.sc-detail-top{grid-template-columns:140px minmax(0,1fr)}}
 .sc-sheet-card{max-width:560px;margin:0 auto;display:grid;gap:10px;padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .sc-variants{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .sc-variants li{display:flex;justify-content:space-between;align-items:center;gap:8px}

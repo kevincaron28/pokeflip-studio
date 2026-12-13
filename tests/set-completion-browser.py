@@ -1,5 +1,6 @@
-"""Set completion at phone width on a 250-card set: first 60 tiles drawn fast, more on scroll; tap ticks, long-press
-sheet sets quantities per printing; Set vs Master; owned/missing value; filters and sort; undo; watch the missing
+"""Set completion at phone width on a 250-card set: first 60 tiles drawn fast, more on scroll; tap opens the card's
+details (set, number, rarity, price per printing, history); ⋯ menu adds to my set and to the Watchlist; long-press opens
+the menu, whose quantities sheet sets quantities per printing; Set vs Master; owned/missing value; filters and sort; undo; watch the missing
 cards (priciest first, exact printing, TCGplayer price); My sets chip; French; no runtime errors.
 Run: python tests/set-completion-browser.py"""
 import json, time
@@ -36,12 +37,34 @@ try:
             count = page.locator("#scProgress .sc-count").inner_text()
             assert ("0 of 191" if lang == "en" else "0 sur 191") in count and ("61 secret" if lang == "en" else "61 secrètes") in count, count
             tiles = page.locator("#scGrid li")
-            for i in range(3): tiles.nth(i).locator(".sc-tap").click()
+            # Tap opens the details (no tick); the details show the set, the number and a price per printing.
+            tiles.nth(0).locator(".sc-tap").click()
+            assert page.locator("#scSheet .sc-detail").is_visible(), "tap opens card details"
+            r = page.evaluate("(()=>{const r=document.getElementById('scSheet').getBoundingClientRect();return [r.top,r.bottom,innerHeight]})()")
+            assert 0 <= r[0] < r[2] and abs(r[1] - r[2]) < 2, f"sheet is pinned to the bottom of the screen, not the page: {r}"
+            assert SET["name"] in page.locator("#scSheet .sc-facts").inner_text()
+            assert page.locator("#scSheet .sc-variants li").count() >= 1
+            page.wait_for_selector("#scSheet [data-cd-chart] .note, #scSheet [data-cd-chart] .g-wrap")
+            assert page.locator("#scGrid li.own").count() == 0, "a tap no longer ticks the card"
+            page.locator('#scSheet [data-sc-act="set"]').click()  # Add to my set from the details
+            assert page.locator("#scSheet .sc-detail").is_visible(), "details stay open"
+            page.keyboard.press("Escape"); assert page.locator("#scSheet").is_hidden()
+            assert page.locator("#scGrid li.own").count() == 1
+            # The ⋯ menu: Add to my set, Add to Watchlist.
+            for i in (1, 2):
+                tiles.nth(i).locator("[data-sc-menu]").click(); page.locator('#scSheet [data-sc-act="set"]').click()
             assert page.locator("#scGrid li.own").count() == 3
+            tiles.nth(1).locator("[data-sc-menu]").click(); page.locator('#scSheet [data-sc-act="watch"]').click()
+            assert len(page.evaluate("pokeflipLedger.getData().items")) == 1
+            tiles.nth(1).locator("[data-sc-menu]").click()
+            assert page.locator('#scSheet [data-sc-act="watch"]').is_disabled(), "already in the Watchlist"
+            page.locator("#scSheet [data-sc-close]").click()
+            page.evaluate("pokeflipLedger.removeCard(pokeflipLedger.getData().items[0].id)")
             assert ("3 of 191" if lang == "en" else "3 sur 191") in page.locator("#scProgress .sc-count").inner_text()
-            box = tiles.nth(3).locator(".sc-tap").bounding_box()
+            tiles.nth(3).scroll_into_view_if_needed(); page.wait_for_timeout(400); box = tiles.nth(3).locator(".sc-tap").bounding_box()
             page.mouse.move(box["x"] + 20, box["y"] + 20); page.mouse.down(); page.wait_for_timeout(700); page.mouse.up()
-            assert page.locator("#scSheet").is_visible(), "long press opens quantities"
+            assert page.locator('#scSheet [data-sc-act="qty"]').is_visible(), "long press opens the menu"
+            page.locator('#scSheet [data-sc-act="qty"]').click()
             page.locator("#scSheet [data-sc-inc]").first.click(); page.locator("#scSheet [data-sc-inc]").first.click(); page.locator("#scSheet [data-sc-close]").click()
             st = page.evaluate("CardsteadSetCompletion.get()")["sets"][str(SET["id"])]
             assert len(st) == 4 and max(max(v.values()) for v in st.values()) == 2, st
@@ -62,7 +85,7 @@ try:
             page.locator("[data-sets-back]").click(); page.wait_for_selector('[data-series="mine"]')
             assert page.locator(".sc-row-progress").count() >= 1
             assert not errors, errors
-            print(f"PASS set completion ({lang}, 390 px): {SET['cards']} cards, first 60 drawn in {ms:.0f} ms, tap/long-press/master/filters/undo/watch missing, My sets")
+            print(f"PASS set completion ({lang}, 390 px): {SET['cards']} cards, first 60 drawn in {ms:.0f} ms, details/menu/long-press/master/filters/undo/watch missing, My sets")
             ctx.close()
         b.close()
 finally:
