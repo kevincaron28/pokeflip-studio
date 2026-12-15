@@ -43,8 +43,8 @@ These accounts serve several apps. Changes to them can affect the others, so che
 
 ## 3. Current state (12 December 2026)
 
-- **Play:** production access granted 10 Dec. 4.9.0 then 4.9.1 published; **4.9.2 (40902) sent to production review
-  11 Dec**, full rollout, managed publishing off (goes live by itself). R8 is on in main (#109), first in the next build.
+- **Play:** production access granted 10 Dec. 4.9.0 then 4.9.1 published; 4.9.2 (40902) sent 11 Dec. **4.10.0 (41000, card details + ⋯ menu,
+  PR 117) sent to production review 13 Dec**, full rollout, managed publishing off (goes live by itself). R8 is on in main (#109), first in the next build.
   Play app id 4973209881069245345. AdMob app linked to the Play listing (banner on Prices, Sets, Packs, Drops,
   Calendar, eBay deals, Watchlist, Help, #110).
 - **Hosting:** Cloudflare Pages `cardstead` is reconnected to GitHub (auto deploy from `main`, build
@@ -77,7 +77,9 @@ These accounts serve several apps. Changes to them can affect the others, so che
 ## 5. Recipes
 
 - **Android release:** tag `v<x>` on the merge commit; the Android release job builds the signed Play bundle as a run
-  artifact (no GitHub release). Signing key in `Desktop\Cardstead\signing`.
+  artifact (no GitHub release). Signing key in `Desktop\Cardstead\signing`. With secret `PLAY_SERVICE_ACCOUNT_JSON` it also uploads to Play production;
+  update `mobile/play/whatsnew/` first (`docs/play/auto-upload.md`). Cloud sessions can't push tags: publish a release
+  for the tag on GitHub's new-release page.
 - **Pages commands** (`wrangler pages ...`) run only from the repo folder `Desktop\Cardstead\pokeflip-studio`.
 - **Checker status:** the shop-checker workflow runs in GitHub Actions; each run logs `Running checker-vX.Y.Z` and a
   `bestbuy {...}` line per pass (`followed`, `read`, `events`, `refused`, `failed`).
@@ -91,7 +93,6 @@ These accounts serve several apps. Changes to them can affect the others, so che
 - TCGplayer affiliate links once Impact approves.
 - Android push (Firebase).
 - Retailer back-in-stock email parsing (needs the drops@ mailbox).
-- Open PR #117 (set view card details) waits for review.
 
 ## 7. Owner-only steps still owed
 
