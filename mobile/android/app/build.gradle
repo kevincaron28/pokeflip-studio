@@ -43,6 +43,10 @@ android {
             // look some up by name from the web config (notification icons), which the shrinker cannot see.
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // (15 Dec 2026) Native debug symbols (the plugins' .so libraries) go inside the .aab too, so Play's crash and ANR reports
+            // show function names, and Play Console stops warning that the bundle has native code without debug symbols.
+            // SYMBOL_TABLE keeps the bundle small; libraries a plugin ships already stripped simply add nothing.
+            ndk { debugSymbolLevel 'SYMBOL_TABLE' }
         }
     }
 }
