@@ -2,19 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://cardstead.kcaron.top/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://cardstead.kcaron.top/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://cardstead.kcaron.top/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://cardstead.kcaron.top/"/>
-  </url>
-  <url>
-    <loc>https://cardstead.kcaron.top/?lang=en</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://cardstead.kcaron.top/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cardstead.kcaron.top/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://cardstead.kcaron.top/?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://cardstead.kcaron.top/"/>
   </url>
   <url>
     <loc>https://cardstead.kcaron.top/?lang=fr</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://cardstead.kcaron.top/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cardstead.kcaron.top/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://cardstead.kcaron.top/?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://cardstead.kcaron.top/"/>
   </url>
