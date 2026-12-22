@@ -76,10 +76,24 @@ jobs:
       - run: npm ci
       - run: npm run build:web
       - run: npx cap sync android
+      - name: NDK for native debug symbols
+        working-directory: .
+        run: bash scripts/android-debug-symbols.sh install
       - name: Gradle assembleRelease (R8)
         working-directory: mobile/android
         run: ./gradlew assembleRelease --no-daemon --stacktrace
         env: { VERSION_CODE: '${{ github.run_number }}' }
+      - name: Release bundle carries native debug symbols (what Play Console checks)
+        working-directory: mobile/android
+        run: |
+          ./gradlew bundleRelease --no-daemon
+          bash ../../scripts/android-debug-symbols.sh check "$(ls app/build/outputs/bundle/release/*.aab | head -1)"
+        env: { VERSION_CODE: '${{ github.run_number }}' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-debug-symbols-smoke
+          path: mobile/android/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip
+          if-no-files-found: warn
       - name: Sign it with a throwaway key
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/smoke.jks" -storepass smokepass -keypass smokepass -alias smoke \
@@ -142,12 +156,23 @@ jobs:
           if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; echo "App push on"; else echo "No GOOGLE_SERVICES_JSON secret: app push stays off"; fi
       - run: npm run build:web
       - run: npx cap sync android
+      - name: NDK for native debug symbols
+        working-directory: .
+        run: bash scripts/android-debug-symbols.sh install
       - run: ./gradlew bundleRelease --no-daemon
         working-directory: mobile/android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Bundle carries native debug symbols
+        working-directory: .
+        run: bash scripts/android-debug-symbols.sh check "$(ls mobile/android/app/build/outputs/bundle/release/*.aab | head -1)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-debug-symbols
+          path: mobile/android/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip
+          if-no-files-found: warn
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pokeflip-release-aab

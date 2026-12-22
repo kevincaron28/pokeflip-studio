@@ -3,6 +3,10 @@ apply plugin: 'com.android.application'
 android {
     namespace = "top.kcaron.cardstudio"
     compileSdk = rootProject.ext.compileSdkVersion
+    // (22 Dec 2026) The NDK that strips the plugins' .so libraries and copies their symbol tables into the release
+    // bundle (debugSymbolLevel below). CI installs exactly this version (scripts/android-debug-symbols.sh install):
+    // without it AGP logs "Unable to strip the following libraries" and the bundle ships no symbols (4.10.1).
+    ndkVersion = "27.0.12077973"
     defaultConfig {
         applicationId "top.kcaron.cardstudio"
         minSdkVersion rootProject.ext.minSdkVersion
