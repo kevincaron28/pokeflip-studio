@@ -20,8 +20,19 @@ case "${1:-}" in
     echo "NDK $v installed" ;;
   check)
     aab=${2:?usage: check <file.aab>}
-    n=$(unzip -l "$aab" | grep -c 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/.*\.so\.sym' || true)
-    if [ "$n" -eq 0 ]; then echo "::error title=No native debug symbols::$aab carries no native debug symbols (Play Console will warn)"; exit 1; fi
+    n=$(unzip -l "$aab" | grep -cE 'BUNDLE-METADATA/com\.android\.tools\.build\.debugsymbols/.+/[^/]+\.so\.(sym|dbg)$' || true)
+    if [ "$n" -eq 0 ]; then
+      echo "Native libraries in the bundle, and its metadata:"; unzip -l "$aab" | grep -E '/lib/|BUNDLE-METADATA' | awk '{print "  " $1 " " $4}' | head -40
+      sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}
+      re=$(ls "$sdk"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf 2>/dev/null | sort -V | tail -1 || true)
+      if [ -n "$re" ]; then
+        t=$(mktemp -d); unzip -q -o "$aab" 'base/lib/*' -d "$t" || true
+        for so in "$t"/base/lib/*/*.so; do [ -f "$so" ] || continue
+          echo "  ${so#$t/}: sections $("$re" -S -W "$so" | grep -oE '\.(symtab|gnu_debugdata|debug_info|dynsym)' | sort -u | tr '\n' ' ')"
+        done
+      fi
+      echo "::error title=No native debug symbols::$aab carries no native debug symbols (Play Console will warn)"; exit 1
+    fi
     echo "$aab carries native debug symbols for $n libraries:"
     unzip -l "$aab" | grep 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/' | awk '{print "  " $4}' ;;
   *) echo "usage: $0 install | check <file.aab>"; exit 2 ;;
