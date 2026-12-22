@@ -133,10 +133,14 @@ const product=id=>'https://www.tcgplayer.com/product/'+encodeURIComponent(id);
 const PILL={open:'green',sealed:'gold',skip:'red',unknown:''};
 let state={data:null,list:[],selected:null,loading:null};
 
+function loadPackaged(){return new Promise((resolve,reject)=>{const s=doc.createElement('script');s.src='./pack-ev-data.js';s.onload=()=>root.CardsteadPackData?resolve(root.CardsteadPackData):reject(Error('Price snapshot is empty'));s.onerror=()=>reject(Error('Price snapshot could not load'));doc.head.appendChild(s)})}
+/** The price snapshot. In the Android app, today's copy from the website first (live-snapshot.js), else the packaged one. */
 function loadData(){
  if(root.CardsteadPackData)return Promise.resolve(root.CardsteadPackData);
  if(state.loading)return state.loading;
- state.loading=new Promise((resolve,reject)=>{const s=doc.createElement('script');s.src='./pack-ev-data.js';s.onload=()=>root.CardsteadPackData?resolve(root.CardsteadPackData):reject(Error('Price snapshot is empty'));s.onerror=()=>reject(Error('Price snapshot could not load'));doc.head.appendChild(s)});
+ const L=root.CardsteadLiveSnapshot;
+ state.loading=(L&&L.isNative()?L.packData().catch(()=>null):Promise.resolve(null))
+  .then(live=>{if(live&&!root.CardsteadPackData)root.CardsteadPackData=live;return root.CardsteadPackData||loadPackaged()});
  state.loading.catch(()=>{state.loading=null});
  return state.loading;
 }

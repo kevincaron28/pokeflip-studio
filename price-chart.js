@@ -66,10 +66,14 @@ function render(host,history,key,opts={}){
  host.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{host.dataset.range=b.dataset.range;render(host,history,key,opts)});
 }
 let loading=null;
+function loadPackaged(){return new Promise(res=>{const d=root.document;if(!d)return res(null);const s=d.createElement('script');s.src='./price-history.js';s.onload=()=>res(root.CardsteadPriceHistory||null);s.onerror=()=>{loading=null;res(null)};d.head.appendChild(s)})}
+/** Price history. In the Android app, today's copy from the website first (live-snapshot.js), else the packaged one. */
 function load(){
  if(root.CardsteadPriceHistory)return Promise.resolve(root.CardsteadPriceHistory);
  if(loading)return loading;
- loading=new Promise(res=>{const d=root.document;if(!d)return res(null);const s=d.createElement('script');s.src='./price-history.js';s.onload=()=>res(root.CardsteadPriceHistory||null);s.onerror=()=>{loading=null;res(null)};d.head.appendChild(s)});
+ const L=root.CardsteadLiveSnapshot;
+ loading=(L&&L.isNative()?L.priceHistory().catch(()=>null):Promise.resolve(null))
+  .then(live=>{if(live&&!root.CardsteadPriceHistory)root.CardsteadPriceHistory=live;return root.CardsteadPriceHistory||loadPackaged()});
  return loading;
 }
 const api={RANGES,points,change,daysCovered,keyFor,axisMoney,svg,sparkline,render,load};

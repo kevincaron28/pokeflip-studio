@@ -2,6 +2,8 @@
 
 Package `top.kcaron.cardstudio`, Play Console app 4973209881069245345. Change the text here first, then in the console.
 
+**Status, 22 Dec 2026 (4.10.1):** the live Play listing (seen 22 Dec, last updated 13 Dec) still says "A banner ad appears on the Prices and Sets screens. No full-screen or pop-up ads." The app shows the banner on the 8 screens in `AD_PAGES` and sells Remove ads. Replace that line in Play Console, Main store listing, with the **ADS** line below (en-US and fr-CA), together with the 4.10.1 release. Nothing else in the listing changes.
+
 **Status, 1 Dec 2026:** the texts below are the search-optimised listing of 27 Nov **with one line changed for 4.8.0**, the first build with ads. **Do not paste the ad line into Play before the 4.8.0 release:** change it in the console together with that release and the declarations in [ads-release.md](ads-release.md).
 
 What Play has: the 27 Nov search-optimised listing (with the "No ad networks" line) was saved as a draft on 27 Nov and submitted for review on 28 Nov with the 4.7.1 closed release (that release session's notes; the review result is not recorded here).
