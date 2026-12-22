@@ -199,6 +199,9 @@ def main():
     log = adb("logcat", "-d", "-v", "threadtime", check=False)
     with open(os.path.join(a.out, "logcat.txt"), "w") as f:
         f.write(log)
+    # Which price data the app used (live-snapshot.js logs "[cardstead] pack prices: website copy ..." or "packaged copy").
+    for l in [l for l in log.splitlines() if "[cardstead]" in l][:10]:
+        print("app log: " + l.strip())
     pid_lines = [l for l in log.splitlines() if CRASH.search(l)]
     # Crashes of other processes (system apps on the emulator image) are not ours: keep lines naming our package or
     # coming from AndroidRuntime/ReactNative/Capacitor/chromium console.
