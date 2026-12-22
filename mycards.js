@@ -156,14 +156,17 @@ function render(){
  const shown=items.filter(i=>!q||[i.name,i.setName,i.idCode,i.number].join(' ').toLowerCase().includes(q));
  const hits=items.filter(atTarget),data=L().getData(),older=data.sales.length||data.lots.some(l=>!l.mycards);
  const prog=root.CardsteadCollection?.progress?.();
- host.innerHTML=`<div class="panel mc-top"><p class="note">${esc(t('mc.intro'))}</p><div class="row"><button type="button" class="btn primary" id="mcAddBtn"${adding?' hidden':''}>+ ${esc(t('mc.add'))}</button>
+ host.innerHTML=`<div class="panel mc-top"><p class="note">${esc(t('mc.intro'))}</p><div class="row"><button type="button" class="btn primary" id="mcAddBtn"${adding?' hidden':''}>+ ${esc(t('mc.add'))}</button>${root.CardsteadImport&&!adding?`<button type="button" class="btn" id="mcImportBtn">${esc(t('im.button'))}</button><input id="mcImportFile" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>`:''}
   <span class="note" id="mcStatus">${prog?esc(t('mc.checking',prog.done,prog.total)):''}</span></div></div>
-  ${addHtml()}
+  ${addHtml()}${root.CardsteadImport?.html?.()||''}
+  <div id="mcValue"></div>
   ${hits.length?`<div class="panel mc-alerts"><h2>${esc(t('mc.hitsTitle',hits.length))}</h2><p class="note">${esc(t('mc.hitsNote'))}</p></div>`:''}
   <div class="panel">${items.length?`<div class="row spread"><h2>${esc(t('mc.count',items.length))}</h2>${items.length>8?`<input id="mcFilter" class="mc-filter" placeholder="${esc(t('mc.filter'))}" value="${esc(filter)}">`:''}</div>
   <ul class="mc-list">${shown.slice(0,limit).map(rowHtml).join('')}</ul>${shown.length>limit?`<div class="row spread"><span class="note">${esc(t('mc.showing',Math.min(limit,shown.length),shown.length))}</span><button type="button" class="btn smallbtn" data-mc-more="1">${esc(t('mc.more'))}</button></div>`:''}`:`<div class="empty empty-art"><img src="./assets/empty/empty-lots.webp" alt="" width="112" height="112" loading="lazy"><p>${esc(t('mc.empty'))}</p></div>`}</div>
   <p class="note">${esc(t('mc.how'))}${older?' '+esc(t('mc.older')):''}</p>`;
  if(!adding&&!editing)setTimeout(()=>autoEbay(shown.slice(0,limit)),300);
+ if(root.CardsteadValueGraph)root.CardsteadValueGraph.render($('mcValue')).catch(()=>{});
+ const imf=$('mcImportFile');if(imf)imf.onchange=()=>{const file=imf.files&&imf.files[0];if(file)root.CardsteadImport.read(file,render);imf.value=''};
  const f=$('mcFilter');if(f)f.oninput=()=>{filter=f.value;limit=core.PAGE;const pos=f.selectionStart;render();const g=$('mcFilter');g.focus();g.setSelectionRange(pos,pos)};
  const qy=$('mcQuery');if(qy){qy.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};if(adding?.focus){qy.focus();adding.focus=false}}
  const pr=$('mcPrint'),gr=$('mcGrade'),cd=$('mcCond');for(const el of [pr,gr,cd])if(el)el.onchange=previewPrice;
@@ -226,7 +229,10 @@ function checkAlerts(ids){
  for(const i of items){if(!atTarget(i)){if(seen[i.id]!==undefined&&!(isNum(i.target)&&priceOf(i).cad<=i.target))delete seen[i.id];continue}
   const cad=priceOf(i).cad;if(seen[i.id]===cad)continue;seen[i.id]=cad;n++;
   notify(t('mc.notifyTitle'),t('mc.notifyBody',i.name,M(cad),M(i.target)))}
- jset(ALERTED,seen);return n;
+ jset(ALERTED,seen);
+ // A good moment: a watched card reached its target (app-actions.js asks for a rating once).
+ if(n)root.dispatchEvent(new Event('cardstead:good-moment'));
+ return n;
 }
 doc.addEventListener('click',e=>{
  const host=$('myCards');const inMine=host&&host.contains(e.target);
@@ -235,6 +241,9 @@ doc.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='mcAddBtn'){adding={step:'search',lang:root.CardsteadI18n?.lang?.()==='fr'?'fr':'en',focus:true};results=[];render();return}
  if(b.id==='mcFind'){search();return}
+ if(b.id==='mcImportBtn'){$('mcImportFile')?.click();return}
+ if(b.dataset.imAdd){root.CardsteadImport?.add();render();return}
+ if(b.dataset.imCancel){root.CardsteadImport?.cancel();render();return}
  if(b.dataset.mcPick!==undefined){pick(Number(b.dataset.mcPick));return}
  if(b.dataset.mcBack){adding.step='search';render();return}
  if(b.dataset.mcClose){adding=null;results=[];render();return}

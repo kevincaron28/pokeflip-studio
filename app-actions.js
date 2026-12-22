@@ -160,6 +160,8 @@ function init(){
  });
  const showRate=()=>doc.querySelectorAll('[data-rate]').forEach(b=>{b.hidden=!native()});showRate();
  root.addEventListener('cardstead:alert-saved',()=>askForRating());
+ // Or after a good moment, whichever comes first: a watched card at its target, or an import that matched cards.
+ root.addEventListener('cardstead:good-moment',()=>askForRating());
 }
 // The Android app's bridge script runs first (build-web.mjs places it before the page scripts).
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
