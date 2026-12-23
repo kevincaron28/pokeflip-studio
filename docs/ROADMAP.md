@@ -1,5 +1,16 @@
 # Cardstead — release backlog (2026-11-21)
 
+## Release plan (checked 2026-12-23)
+Checked against the repository's releases and merged pull requests on 23 December 2026. The dated plan comes from the 22 December health check (its file is no longer in the project files).
+
+- [x] 4.10.1: the Android app reads today's prices from the website (#124), released 2026-12-22.
+- [x] 4.11.0: collection value graph, import from Collectr, TCGplayer and CSV, rating prompt after a good moment (#126), released 2026-12-22, ahead of its mid-January plan.
+- [ ] 4.12.0, by 2027-01-30: alerts ready for the Flowing Fists set (expected about 2027-02-06).
+- [ ] 4.13.0, mid-February 2027: graded card prices and a trade check.
+- [ ] Still unchecked from the health check: whether the custom sign-in email (SMTP) is set up. Tagged builds upload to Play automatically since #120 (2026-12-15).
+
+The backlog below is from 2026-11-21 and was not rechecked item by item on 2026-12-23.
+
 ## Delivered and verified
 - [x] Source committed to GitHub: https://github.com/kevincaron28/pokeflip-studio
 - [x] Deployed to Vercel at https://pokeflip-studio.vercel.app (READY on latest published commit).
