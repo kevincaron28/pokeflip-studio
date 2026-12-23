@@ -98,6 +98,8 @@ async function countdown(){
 core.countdown=countdown;
 root.addEventListener('cardstead:show',e=>{if(e.detail==='restock')countdown()});
 root.addEventListener('cardstead:lang',()=>{if($('setCountdown'))countdown()});
-root.addEventListener('pokeflip:saved',()=>{if($('setCountdown')&&!$('restock')?.classList.contains('hidden'))countdown()});
+// Saves happen often (every check): redraw only when the watched products change.
+let cdWatched='';
+root.addEventListener('pokeflip:saved',()=>{const sig=[...watchedNames()].sort().join('|');if(sig===cdWatched)return;cdWatched=sig;if($('setCountdown')&&!$('restock')?.classList.contains('hidden'))countdown()});
 if($('restock')&&!$('restock').classList.contains('hidden'))countdown();
 })(typeof window!=='undefined'?window:globalThis);
