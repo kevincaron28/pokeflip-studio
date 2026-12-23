@@ -1,0 +1,71 @@
+{
+ "probed": "2026-12-23",
+ "how": "tools/probe-shopify-shops.py --hosts tools/hosts-2026-12-23.txt, run on a GitHub runner (pull request 128)",
+ "slugs_tried": 11,
+ "accepted": [
+  {
+   "slug": "boardgamebliss.com",
+   "host": "boardgamebliss.com",
+   "hint": "on",
+   "cors": true,
+   "name": "Board Game Bliss",
+   "city": "Richmond Hill",
+   "province": "Ontario",
+   "country": "CA",
+   "currency": "CAD",
+   "robots_ok": true,
+   "pokemon_products": 4
+  },
+  {
+   "slug": "hobby-bee.com",
+   "host": "hobby-bee.com",
+   "hint": "bc",
+   "cors": true,
+   "name": "Hobby Bee Canada",
+   "city": "Vancouver",
+   "province": "British Columbia",
+   "country": "CA",
+   "currency": "CAD",
+   "robots_ok": true,
+   "pokemon_products": 3
+  },
+  {
+   "slug": "facetofacegames.com",
+   "host": "facetofacegames.com",
+   "hint": "qc",
+   "cors": true,
+   "name": "Face to Face Games",
+   "city": "Montréal",
+   "province": "Quebec",
+   "country": "CA",
+   "currency": "CAD",
+   "robots_ok": true,
+   "pokemon_products": 0,
+   "pokemon_products_first_10_pages": 29,
+   "note": "No Pokémon among the newest 250 products, 29 in the first 10 pages (2,500 products) that the server checker reads; the shop lists Delta Reign and other Mega Evolution products on its own pages (2026-12-23)."
+  }
+ ],
+ "rejected_summary": {
+  "myshopville.com": "redirects to shopverse.com, already listed",
+  "topshelfco.ca": "same shop as topshelfcollection.myshopify.com, already listed",
+  "www.ubecards.com": "no public Shopify product list",
+  "poke-collect.com": "meta.json answered 500: country not known",
+  "smokeandmirrorshobby.com": "US shop (USD)",
+  "sweetsandgeeks.com": "US shop (USD)",
+  "thehobbybin.com": "US shop (USD)",
+  "totalcards.net": "UK shop (GBP)"
+ },
+ "current_shops": {
+  "probed": 97,
+  "answered": 94,
+  "dropped": {
+   "ubecard.com": "the address now sends to www.ubecards.com, which has no public Shopify product list",
+   "frostpeakcollectibles.com": "the site no longer answers over HTTPS (TLS handshake failure; www name does not resolve)"
+  },
+  "kept": {
+   "collect-edition.com": "answers; its product list is larger than the probe reads at once (3 MB)",
+   "clutchgames.ca and www.boutiquefdb.com": "meta.json answered 500 once, products and Pokémon present",
+   "12 shops with no Pokémon among their newest 250": "large catalogues; the server checker reads 10 pages (401games: 237 Pokémon products in them)"
+  }
+ }
+}

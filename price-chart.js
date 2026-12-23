@@ -17,6 +17,15 @@ function points(history,key,days){
 }
 /** Change over the range: first -> last point. */
 function change(pts){if(pts.length<2)return null;const a=pts[0].cad,b=pts[pts.length-1].cad;return {from:a,to:b,abs:b-a,rel:a>0?(b-a)/a:null}}
+/** 7 and 30 day trend of one product: {d7, d30}, each {from, to, abs, rel, dir} or null. A range counts only when the
+ *  history covers most of it (first point at least 70% of the range before the last one), so a product with three days
+ *  of history never shows a "30 days" trend. dir: 'up' or 'down' past 2%, else 'flat'. Pure. */
+function trend(history,key){
+ const one=days=>{const pts=points(history,key,days);if(pts.length<2)return null;
+  if(pts[pts.length-1].t-pts[0].t<days*DAY*0.7)return null;
+  const c=change(pts);if(!c||!isNum(c.rel))return null;return {...c,dir:c.rel>0.02?'up':c.rel<-0.02?'down':'flat'}};
+ return {d7:one(7),d30:one(30)};
+}
 function daysCovered(history,key){const s=history?.series?.[key];return s?s.filter(isNum).length:0}
 /** Product key in price-history.js: sealed products by TCGplayer product id, cards by "id|printing".
  *  The card history is for raw cards only, so a graded card has no key. */
@@ -76,7 +85,7 @@ function load(){
   .then(live=>{if(live&&!root.CardsteadPriceHistory)root.CardsteadPriceHistory=live;return root.CardsteadPriceHistory||loadPackaged()});
  return loading;
 }
-const api={RANGES,points,change,daysCovered,keyFor,axisMoney,svg,sparkline,render,load};
+const api={RANGES,points,change,trend,daysCovered,keyFor,axisMoney,svg,sparkline,render,load};
 root.CardsteadChart=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
