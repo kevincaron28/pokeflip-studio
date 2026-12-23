@@ -1,0 +1,14 @@
+# Canadian shops selling Pokémon TCG that are not in canada-shops.js yet, found by web search on 2026-12-23
+# (shop pages for Delta Reign, Mega Evolution and Flowing Fists products). The probe decides: public Shopify JSON with
+# CORS, meta.json country CA and currency CAD, robots.txt not blocking /products, Pokémon products in the newest 250.
+# Probe: python tools/probe-shopify-shops.py --hosts tools/hosts-2026-12-23.txt --out docs/research/shopify-probe-2026-12-23-new.json
+facetofacegames.com qc
+boardgamebliss.com on
+topshelfco.ca on
+myshopville.com ntl
+hobby-bee.com ntl
+sweetsandgeeks.com ntl
+smokeandmirrorshobby.com ntl
+poke-collect.com ntl
+thehobbybin.com ntl
+totalcards.net ntl

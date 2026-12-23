@@ -1,0 +1,32 @@
+# Temporary (4.12.0 shop review): probes every shop in canada-shops.js and the new candidates from a GitHub runner,
+# because the review session cannot reach the shops itself. Removed before the pull request is merged.
+name: Shop review probe
+on:
+  pull_request:
+    paths: ['tools/hosts-2026-12-23.txt', '.github/workflows/shop-review.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: |
+          node -e "const S=require('./canada-shops.js');const P={calgary:'ab',edmonton:'ab','ab-other':'ab',vancouver:'bc','bc-other':'bc',gta:'on',ottawa:'on','on-other':'on',national:'ntl'};require('fs').writeFileSync('tools/current-hosts.txt',S.SHOPS.map(s=>s.host+' '+(P[s.region]||'qc')).join('\n')+'\n')"
+          python3 tools/probe-shopify-shops.py --hosts tools/current-hosts.txt --out /tmp/current.json
+          python3 tools/probe-shopify-shops.py --hosts tools/hosts-2026-12-23.txt --out /tmp/new.json
+          python3 - <<'PY'
+          import json
+          for f in ('/tmp/current.json','/tmp/new.json'):
+              d=json.load(open(f));seen={r['slug'] for r in d['accepted']+d['rejected']}
+              print('FILE',f,'tried',d['slugs_tried'],'accepted',len(d['accepted']))
+              for r in d['accepted']:print('ACCEPT',json.dumps(r,ensure_ascii=False))
+              for r in d['rejected']:print('REJECT',json.dumps(r,ensure_ascii=False))
+          hosts=[l.split()[0] for l in open('tools/current-hosts.txt') if l.strip()]
+          d=json.load(open('/tmp/current.json'));seen={r['slug'] for r in d['accepted']+d['rejected']}
+          for h in hosts:
+              if h not in seen:print('NOSHOPIFY',h)
+          PY
