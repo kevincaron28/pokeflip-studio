@@ -3,7 +3,8 @@
  * opened. Says plainly when the checks have stopped, so an old list never looks live, and how many of the shops being
  * checked were read in the past hour (each shop's last successful read; migrations/010-shop-read-coverage.sql).
  * Typical asking price (migrations/009-shop-prices.sql): the middle price among 3 or more shops with stock, in CA$,
- * shown on a sealed product's page and next to each restock. Asking prices, never sales. */
+ * shown on a sealed product's page and next to each restock. Asking prices, never sales.
+ * Each new answer is also sent as a 'cardstead:feed' event; core.refresh() asks again (at most every 2 minutes). */
 (function(root){'use strict';
 const RPC='https://fehvorwdcswhhonavyit.supabase.co/rest/v1/rpc/';
 const KEY='sb_publishable_uRWUN4b6l2Op-rd0nDIOOg_r__6Tz-g'; // publishable key, public by design (see cloud-sync.js)
@@ -127,11 +128,14 @@ async function load(){
  loading=true;
  try{
   const got=clean(await rpc('restock_feed'));
-  if(got){feed=got;loadedAt=Date.now();loadPrices().then(draw)}
+  if(got){feed=got;loadedAt=Date.now();loadPrices().then(draw);
+   // Presale watches (restock-watch.js) look for their first sighting in what the checks saw.
+   try{root.dispatchEvent(new root.CustomEvent('cardstead:feed',{detail:feed}))}catch{}}
  }catch{/* offline: keep what we have; with nothing yet, the panel stays hidden */}
  finally{loading=false}
  draw();
 }
+core.refresh=load;
 function init(){
  const open=()=>{const s=doc.getElementById('restock');return !!s&&!s.classList.contains('hidden')};
  root.addEventListener('cardstead:show',e=>{if(e.detail==='restock')load()});
