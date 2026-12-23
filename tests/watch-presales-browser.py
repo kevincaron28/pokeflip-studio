@@ -36,19 +36,17 @@ try:
             ctx.route("**/data/release-calendar.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(CAL)))
             ctx.route("**/data/official-releases.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(OFFICIAL)))
             ctx.route("**/rest/v1/rpc/restock_feed", lambda r: r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps(feed)))
-            page = ctx.new_page(); errors = []; logs = []; page.on("pageerror", lambda e: errors.append(str(e))); page.on("console", lambda m: logs.append(m.text))
+            page = ctx.new_page(); errors = []; page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(URL + "#/drops", wait_until="domcontentloaded")
             page.wait_for_function("window.PokeFlipRestock && window.PokeFlipRestock.addWatch && window.CardsteadRestockFeed")
+            # The alert line sits in the record panel, inside "Advanced restock tools" (closed details hide their text).
+            page.evaluate("document.querySelectorAll('details.advanced,details.form-more').forEach(d=>d.open=true)")
             page.evaluate("PokeFlipRestock.addWatch({product:'Flowing Fists Elite Trainer Box',format:'etb',language:'en',ceiling:70})")
             page.wait_for_function(f"document.querySelector('#restockWatches .pw-line')?.innerText.includes({waiting!r})", timeout=15000)
             # The first listing is a preorder above the max price: it alerts once, saying it is over the max.
             feed["items"] = [row("PRE-ORDER Flowing Fists Elite Trainer Box", True, 3, 89.99)]
             page.evaluate("window.dispatchEvent(new CustomEvent('cardstead:feed',{detail:CardsteadRestockFeed.clean(%s)}))" % json.dumps(feed))
-            try:
-                page.wait_for_function(f"document.getElementById('restockMessage').innerText.includes({pre!r})", timeout=10000)
-            except Exception:
-                print("DEBUG", page.evaluate("""()=>{const W=PokeFlipRestock,R=PokeFlipRetailers,w=W.watches()[0];return JSON.stringify({w,keys:W.feedKeys(w,R),sets:R.setsIn(w.product),msg:document.getElementById('restockMessage').innerText,first:localStorage.getItem('pokeflip-restock-first-v1'),hostOn:CardsteadStorePrefs.hostOn('shopverse.com'),line:document.querySelector('#restockWatches .pw-line')?.innerText})}"""), logs)
-                raise
+            page.wait_for_function(f"document.getElementById('restockMessage').innerText.includes({pre!r})", timeout=10000)
             msg = page.locator("#restockMessage").inner_text()
             assert "Shopverse" in msg and over in msg, msg
             assert pre in page.locator("#restockWatches .pw-line").inner_text()
