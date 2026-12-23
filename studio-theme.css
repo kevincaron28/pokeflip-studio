@@ -498,7 +498,8 @@ td,th{padding:12px 11px}
 .prod-val{font-weight:800;white-space:nowrap}
 .prod-spark .spark{width:92px;height:32px;display:block}
 .spark path{stroke:#6ddbaf}.spark-down path{stroke:#ff8a93}
-.g-up{color:var(--pf-mint)}.g-down{color:#ff9ca2}
+.g-up{color:var(--pf-mint)}.g-down{color:#ff9ca2}.g-flat{color:var(--pf-muted,#aab)}
+.prod-main .prod-trend{display:block}
 .prod-head{display:flex;gap:14px;align-items:center;margin:12px 0}
 .prod-img{width:88px;height:88px;object-fit:contain;border-radius:10px;background:#0b1424;flex:0 0 auto}
 .prod-title{font-size:22px;line-height:1.25;margin:2px 0 0;background:none;padding:0}

@@ -125,9 +125,14 @@ function loadCards(){
 const fx=()=>data?.fx?.usdToCad;
 function kindLabel(it){return it.kind==='card'?t('p.card')+(it.grade&&it.grade!=='raw'?' · '+it.grade:''):t('kind.'+(KIND[it.type]||'other'))}
 function valueCad(it){if(it.kind==='card'){const v=root.CardsteadEbayWatch?.valueOf(it.card,data);return v?.cad??null}return isNum(it.marketUsd)&&isNum(fx())?it.marketUsd*fx():null}
+/** "7 days +3.1% · 30 days −4.0%" for a sealed product, '' without enough history. */
+function trendText(it){
+ if(it.kind!=='sealed'||!history||!root.CardsteadChart.trend)return '';const tr=root.CardsteadChart.trend(history,root.CardsteadChart.keyFor(it));
+ return [tr.d7?t('tr.d7',I().pct(tr.d7.rel)):'',tr.d30?t('tr.d30',I().pct(tr.d30.rel)):''].filter(Boolean).join(' · ');
+}
 function row(it){
- const key=root.CardsteadChart.keyFor(it),sp=history?root.CardsteadChart.sparkline(history,key,30):'';
- return `<li><button type="button" class="prod-row has-pic" data-item="${esc(refOf(it))}">${(root.CardsteadPics?root.CardsteadPics.imgOr(root.CardsteadPics.tcgSrc(it.id),{cls:'pic prod-pic'}):'')}<span class="prod-main"><strong>${esc(it.name)}</strong><span class="note">${esc(it.set||'')} · ${esc(kindLabel(it))}</span></span><span class="prod-spark">${sp}</span><span class="prod-val">${esc(M(valueCad(it)))}</span></button></li>`;
+ const key=root.CardsteadChart.keyFor(it),sp=history?root.CardsteadChart.sparkline(history,key,30):'',tr=trendText(it);
+ return `<li><button type="button" class="prod-row has-pic" data-item="${esc(refOf(it))}">${(root.CardsteadPics?root.CardsteadPics.imgOr(root.CardsteadPics.tcgSrc(it.id),{cls:'pic prod-pic'}):'')}<span class="prod-main"><strong>${esc(it.name)}</strong><span class="note">${esc(it.set||'')} · ${esc(kindLabel(it))}</span>${tr?`<span class="note prod-trend">${esc(tr)}</span>`:''}</span><span class="prod-spark">${sp}</span><span class="prod-val">${esc(M(valueCad(it)))}</span></button></li>`;
 }
 function renderResults(){
  const q=$('pricesSearch').value,box=$('pricesResults');
@@ -155,6 +160,13 @@ function deeper(){
   if($('pricesSearch').value===q)renderResults()},350);
 }
 function watched(it){const W=root.PokeFlipRestock?.watches?.()||[];return W.find(w=>norm(w.product)===norm(it.name))}
+/** Trend box on a sealed product's page: 7 and 30 days, each with its direction. */
+function trendMetric(it){
+ const tr=history&&root.CardsteadChart.trend?root.CardsteadChart.trend(history,root.CardsteadChart.keyFor(it)):{d7:null,d30:null};
+ const one=(k,c)=>c?`<span class="${c.dir==='up'?'g-up':c.dir==='down'?'g-down':'g-flat'}">${esc(t(k,I().pct(c.rel)))} · ${esc(t('tr.'+c.dir))}</span>`:'';
+ const body=tr.d7||tr.d30?one('tr.d7',tr.d7)+one('tr.d30',tr.d30):`<span class="note">${esc(t('tr.none'))}</span>`;
+ return `<div class="metric metric-trend"><label>${esc(t('tr.label'))}</label>${body}<span class="note">${esc(t('tr.note'))}</span></div>`;
+}
 async function open(it,from){
  await ensure();if(typeof it==='string'){if(!find(items,it)&&it.startsWith('card:'))await loadCards();it=find(items,it)}if(!it)return;
  last=it;if(from)back=from;root.CardsteadNav?.show('product');
@@ -177,7 +189,8 @@ async function open(it,from){
  host.innerHTML=`<div class="page-bar"><button type="button" class="btn smallbtn" data-back>← ${esc(t('p.back'))}</button><button type="button" class="btn smallbtn" data-share>${esc(t('share.label'))}</button></div>
  <div class="prod-head">${img}<div><p class="ac-kind">${esc(kindLabel(it))} · ${esc(it.set||'')}</p><h1 class="prod-title">${esc(it.name)}</h1></div></div>
  <div class="prod-metrics">
-  <div class="metric"><label>${esc(t('p.market'))}</label>${root.CardsteadPriceLine?root.CardsteadPriceLine.html(it.kind==='sealed'?root.CardsteadPriceLine.sealed(it.marketUsd,data):root.CardsteadPriceLine.card(it.card,data)):`<strong>${esc(M(val))}</strong>`}${ch?`<span class="${ch.abs>=0?'g-up':'g-down'}">${esc(I().pct(ch.rel))} · ${esc(t('p.change30'))}</span>`:''}</div>
+  <div class="metric"><label>${esc(t('p.market'))}</label>${root.CardsteadPriceLine?root.CardsteadPriceLine.html(it.kind==='sealed'?root.CardsteadPriceLine.sealed(it.marketUsd,data):root.CardsteadPriceLine.card(it.card,data)):`<strong>${esc(M(val))}</strong>`}${it.kind!=='sealed'&&ch?`<span class="${ch.abs>=0?'g-up':'g-down'}">${esc(I().pct(ch.rel))} · ${esc(t('p.change30'))}</span>`:''}</div>
+  ${it.kind==='sealed'?trendMetric(it):''}
   ${it.kind==='card'?`<div class="metric"><label>${esc(t('el.label'))}${it.card?.grade&&it.card.grade!=='raw'?' · '+esc(it.card.grade):''}</label><span id="productEbay"></span></div>`:''}
   <div class="metric"><label>${esc(t('p.msrp'))}</label><strong>${a?.msrp?esc(I().money(a.msrp.usd,'USD')):esc(t('p.unknown'))}</strong><span class="note">${esc(t('p.cadUnknown'))}</span></div>
   ${it.kind==='sealed'?`<div class="metric"><label>${esc(t('p.best'))}</label><strong>${best?esc(M(best.price)):'—'}</strong><span class="note">${best?esc(best.store):esc(t('p.noStore'))}</span></div>`:''}
@@ -208,6 +221,6 @@ async function init(){
  root.addEventListener('cardstead:show',async e=>{if(e.detail==='prices'){await ensure();renderResults();deeper()}});
  root.addEventListener('cardstead:lang',()=>{if(items&&root.CardsteadNav?.current?.()==='prices')renderResults();if(last&&root.CardsteadNav?.current?.()==='product')open(last)});
 }
-core.open=open;core.ensure=ensure;core.items=()=>items;core.ref=()=>last?refOf(last):null;core.title=()=>last?.name||'';
+core.trendText=trendText;core.open=open;core.ensure=ensure;core.items=()=>items;core.ref=()=>last?refOf(last):null;core.title=()=>last?.name||'';
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })(typeof window!=='undefined'?window:globalThis);
