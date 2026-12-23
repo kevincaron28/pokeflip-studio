@@ -27,10 +27,84 @@
  function validateBackup(value){if(!value||!Array.isArray(value.watches)||!Array.isArray(value.observations)||value.watches.length>500||value.observations.length>20000)throw Error('Invalid restock backup');value.watches.forEach(validateWatch);value.observations.forEach(validateObservation);const ids=new Set(value.watches.map(w=>w.id));if(ids.size!==value.watches.length||value.observations.some(o=>!ids.has(o.watchId)))throw Error('Restock observation references unknown watch');return true}
  function qualifying(o,w){return !!(o&&w&&w.enabled&&o.status==='in'&&o.price>0&&o.price<=w.ceiling)}
  function transition(before,after,w){return qualifying(after,w)&&!qualifying(before,w)}
- const API={SOURCES,validateWatch,validateObservation,validateBackup,qualifying,transition};root.PokeFlipRestock=API;
+ const API={SOURCES,validateWatch,validateObservation,validateBackup,qualifying,transition,isPreorder,releaseOf,presaleOf,feedKeys,firstKind};root.PokeFlipRestock=API;
+ // ---- Presales: a watch for a product that is not out yet (computed from the release calendar, nothing extra saved in
+ // the watch). Until its first sighting, the first shop listing (a preorder, then real stock) alerts once, even above
+ // the max price, so you hear about it the moment it shows up anywhere Cardstead looks.
+ const PREORDER_RX=/(^|[^a-z])(pre-?orders?|pre-?sales?|pr[ée]-?commandes?|pr[ée]vente)([^a-z]|$)/i;
+ /** A shop title that says it is a preorder ("PRE-ORDER", "Précommande"…). Pure. */
+ function isPreorder(title){return PREORDER_RX.test(String(title||''))}
+ const normName=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ /** Release date of the set or product a watch names, from data/release-calendar.json and data/official-releases.json
+  *  (the official date wins). {set, date} or null. A product listed by name (a Pokémon Day collection) matches by name;
+  *  otherwise the watch must name exactly one set. R: canada-retailers.js (setsIn). Pure. */
+ function releaseOf(watch,cal,official,R){
+  if(!watch||!watch.product)return null;const name=normName(watch.product),ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
+  const items=(Array.isArray(cal?.items)?cal.items:[]).filter(i=>ok(i.date)),offs=(Array.isArray(official?.releases)?official.releases:[]).filter(o=>ok(o.date));
+  const setKey=n=>R&&R.setsIn?(R.setsIn(n).length===1?R.setsIn(n)[0]:null):normName(n);
+  const offFor=k=>k?offs.find(o=>setKey(o.set)===k||normName(o.set)===k):null;
+  const byName=items.find(i=>normName(i.name)===name);
+  if(byName){const o=offFor(setKey(byName.set))||offs.find(o=>normName(o.set)===normName(byName.set));return {set:byName.set,date:o?o.date:byName.date}}
+  const k=setKey(watch.product);if(!k)return null;
+  const o=offFor(k);if(o)return {set:o.set,date:o.date};
+  const its=items.filter(i=>setKey(i.set)===k).sort((a,b)=>a.date.localeCompare(b.date));
+  return its.length?{set:its[0].set,date:its[0].date}:null;
+ }
+ /** A watch is a presale watch while its release date is ahead, or up to 14 days after it, until its first stock
+  *  sighting. Returns {set, date, daysLeft} or null. today: 'YYYY-MM-DD'. Pure. */
+ function presaleOf(watch,cal,official,R,today=new Date().toISOString().slice(0,10)){
+  const r=releaseOf(watch,cal,official,R);if(!r)return null;
+  const days=Math.round((Date.parse(r.date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000);
+  return Number.isFinite(days)&&days>=-14?{...r,daysLeft:days}:null;
+ }
+ /** The server checker's product keys for a watch ("flowing-fists|etb|EN"), for matching the restock feed.
+  *  Collections, tins and blisters have one key per product (the checker adds which one), so they are not matched. Pure. */
+ function feedKeys(watch,R){
+  if(!watch||!R||!R.setsIn)return [];const sets=R.setsIn(watch.product);if(sets.length!==1)return [];
+  const kind={pack:'pack',box:'box',etb:'etb',bundle:'bundle'}[watch.format]||({pack:'pack',box:'box',etb:'etb','etb-pc':'etb-pc',bundle:'bundle',bnb:'bnb'}[R.kindOf?R.kindOf(watch.product):'']);
+  if(!kind)return [];const slug=sets[0].replace(/\s+/g,'-');const langs=watch.language==='fr'?['FR']:watch.language==='en'?['EN']:['EN','FR'];
+  return langs.map(l=>slug+'|'+kind+'|'+l);
+ }
+ /** What a sighting means for a presale watch: 'preorder' (first preorder seen), 'stock' (first real stock seen) or
+  *  null (already seen, or not a presale watch). first: what was saved for this watch so far. Pure. */
+ function firstKind(presale,first,{title,available}){
+  if(!presale||!available||first?.stock)return null;
+  if(isPreorder(title))return first?.preorder?null:'preorder';
+  return 'stock';
+ }
  if(typeof document==='undefined')return;
  const $=id=>document.getElementById(id); const el=(t,cls,s)=>{const n=document.createElement(t);if(cls)n.className=cls;if(s!==undefined)n.textContent=s;return n};
  let state={watches:[],observations:[]};
+ // ---- Presales (pure parts above): release dates, first sightings, the alert.
+ const T=(k,...a)=>root.CardsteadI18n?root.CardsteadI18n.t(k,...a):k;
+ const FIRST_KEY='pokeflip-restock-first-v1';let rel={cal:null,official:null},relAsk=null;
+ function loadReleases(){if(rel.cal||rel.official)return Promise.resolve(rel);const base=root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'.';
+  const get=async f=>{try{const r=await fetch(base+'/data/'+f,{cache:'no-cache'});return r.ok?await r.json():null}catch{return null}};
+  return relAsk||=Promise.all([get('release-calendar.json'),get('official-releases.json')]).then(([cal,official])=>{rel={cal,official};relAsk=null;return rel})}
+ function presale(w){return presaleOf(w,rel.cal,rel.official,root.PokeFlipRetailers)}
+ function firsts(){try{const v=JSON.parse(localStorage.getItem(FIRST_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
+ function waiting(w){return w.enabled&&!!presale(w)&&!firsts()[w.id]?.stock}
+ /** A shop listing for a presale watch. The first preorder and the first real stock each alert once, at any price.
+  *  Returns true when it alerted (the usual alert for the same listing is then left out). */
+ function sighting(w,{title,available,shop,price,url,at}){const p=presale(w);if(!p||!w.enabled)return false;const all=firsts(),f=all[w.id]||{};
+  const kind=firstKind(p,f,{title,available});if(!kind)return false;
+  f[kind]={shop:String(shop||'').slice(0,100),price:Number.isFinite(price)&&price>0?price:null,url:validUrl(url)?url:'',at:at||new Date().toISOString()};all[w.id]=f;
+  try{localStorage.setItem(FIRST_KEY,JSON.stringify(all))}catch{}
+  const m=f[kind].price?money(f[kind].price):'';
+  deliver(T(kind==='preorder'?'pw.alertPre':'pw.alertStock',w.product,f[kind].shop,m)+(f[kind].price&&f[kind].price>w.ceiling?T('pw.overMax',money(w.ceiling)):''));
+  try{render()}catch{}return true}
+ /** Cardstead's own shop checks (the restock feed): an in-stock row with the checker's key for a waiting watch. */
+ function feedSightings(feed){const R=root.PokeFlipRetailers,P=root.CardsteadStorePrefs;if(!feed||!Array.isArray(feed.items)||!R)return;
+  const rows=feed.items.filter(x=>x.inStock&&(!P||P.hostOn(x.store))).sort((a,b)=>a.seen-b.seen);
+  for(const w of state.watches.filter(waiting)){const keys=feedKeys(w,R);if(!keys.length)continue;
+   for(const x of rows.filter(x=>keys.includes(x.product)))sighting(w,{title:x.name,available:true,shop:x.storeName+(x.city?' ('+x.city+')':''),price:x.price,url:x.url,at:new Date(x.seen).toISOString()})}}
+ root.addEventListener?.('cardstead:feed',e=>{loadReleases().then(()=>feedSightings(e.detail))});
+ // While a presale watch waits, the restock feed is read every 5 minutes with the app open (one small public request).
+ function presaleTick(){if(document.hidden)return;loadReleases().then(()=>{if(state.watches.some(waiting))root.CardsteadRestockFeed?.refresh?.()})}
+ /** The line under a presale watch: release date and what has been seen so far. */
+ function presaleLine(w){const p=presale(w);if(!p)return null;const f=firsts()[w.id]||{},D=d=>root.CardsteadI18n?root.CardsteadI18n.date(d,{weekday:'short',year:'numeric',month:'short',day:'numeric'}):d,when=a=>root.CardsteadI18n?root.CardsteadI18n.date(a):String(a).slice(0,10);
+  const text=f.stock?T('pw.stock',f.stock.shop,when(f.stock.at)):f.preorder?T('pw.preorder',f.preorder.shop,when(f.preorder.at)):T(p.daysLeft>0?'pw.waiting':p.daysLeft===0?'pw.today':'pw.released',D(p.date),p.daysLeft);
+  const n=el('div','note pw-line',text);n.dataset.noTranslate='';return n}
  function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){validateBackup(v);state=v}}catch(e){$('restockMessage').textContent='Saved restock data failed validation; import a known-good backup.'}}
  function persist(){localStorage.setItem(KEY,JSON.stringify(state));window.dispatchEvent(new Event('pokeflip:saved'))}
  function id(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}
@@ -46,7 +120,7 @@
  // Alert card (alert-value.js) with MSRP, market value, contents EV and verdict; plain note while the price snapshot loads or if it cannot.
  function valueCard(slot,input,opts,fallback,fallbackExtra){const V=root.CardsteadAlertValue;const plain=()=>{slot.replaceChildren();if(fallback)slot.append(el('div','note',fallback));if(fallbackExtra)slot.append(fallbackExtra())};
   if(!V)return plain();const draw=c=>{slot.innerHTML=V.cardHtml(V.assess(input,c),opts);V.wire(slot)};const c=V.current();if(c)return draw(c);plain();V.context().then(x=>{if(x&&slot.isConnected)draw(x)})}
- function render(){const h=$('restockWatches');h.replaceChildren();$('restockCount').textContent=state.watches.length+' watch rule(s) · '+state.observations.length+' recorded checks';for(const w of state.watches){const d=el('div','watch-row');{const P=root.CardsteadPics,id=P&&P.sealedId(w.product,root.CardsteadProduct?.items?.());if(id){const im=document.createElement('img');im.className='pic watch-pic';im.loading='lazy';im.decoding='async';im.alt='';im.src=P.tcgSrc(id);d.append(im)}}const title=el('div');title.append(el('strong','',w.product),el('div','note',`${w.format.toUpperCase()} · ${w.language.toUpperCase()} · ${w.region||'Canada'} · target ≤ ${money(w.ceiling)}`));const o=latest(w.id);if(o){const slot=el('div','alert-slot');title.append(slot);valueCard(slot,{product:w.product,format:w.format,price:o.price,prevPrice:previousPrice(o)},{store:o.store,status:o.status,url:o.url,at:o.checkedAt,buyLabel:'Open at '+o.store},`${o.status==='in'?'Reported in stock':o.status==='out'?'Reported sold out':'Unverified'} at ${o.store} · ${money(o.price)} · ${new Date(o.checkedAt).toLocaleString(LOC())}`)}else title.append(el('div','note','No stock check recorded; availability unknown'));
+ function render(){const h=$('restockWatches');h.replaceChildren();$('restockCount').textContent=state.watches.length+' watch rule(s) · '+state.observations.length+' recorded checks';for(const w of state.watches){const d=el('div','watch-row');{const P=root.CardsteadPics,id=P&&P.sealedId(w.product,root.CardsteadProduct?.items?.());if(id){const im=document.createElement('img');im.className='pic watch-pic';im.loading='lazy';im.decoding='async';im.alt='';im.src=P.tcgSrc(id);d.append(im)}}const title=el('div');title.append(el('strong','',w.product),el('div','note',`${w.format.toUpperCase()} · ${w.language.toUpperCase()} · ${w.region||'Canada'} · target ≤ ${money(w.ceiling)}`));{const pl=presaleLine(w);if(pl)title.append(pl)}const o=latest(w.id);if(o){const slot=el('div','alert-slot');title.append(slot);valueCard(slot,{product:w.product,format:w.format,price:o.price,prevPrice:previousPrice(o)},{store:o.store,status:o.status,url:o.url,at:o.checkedAt,buyLabel:'Open at '+o.store},`${o.status==='in'?'Reported in stock':o.status==='out'?'Reported sold out':'Unverified'} at ${o.store} · ${money(o.price)} · ${new Date(o.checkedAt).toLocaleString(LOC())}`)}else title.append(el('div','note','No stock check recorded; availability unknown'));
  root.addEventListener?.('cardstead:lang',()=>render());
  // Watch pictures come from the Prices catalogue: load it once when Drops opens, then show them.
  root.addEventListener?.('cardstead:show',e=>{if(e.detail==='restock'&&!(root.CardsteadProduct?.items?.()||[]).length)root.CardsteadProduct?.ensure?.().then(()=>render()).catch(()=>{})});
@@ -68,7 +142,7 @@
   try{for(const w of state.watches.filter(x=>x.enabled&&x.autoUrl)){if(Date.now()-(times[w.id]||0)<R.MIN_POLL_MS)continue;times[w.id]=Date.now();localStorage.setItem(AUTO_KEY,JSON.stringify(times));
    const u=R.shopifyJsUrl(w.autoUrl);if(!u)continue;
    try{const res=await fetch(u,{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});if(!res.ok)throw Error('HTTP '+res.status);const p=R.parseShopifyProduct(await res.json());if(!p)throw Error('unexpected format');
-    const o={id:id(),watchId:w.id,status:p.status,price:p.price,store:new URL(u).hostname,url:w.autoUrl,source:'auto',checkedAt:new Date().toISOString()};if(p.variantId)o.variantId=p.variantId;validateObservation(o);const before=latest(w.id);state.observations.push(o);if(state.observations.length>20000)state.observations.splice(0,state.observations.length-20000);persist();render();if(transition(before,o,w))notify(w,o);
+    const o={id:id(),watchId:w.id,status:p.status,price:p.price,store:new URL(u).hostname,url:w.autoUrl,source:'auto',checkedAt:new Date().toISOString()};if(p.variantId)o.variantId=p.variantId;validateObservation(o);const before=latest(w.id);state.observations.push(o);if(state.observations.length>20000)state.observations.splice(0,state.observations.length-20000);persist();render();const fired=p.status==='in'&&sighting(w,{title:p.title||w.product,available:true,shop:o.store,price:o.price,url:w.autoUrl});if(!fired&&transition(before,o,w))notify(w,o);
     if(msg)msg.textContent='Last automatic check '+new Date().toLocaleTimeString(LOC())+': '+w.product+' — '+(p.status==='in'?'available':'sold out')+' at '+money(p.price)+'.'}
    catch(e){if(msg)msg.textContent='Automatic check failed for “'+w.product+'” ('+(e.message||'network')+'); the shop may block browser requests. Use Check now and record it yourself.'}
    await new Promise(r=>setTimeout(r,2000))}}finally{autoBusy=false}}
@@ -108,7 +182,7 @@
    try{const res=await fetch('https://'+shop.host+'/products.json?limit=250',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();ok++;
     matches=matches.filter(m=>m.host!==shop.host);
     for(const w of watches)for(const m of root.PokeFlipRetailers.matchCatalog(w,data,shop.host)){const key=w.id+'|'+shop.host+'|'+m.handle;matches.push({watchId:w.id,host:shop.host,shop:shop.name,title:m.title,url:m.url,variantId:m.variantId,matchedBy:m.matchedBy||'title',available:m.available,price:m.price,checkedAt:new Date().toISOString()});
-     if(m.available&&!seen[key]&&m.price>0&&m.price<=w.ceiling)deliver(`Possible match for “${w.product}”: ${m.title} at ${shop.name}, ${money(m.price)}. Verify the exact product, set and language before buying.`);seen[key]=m.available}
+     const fired=m.available&&!seen[key]&&sighting(w,{title:m.title,available:true,shop:shop.name,price:m.price,url:m.url});if(!fired&&m.available&&!seen[key]&&m.price>0&&m.price<=w.ceiling)deliver(`Possible match for “${w.product}”: ${m.title} at ${shop.name}, ${money(m.price)}. Verify the exact product, set and language before buying.`);seen[key]=m.available}
     jset(MATCH_KEY,matches.slice(-300));jset(SEEN_KEY,seen);matchRows();buyPanel();render()}
    catch(e){failed++}
    await new Promise(r=>setTimeout(r,2000))}
@@ -128,8 +202,8 @@
   for(const i of items.slice(0,12)){const d=el('div','buy-card'),stale=Date.now()-Date.parse(i.at)>STALE_MS,slot=el('div','alert-slot');d.append(slot,el('div','note',`Max ${money(i.w.ceiling)} · quantity ${i.qty} · ${i.how}${stale?' · OLD: re-check first':''}`));
    valueCard(slot,{product:i.title||i.w.product,format:i.w.format,price:i.price},{store:i.shop,status:'in',buyUrl:i.url,buyLabel:'Buy now ×'+i.qty+' at '+i.shop,at:i.at},null,()=>{const b=link(i.url,'Buy now ×'+i.qty);b.classList.add('primary');return b});host.append(d)}}
  function init(){if(!$('restock'))return;load();if($('areaProvince')){const P=root.CardsteadStorePrefs;$('areaProvince').onchange=e=>{P.save({...P.get(),province:e.target.value,region:''});areaPanel();retailerRows();regionPanel()};$('areaRegion').onchange=e=>{P.save({...P.get(),region:e.target.value});areaPanel()};$('areaCity').onchange=e=>{P.save({...P.get(),city:e.target.value});areaSummary()};areaPanel()}$('restockRegion').onchange=sourceRows;sourceRows();$('restockWatchForm').onsubmit=e=>{e.preventDefault();try{const w={id:id(),product:$('restockProduct').value.trim(),format:detectFormat($('restockFormat').value,$('restockProduct').value),language:$('restockLanguage').value,region:$('restockArea').value.trim(),ceiling:Number($('restockCeiling').value),enabled:true};const qn=Number($('restockQuantity').value||1),lm=$('restockLimit').value.trim();w.quantity=qn;if(lm)w.limit=Number(lm);const au=$('restockAutoUrl').value.trim();if(au)w.autoUrl=au;const upc=($('restockUpc')?.value||'').replace(/\D/g,'');if(upc)w.upc=upc;validateWatch(w);state.watches.push(w);persist();render();alertSaved();$('restockWatchForm').reset();if(w.autoUrl)setTimeout(pollAuto,1000);$('restockMessage').textContent='Watch added. External alerts are separate; this app is not a live stock monitor.'}catch(err){$('restockMessage').textContent=err.message}};
- $('restockRecordForm').onsubmit=e=>{e.preventDefault();try{const watchId=$('restockWatchSelect').value,w=state.watches.find(x=>x.id===watchId);if(!w)throw Error('Choose a watched product');const o={id:id(),watchId,status:$('restockStatus').value,price:Number($('restockPrice').value||0),store:$('restockStore').value.trim(),url:$('restockUrl').value.trim(),source:'manual',checkedAt:new Date().toISOString()};validateObservation(o);const previous=latest(watchId);state.observations.push(o);persist();render();$('restockMessage').textContent='Stock observation saved. Only a store can confirm availability.';if(transition(previous,o,w))notify(w,o);$('restockRecordForm').reset()}catch(err){$('restockMessage').textContent=err.message}};
+ $('restockRecordForm').onsubmit=e=>{e.preventDefault();try{const watchId=$('restockWatchSelect').value,w=state.watches.find(x=>x.id===watchId);if(!w)throw Error('Choose a watched product');const o={id:id(),watchId,status:$('restockStatus').value,price:Number($('restockPrice').value||0),store:$('restockStore').value.trim(),url:$('restockUrl').value.trim(),source:'manual',checkedAt:new Date().toISOString()};validateObservation(o);const previous=latest(watchId);state.observations.push(o);persist();render();$('restockMessage').textContent='Stock observation saved. Only a store can confirm availability.';const fired=o.status==='in'&&sighting(w,{title:w.product,available:true,shop:o.store,price:o.price,url:o.url});if(!fired&&transition(previous,o,w))notify(w,o);$('restockRecordForm').reset()}catch(err){$('restockMessage').textContent=err.message}};
  $('restockNotifications').onclick=async()=>{if(window.PokeFlipNative&&window.PokeFlipNative.isNative){const ok=await window.PokeFlipNative.requestNotifications();$('restockMessage').textContent=ok?'Phone alerts enabled for qualifying checks you record in the app.':'Notifications not enabled. You can allow them in Android Settings > Apps.';return}if(!('Notification'in window)){$('restockMessage').textContent='Notifications are unsupported in this browser.';return}const status=await Notification.requestPermission();$('restockMessage').textContent=status==='granted'?'Browser alerts enabled for qualifying checks recorded while Cardstead is open.':'Notifications not enabled.'};
- API.getData=()=>JSON.parse(JSON.stringify(state));API.setData=data=>{validateBackup(data);state=JSON.parse(JSON.stringify(data));persist();render()};API.addWatch=w=>{const x={id:id(),enabled:true,language:'en',region:'',format:'any',...w};validateWatch(x);state.watches.push(x);persist();render();buyPanel();alertSaved();return x};API.watches=()=>JSON.parse(JSON.stringify(state.watches));render();retailerRows();regionPanel();matchRows();buyPanel();window.addEventListener('pokeflip:saved',()=>{retailerRows();matchRows();buyPanel()});setTimeout(pollRegions,6000);setInterval(pollRegions,300000);$('restockWatchSelect').addEventListener('change',retailerRows);setTimeout(pollAuto,4000);setInterval(pollAuto,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pollAuto,1000)})}
+ API.getData=()=>JSON.parse(JSON.stringify(state));API.setData=data=>{validateBackup(data);state=JSON.parse(JSON.stringify(data));persist();render()};API.addWatch=w=>{const x={id:id(),enabled:true,language:'en',region:'',format:'any',...w};validateWatch(x);state.watches.push(x);persist();render();buyPanel();alertSaved();return x};API.watches=()=>JSON.parse(JSON.stringify(state.watches));render();retailerRows();regionPanel();matchRows();buyPanel();window.addEventListener('pokeflip:saved',()=>{retailerRows();matchRows();buyPanel()});setTimeout(pollRegions,6000);setInterval(pollRegions,300000);loadReleases().then(()=>{render();presaleTick()});setInterval(presaleTick,300000);$('restockWatchSelect').addEventListener('change',retailerRows);setTimeout(pollAuto,4000);setInterval(pollAuto,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pollAuto,1000)})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(typeof window!=='undefined'?window:globalThis);
