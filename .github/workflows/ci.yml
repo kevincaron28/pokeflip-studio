@@ -60,6 +60,7 @@ jobs:
       - run: python tests/layout-browser.py
       - run: python tests/routes-browser.py
       - run: python tests/restock-feed-browser.py
+      - run: python tests/set-countdown-browser.py
       - run: python tests/alerts-browser.py
       - run: python tests/play-feedback-browser.py
       - run: python tests/collection-browser.py

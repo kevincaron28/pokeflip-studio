@@ -73,7 +73,7 @@ let feed=null,loadedAt=0,loading=false,shown=STEP,prices=new Map(),pricesAt=0,pr
 const mine=()=>{try{return root.localStorage.getItem(MINE)!=='0'}catch{return true}};
 function panel(){
  let el=doc.getElementById('restockFeed');if(el)return el;
- const sec=doc.getElementById('restock'),first=sec?.querySelector('.panel, details');if(!sec)return null;
+ const sec=doc.getElementById('restock'),first=sec?.querySelector(':scope > .panel:not(#setCountdown), :scope > details');if(!sec)return null;
  el=doc.createElement('div');el.id='restockFeed';el.className='panel';el.hidden=true;
  sec.insertBefore(el,first&&first.parentNode===sec?first:null);
  el.addEventListener('change',e=>{if(e.target.id!=='feedMine')return;try{root.localStorage.setItem(MINE,e.target.checked?'1':'0')}catch{}shown=STEP;draw()});

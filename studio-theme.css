@@ -586,6 +586,8 @@ details.advanced>summary{cursor:pointer;font-weight:700;min-height:44px;display:
 
 /* Drops > Coming drops (calendar.js). */
 .cal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.countdown .prod-val{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.countdown .prod-row{flex-wrap:wrap}.countdown .prod-main{flex:1 1 200px;min-width:0}.countdown .prod-main strong{white-space:normal}
+.cd2-count strong{font-size:26px;margin-right:8px}.cd2-max{width:96px}
 .cal-item .prod-val{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .cal-item .prod-row{flex-wrap:wrap}
 .cal-item .prod-main{flex:1 1 220px;min-width:0}
