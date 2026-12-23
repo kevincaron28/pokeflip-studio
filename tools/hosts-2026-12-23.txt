@@ -2,6 +2,7 @@
 # (shop pages for Delta Reign, Mega Evolution and Flowing Fists products). The probe decides: public Shopify JSON with
 # CORS, meta.json country CA and currency CAD, robots.txt not blocking /products, Pokémon products in the newest 250.
 # Probe: python tools/probe-shopify-shops.py --hosts tools/hosts-2026-12-23.txt --out docs/research/shopify-probe-2026-12-23-new.json
+# Result (accepted, rejected and the review of the shops already listed): docs/research/shopify-probe-2026-12-23-new.json
 facetofacegames.com qc
 boardgamebliss.com on
 topshelfco.ca on
@@ -12,4 +13,4 @@ smokeandmirrorshobby.com ntl
 poke-collect.com ntl
 thehobbybin.com ntl
 totalcards.net ntl
-www.ubecards.com qc  # ubecard.com now redirects here (2026-12-23)
+www.ubecards.com bc  # ubecard.com now redirects here (2026-12-23)
