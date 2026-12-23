@@ -64,7 +64,8 @@ try:
   page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");page.wait_for_timeout(2500)
   assert len(hits)==1, hits
   assert not errors, errors
-  assert [u for u in ext if "tistaminis" not in u and "tcgdex" not in u and "jsdelivr" not in u and "supabase" not in u]==[], ext
+  # Product pictures (the new set countdown on Drops) come from TCGplayer's image CDN; no other shop is called.
+  assert [u for u in ext if "tistaminis" not in u and "tcgdex" not in u and "jsdelivr" not in u and "supabase" not in u and not u.startswith("https://tcgplayer-cdn.tcgplayer.com/product/")]==[], ext
   print("PASS restock: retailer links, allow-list enforced, automatic Shopify check recorded once, rate-limited, no runtime errors")
   b.close()
 finally:
