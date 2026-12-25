@@ -14,6 +14,12 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
 - [ ] 4.13.0, mid-February 2027: graded card prices and a trade check.
 - [ ] Still unchecked from the health check: whether the custom sign-in email (SMTP) is set up. Tagged builds upload to Play automatically since #120 (2026-12-15).
 
+### Suggested on 2026-12-25, not picked yet
+Suggested by Claude when Kevin asked "What othrr improvement can we do to any of my projects?". Neither starts before he picks it.
+
+- [ ] Real web pages for each set and sealed product, in English and French, with today's CA$ price and trend from the daily price file. Today the site map has 3 addresses and the sets and products sit behind `#/` addresses, which Google reads as the home page. Most useful before Flowing Fists (2027-02-06), since Google can take weeks to pick up new pages.
+- [ ] Sign-in emails that reach every new user: check in Supabase whether the custom sender is set, and set it up if not (`docs/AUTH-EMAIL-SMTP.md`). The built-in sender is limited to 2 emails an hour and the project's own team. The account and its key are Kevin's step.
+
 The backlog below is from 2026-11-21 and was not rechecked item by item on 2026-12-23.
 
 ## Delivered and verified
