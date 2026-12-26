@@ -30,6 +30,8 @@ history does not reach that day.
 - TCGplayer gives undated promo groups yesterday's date, so a promo group's date shows only once it is 60 days old.
 
 ## Good to know
+- The Share button on a set in the app sends its page, in the language shown (`sets.js` holds the names and addresses, for
+  the app and for these pages).
 - An address comes from the set's TCGplayer name. If TCGplayer renames a set, its address changes and the old one is a 404.
 - French set names come from TCGdex (`data/sets/names-fr.json`, written by the daily refresh). Until that file exists, or for a
   set it does not cover, the French page uses the English name. The address stays the same in both languages.

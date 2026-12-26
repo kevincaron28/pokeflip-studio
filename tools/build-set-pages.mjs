@@ -14,7 +14,7 @@ import {cardName} from './build-sets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const Chart = require('../price-chart.js'), Calendar = require('../calendar.js');
+const Chart = require('../price-chart.js'), Calendar = require('../calendar.js'), Sets = require('../sets.js');
 export const SITE = 'https://cardstead.kcaron.top';
 const PLAY = 'https://play.google.com/store/apps/details?id=top.kcaron.cardstudio';
 export const LANGS = ['en', 'fr'];
@@ -94,21 +94,8 @@ const T = {
 };
 
 /* ---------- pure helpers ---------- */
-/** A set's name as shown: no "MEE:" prefix, and Pokémon with its accent. */
-export const displayName = n => String(n || '').replace(/^(MEE|SVE):\s*/, '').replace(/\bPokemon\b/g, 'Pokémon').trim();
-export const slugify = n => displayName(n).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-/** One address per set id: the set's name, or name-id when an older set (lower id) already has it. A set keeps the same
- *  address from its presale page to its card list. */
-export function slugMap(sets) {
-  const used = new Set(), out = new Map();
-  for (const s of [...sets].sort((a, b) => a.id - b.id)) {
-    if (out.has(s.id)) continue;
-    let slug = slugify(s.name) || 'set'; if (used.has(slug)) slug += '-' + s.id;
-    used.add(slug); out.set(s.id, slug);
-  }
-  return out;
-}
-export const urlPath = (lang, slug = '') => (lang === 'fr' ? '/fr' : '') + '/sets/' + (slug ? slug + '/' : '');
+// Names and addresses are in sets.js, so the app's Share button gives the same address.
+export const {displayName, slugify, slugMap, pagePath: urlPath} = Sets;
 /** TCGplayer gives undated promo groups yesterday's date; a promo group's date is shown only once it is 60 days old. */
 export const trustedDate = (s, asOf) => s.series !== 'other' || Date.parse(s.released) < Date.parse(asOf) - 60 * DAY;
 const money = (v, lang) => new Intl.NumberFormat(T[lang].locale, {style: 'currency', currency: 'CAD', currencyDisplay: 'narrowSymbol'}).format(v);
