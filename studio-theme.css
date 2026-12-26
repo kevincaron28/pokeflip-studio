@@ -712,7 +712,7 @@ body:not(.ebay-ready) #subnav [data-page="deals"]{display:none}
 .td-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
 .td-sides h2{margin:0}.td-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 .td-line{border-bottom:1px solid #29384e;padding-bottom:10px}
-.td-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.td-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}.td-top .btn{min-height:36px;min-width:36px}
 .td-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px;align-items:end}
 .td-fields label{display:grid;gap:4px;font-size:12px;color:var(--pf-muted,#a8b5cc);min-width:0}.td-fields input,.td-fields select{width:100%;min-width:0}
 .td-price{margin:8px 0 0}.td-found{grid-template-columns:minmax(0,1fr) auto}
