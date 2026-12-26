@@ -1,6 +1,6 @@
 # Phone check for 4.13.0 (about 5 minutes)
 
-Do it on the update from Google Play. Do not install the test APK over the Play app: Android refuses it (another signing key), and uninstalling first erases cards that are not in the cloud backup.
+Do it on the private test version from Google Play (internal testing). It installs as an update over the app and keeps your cards. Do not install the test APK over the Play app: Android refuses it (another signing key), and uninstalling first erases cards that are not in the cloud backup.
 
 | Do this | Expect |
 |---|---|
