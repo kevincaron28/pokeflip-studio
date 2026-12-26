@@ -5,7 +5,7 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
 
 - [x] 4.10.1: the Android app reads today's prices from the website (#124), released 2026-12-22.
 - [x] 4.11.0: collection value graph, import from Collectr, TCGplayer and CSV, rating prompt after a good moment (#126), released 2026-12-22, ahead of its mid-January plan.
-- [ ] 4.12.0, by 2027-01-30: alerts ready for the Flowing Fists set (expected about 2027-02-06). Built, merged and tagged on 2026-12-23 (`v4.12.0`, GitHub release with the same name). Its build made the app bundle but skipped the Play upload, because the repository has no `PLAY_SERVICE_ACCOUNT_JSON` secret: the bundle goes to Play Console by hand.
+- [x] 4.12.0, planned by 2027-01-30, live on Google Play since 2026-12-23: alerts ready for the Flowing Fists set (expected about 2027-02-06). Built, merged and tagged on 2026-12-23 (`v4.12.0`, GitHub release with the same name). Its build made the app bundle but skipped the Play upload (no `PLAY_SERVICE_ACCOUNT_JSON` secret in the repository), so the bundle was sent from Play Console.
   - [x] New set countdown: the next set (Flowing Fists) at the top of Drops with its release date, its sealed products and one tap to watch each in your area (#131).
   - [x] Watch presales: a watch for a product that is not out yet alerts once at its first preorder and once at its first stock, from every check Cardstead makes, Cardstead's own shop checks included (#130).
   - [x] Sealed price trend: 7 and 30 day trend on each sealed product, in the Prices list and on its page (#129).
