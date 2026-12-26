@@ -44,6 +44,14 @@ jobs:
         run: node tools/build-pack-ev.mjs
       - name: Rebuild the all-sets data (data/sets/)
         run: node tools/build-sets.mjs
+      # French card names for the French set pages, from TCGdex's open card database (read as text, never run). If it can't
+      # be read, yesterday's names stay and the prices still go out.
+      - name: Rebuild the French card names (data/sets/cards-fr.json)
+        continue-on-error: true
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/tcgdex/cards-database.git "$RUNNER_TEMP/tcgdex"
+          git -C "$RUNNER_TEMP/tcgdex" sparse-checkout set data
+          node tools/build-card-names-fr.mjs --from "$RUNNER_TEMP/tcgdex"
       - name: Rebuild the shop checker's catalogue and shop list
         run: node tools/build-drop-sources.mjs
       - name: Add today's point to the price history (price-history.js)

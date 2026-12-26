@@ -5,7 +5,7 @@
 // the pages carry the same prices as the app. Every page says which day its prices were read; none says "today".
 // Data: data/sets/ (cards, market prices), data/release-calendar.json and data/official-releases.json (sets not out
 // yet), price-history.js (trends), pack-ev-data.js (Bank of Canada rate), data/sets/names-fr.json (official French set
-// names from TCGdex, when known). No request is made here. Details: docs/SET-PAGES.md.
+// names from TCGdex, when known), data/sets/cards-fr.json (French card names, tools/build-card-names-fr.mjs). No request is made here. Details: docs/SET-PAGES.md.
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -81,6 +81,7 @@ const T = {
     ctaSoon: 'Sois prêt pour le jour de la sortie', ctaSoonText: 'Suis un produit dans Cardstead et reçois une alerte quand une boutique canadienne l’affiche. Gratuit, en français et en anglais.', ctaSoonBtn: 'Voir les prochaines sorties',
     more: s => `Autres extensions de la série ${s}`, moreOther: 'Autres promos et produits spéciaux', all: 'Toutes les extensions',
     source: (r, d) => `Les prix sont ceux du marché TCGplayer (ventes récentes, état Near Mint, cartes anglaises), convertis au taux de la Banque du Canada${d ? ` du ${d}` : ''} (1 USD = ${r} CAD). Ce ne sont pas des prix de boutiques canadiennes, et une carte française peut se vendre à un autre prix. Un prix demandé est ce que veulent les vendeurs, pas une vente.`,
+    cardNames: 'Noms français des cartes : TCGdex. Une carte sans nom français connu garde son nom anglais.',
     legal: 'Cardstead n’est pas affilié à Nintendo, à The Pokémon Company ni à TCGplayer.', privacy: 'Politique de confidentialité',
     hubTitle: 'Extensions Pokémon : listes de cartes et prix en $ CA', hubH1: 'Extensions Pokémon et prix en $ CA',
     hubDesc: (n, d) => `Listes de cartes et prix en dollars canadiens pour ${n} extensions Pokémon, du Set de Base à la plus récente. Prix relevés le ${d}.`,
@@ -137,7 +138,7 @@ export function readData(root = ROOT) {
   const json = f => JSON.parse(readFileSync(path.join(root, f), 'utf8')), opt = f => { try { return json(f); } catch { return null; } };
   const script = f => require(path.join(root, f)), optScript = f => { try { return script(f); } catch { return null; } };
   return {index: json('data/sets/index.json'), setFile: id => json(`data/sets/${id}.json`), calendar: opt('data/release-calendar.json'), official: opt('data/official-releases.json'),
-    namesFr: opt('data/sets/names-fr.json')?.names || {}, pack: script('pack-ev-data.js'), history: optScript('price-history.js')};
+    namesFr: opt('data/sets/names-fr.json')?.names || {}, cardsFr: opt('data/sets/cards-fr.json')?.names || {}, pack: script('pack-ev-data.js'), history: optScript('price-history.js')};
 }
 /** Prepared once per build: addresses, names, series lists and the rate. */
 export function context(data) {
@@ -158,6 +159,8 @@ export function context(data) {
   return {...data, fx, fxDate: pack.fx.date, soon, slugs, series, order, history};
 }
 const nameOf = (ctx, s, lang) => { const en = displayName(s.name), fr = lang === 'fr' ? ctx.namesFr[s.id] : null; return fr && fr !== en ? `${fr} (${en})` : en; };
+/** A card's name as shown: [name, its English name when the page shows the French one, else '']. */
+const cardOf = (ctx, id, english, lang) => { const en = cardName(english), fr = lang === 'fr' ? ctx.cardsFr?.[id] : null; return fr && fr !== en ? [fr, en] : [en, '']; };
 const seriesOf = (id, name, lang) => lang === 'fr' ? SERIES_FR[id] || name : name;
 const rate = (ctx, lang) => ctx.fx.toLocaleString(T[lang].locale, {minimumFractionDigits: 4, maximumFractionDigits: 4});
 
@@ -172,31 +175,31 @@ const setLink = (ctx, s, lang) => `<a href="${urlPath(lang, ctx.slugs.get(s.id))
 export function setPage(ctx, s, cards, lang) {
   const t = T[lang], M = usd => money(usd * ctx.fx, lang), name = nameOf(ctx, s, lang), series = seriesOf(s.series, s.seriesName, lang), isOther = s.series === 'other';
   const read = day(ctx.index.asOf, lang), future = s.released > ctx.index.asOf.slice(0, 10), released = trustedDate(s, ctx.index.asOf) ? day(s.released, lang) : '';
-  const rows = new Map(cards.map(c => [c[0], c])), top = s.chase?.[0], topText = top ? `${cardName(top[1])} (${shortNumber(top[2])}), ${M(top[4])}` : '', unpriced = s.cards - s.priced;
+  const rows = new Map(cards.map(c => [c[0], c])), top = s.chase?.[0], topName = top ? cardOf(ctx, top[0], top[1], lang)[0] : '', topText = top ? `${topName} (${shortNumber(top[2])}), ${M(top[4])}` : '', unpriced = s.cards - s.priced;
   const intro = [isOther ? t.introOther(name, released) : future ? t.introSoon(name, series, released) : t.intro(name, series, released), t.count(s.cards),
     ...(s.setValueUsd > 0 ? [t.value(M(s.setValueUsd)), ...(unpriced > 0 ? [t.missing(unpriced)] : [])] : [])].join(' ');
-  const chase = (s.chase || []).map(c => { const p = topPrint(rows.get(c[0])), tr = p ? trendCell(ctx, c[0] + '|' + p[0], 'd30', lang) : '';
-    return `<li><img src="${picture(c[0])}" width="200" height="279" loading="lazy" decoding="async" alt="${esc(cardName(c[1]))}"><strong>${esc(cardName(c[1]))}</strong><span>${esc(shortNumber(c[2]))}${rarity(c[3], lang) ? ' · ' + esc(rarity(c[3], lang)) : ''}</span><b>${M(c[4])}</b>${tr ? `<span>${t.d30} ${tr}</span>` : ''}</li>`; }).join('');
+  const chase = (s.chase || []).map(c => { const [shown, en] = cardOf(ctx, c[0], c[1], lang), p = topPrint(rows.get(c[0])), tr = p ? trendCell(ctx, c[0] + '|' + p[0], 'd30', lang) : '';
+    return `<li><img src="${picture(c[0])}" width="200" height="279" loading="lazy" decoding="async" alt="${esc(shown)}"><strong>${esc(shown)}</strong>${en ? `<span lang="en">${esc(en)}</span>` : ''}<span>${esc(shortNumber(c[2]))}${rarity(c[3], lang) ? ' · ' + esc(rarity(c[3], lang)) : ''}</span><b>${M(c[4])}</b>${tr ? `<span>${t.d30} ${tr}</span>` : ''}</li>`; }).join('');
   const kinds = ['box', 'etb', 'etb-pc', 'bundle', 'pack'].filter(k => s.sealed?.[k]);
   const sealedRows = kinds.map(k => { const [id, usd] = s.sealed[k]; return {k, usd, d7: trendCell(ctx, String(id), 'd7', lang), d30: trendCell(ctx, String(id), 'd30', lang)}; }), trends = sealedRows.some(r => r.d7 || r.d30);
   const sealed = sealedRows.length ? `<section><h2>${t.sealedTitle}</h2><div class="scroll"><table><thead><tr><th scope="col">${t.product}</th><th scope="col" class="n">${t.price}</th>${trends ? `<th scope="col" class="n">${t.d7}</th><th scope="col" class="n">${t.d30}</th>` : ''}</tr></thead><tbody>${sealedRows.map(r =>
     `<tr><th scope="row">${t.sealed[r.k]}</th><td class="n">${M(r.usd)}</td>${trends ? `<td class="n">${r.d7 || '—'}</td><td class="n">${r.d30 || '—'}</td>` : ''}</tr>`).join('')}</tbody></table></div>${trends ? `<p class="note">${t.trendNote}</p>` : ''}</section>` : '';
-  const list = cards.map(c => { const rar = rarity(c[3], lang), prints = Object.entries(c[4] || {}).sort((a, b) => a[1] - b[1]), asks = prints.length ? [] : Object.entries(c[5] || {}).sort((a, b) => a[1] - b[1]);
+  const list = cards.map(c => { const [shown, en] = cardOf(ctx, c[0], c[1], lang), rar = rarity(c[3], lang), prints = Object.entries(c[4] || {}).sort((a, b) => a[1] - b[1]), asks = prints.length ? [] : Object.entries(c[5] || {}).sort((a, b) => a[1] - b[1]);
     const line = ([p, v], note = '') => `<span>${prints.length + asks.length > 1 || p !== 'Normal' ? `<i>${esc(t.printing[p] || p)}</i> ` : ''}${M(v)}${note}</span>`;
-    return `<tr><td>${esc(shortNumber(c[2]))}</td><th scope="row">${esc(cardName(c[1]))}${rar ? `<small>${esc(rar)}</small>` : ''}</th><td class="n">${prints.length ? prints.map(p => line(p)).join('') : asks.length ? line(asks[0], ` <i>(${t.asking})</i>`) : `<i>${t.noSale}</i>`}</td></tr>`; }).join('\n');
+    return `<tr><td>${esc(shortNumber(c[2]))}</td><th scope="row">${esc(shown)}${en ? `<small lang="en">${esc(en)}</small>` : ''}${rar ? `<small>${esc(rar)}</small>` : ''}</th><td class="n">${prints.length ? prints.map(p => line(p)).join('') : asks.length ? line(asks[0], ` <i>(${t.asking})</i>`) : `<i>${t.noSale}</i>`}</td></tr>`; }).join('\n');
   const mates = ctx.series.get(s.series).filter(x => x.id !== s.id), at = ctx.series.get(s.series).findIndex(x => x.id === s.id), near = isOther ? mates.slice(Math.max(0, at - 6), Math.max(0, at - 6) + 12) : mates;
   const more = near.length ? `<section><h2>${isOther ? t.moreOther : esc(t.more(series))}</h2><ul class="chips">${near.map(x => `<li>${setLink(ctx, x, lang)}</li>`).join('')}</ul><p><a href="${urlPath(lang)}">${t.all}</a></p></section>` : '';
   const logo = /^https:\/\/assets\.tcgdex\.net\/[^"<>\s]+$/.test(s.logo || '') ? `<img class="logo" src="${s.logo}" alt="" height="70">` : '';
   const body = `<article>${logo}<p class="kicker">${isOther ? esc(t.kickerOther) : esc(t.kicker(series))}${s.code ? ' · ' + esc(s.code) : ''}</p><h1>${esc(t.title(name))}</h1>
 <p class="lead">${esc(intro)}</p><p class="asof">${t.asOf(`<time datetime="${ctx.index.asOf}">${read}</time>`)}</p>
-<dl class="stats">${stat(t.cards, s.cards)}${s.setValueUsd > 0 ? stat(t.setValue, M(s.setValueUsd)) : ''}${top ? stat(t.topCard, M(top[4]), esc(cardName(top[1]))) : ''}${released ? stat(future ? t.releases : t.released, released) : ''}</dl>
+<dl class="stats">${stat(t.cards, s.cards)}${s.setValueUsd > 0 ? stat(t.setValue, M(s.setValueUsd)) : ''}${top ? stat(t.topCard, M(top[4]), esc(topName)) : ''}${released ? stat(future ? t.releases : t.released, released) : ''}</dl>
 ${chase ? `<section><h2>${t.chase}</h2><ul class="chase">${chase}</ul></section>` : ''}
 ${sealed}
 ${cta(t, t.cta, t.ctaText, t.ctaBtn, `${t.app}#/sets/${s.id}`)}
 <section id="cards"><h2>${t.list}</h2><table class="cards"><thead><tr><th scope="col">${t.no}</th><th scope="col">${t.card}</th><th scope="col" class="n">${t.price}</th></tr></thead><tbody>
 ${list}
 </tbody></table></section>
-<p class="note">${t.source(rate(ctx, lang), day(ctx.fxDate, lang))}</p>
+<p class="note">${t.source(rate(ctx, lang), day(ctx.fxDate, lang))}${t.cardNames ? ' ' + t.cardNames : ''}</p>
 ${more}</article>`;
   return shell({lang, slug: ctx.slugs.get(s.id), title: t.title(name), desc: t.desc(name, s.cards, topText, read), body, noindex: !s.priced,
     crumbs: [['Cardstead', t.home], [t.sets, urlPath(lang)], [name, urlPath(lang, ctx.slugs.get(s.id))]]});

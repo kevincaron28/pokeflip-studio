@@ -35,5 +35,10 @@ history does not reach that day.
 - An address comes from the set's TCGplayer name. If TCGplayer renames a set, its address changes and the old one is a 404.
 - French set names come from TCGdex (`data/sets/names-fr.json`, written by the daily refresh). Until that file exists, or for a
   set it does not cover, the French page uses the English name. The address stays the same in both languages.
+- French card names come from TCGdex's open card database (`data/sets/cards-fr.json`, written by the daily refresh with
+  `tools/build-card-names-fr.mjs`), matched by TCGplayer product id, or by set and number, and always with the same English
+  name. A card with no sure match keeps its English name: sets never printed in French (Skyridge), some promos, and a few
+  energies whose French name is half English in the database. The English name stays under the French one, as the price is for
+  the English card.
 
 Look at them locally: `node tools/build-pages.mjs`, then serve `dist/`. Tests: `tests/set-pages.test.cjs`, `tests/set-pages-browser.py`.
