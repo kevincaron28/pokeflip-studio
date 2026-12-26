@@ -66,6 +66,11 @@ test('addresses: from the name, unique, and the same before and after release',a
  const after=m.context(d);assert.equal(after.slugs.get(50),before);assert.equal(after.soon.length,0,'no presale page once the set has its card list');
 });
 
+test('the app’s Share button names a page that exists, for every real set',async()=>{
+ const m=await P,Sets=require('../sets.js'),d=m.readData(),built=m.context(d).slugs,shared=Sets.slugMap(d.index.sets);
+ for(const s of d.index.sets)assert.equal(shared.get(s.id),built.get(s.id),s.name);
+});
+
 test('a set not out yet has a page with its date, products and presale prices; TCGplayer’s Miscellaneous group has none',async()=>{
  const m=await P,c=m.context(data());assert.deepEqual(c.soon.map(r=>r.name),['Next Fists']);
  const en=m.soonPage(c,c.soon[0],'en'),fr=m.soonPage(c,c.soon[0],'fr');

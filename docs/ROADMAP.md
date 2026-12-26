@@ -11,14 +11,14 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
   - [x] Sealed price trend: 7 and 30 day trend on each sealed product, in the Prices list and on its page (#129).
   - [x] Shop checker review: Face to Face Games, Board Game Bliss and Hobby Bee Canada added; ubecard.com (moved) and FrostPeak Collectibles (site down) dropped (#128).
   - [ ] The server shop checker uses the new shop list after a new `checker-v*` tag on main (cloud sessions can't make tags).
-- [ ] Set pages for search engines, asked for by Kevin on 2026-12-25 (website only, no app release). Live once its pull request is merged. How it works: `docs/SET-PAGES.md`.
+- [x] Set pages for search engines, asked for by Kevin on 2026-12-25 (website only, no app release). Live since 2026-12-26 (#134). How it works: `docs/SET-PAGES.md`.
   - [x] One plain page per card set in English and French (`/sets/…`, `/fr/sets/…`), with every card's CA$ price and the day it was read, sealed prices and trends; a page for Flowing Fists before it is out; a list of all sets; all in the site map.
   - [x] The daily price refresh no longer stops when a second old set falls just under 95% priced cards (it stopped on 2026-12-25).
-  - [ ] After the merge: send the new site map in Google Search Console, and look at which pages Google picked up after two to four weeks.
+  - [ ] Send the new site map in Google Search Console, and look at which pages Google picked up after two to four weeks.
   - [ ] A page for each sealed product. The set pages already list the main five with their prices.
   - [ ] French card names on the French pages (today: French set names, English card names, as the prices are for English cards).
   - [ ] A price trend for a whole set: needs the set value kept day by day first.
-  - [ ] The Share button on a set in the app sends its page address, for a better preview.
+  - [x] The Share button on a set in the app sends its page address, in the language shown, for a better preview.
 - [ ] 4.13.0, mid-February 2027: graded card prices and a trade check.
 - [ ] Still unchecked from the health check: whether the custom sign-in email (SMTP) is set up. Tagged builds upload to Play automatically since #120 (2026-12-15).
 

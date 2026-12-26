@@ -17,7 +17,17 @@ function owned(ledger){const sold=new Map();for(const s of ledger?.sales||[])sol
 function bySeries(index){const m=new Map();for(const s of index?.sets||[]){if(!m.has(s.series))m.set(s.series,{id:s.series,name:s.seriesName,sets:[]});m.get(s.series).sets.push(s)}
  const list=[...m.values()];for(const g of list)g.sets.sort((a,b)=>b.released.localeCompare(a.released));
  return list.sort((a,b)=>(a.id==='other')-(b.id==='other')||b.sets[0].released.localeCompare(a.sets[0].released))}
-const core={cardKey,owned,bySeries,norm};
+/* Set pages for search engines and shared links (tools/build-set-pages.mjs writes them): their names and addresses. */
+/** A set's name as shown there: no "MEE:" prefix, and Pokémon with its accent. Pure. */
+const displayName=n=>String(n||'').replace(/^(MEE|SVE):\s*/,'').replace(/\bPokemon\b/g,'Pokémon').trim();
+const slugify=n=>displayName(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+/** One address per set id: the set's name, or name-id when an older set (lower id) already has it. A set keeps the same
+ *  address from its presale page to its card list. Pure. */
+function slugMap(sets){const used=new Set(),out=new Map();
+ for(const s of [...sets].sort((a,b)=>a.id-b.id)){if(out.has(s.id))continue;let slug=slugify(s.name)||'set';if(used.has(slug))slug+='-'+s.id;used.add(slug);out.set(s.id,slug)}
+ return out}
+const pagePath=(lang,slug='')=>(lang==='fr'?'/fr':'')+'/sets/'+(slug?slug+'/':'');
+const core={cardKey,owned,bySeries,norm,displayName,slugify,slugMap,pagePath};
 root.CardsteadSets=core;
 if(typeof module!=='undefined'&&module.exports)module.exports=core;
 const doc=root.document;if(!doc)return;
@@ -248,5 +258,8 @@ root.addEventListener('cardstead:lang',()=>{if(root.CardsteadNav?.current?.()===
 root.addEventListener('cardstead:sets-changed',()=>{if(root.CardsteadNav?.current?.()==='sets')show()});
 core.show=show;
 // Page addresses (routes.js): which set is open, and opening one from a link.
-core.current=()=>open;core.title=()=>index?.sets.find(x=>x.id===open)?.name||'';core.select=id=>{if(open!==id){open=null;setData=null;if(id){open=id;filter='all';rarity='';shown=BATCH}}};
+core.current=()=>open;
+/** The web page of the open set, in the language shown ('' for the list, or before the sets are read). */
+core.sharePath=()=>{const slug=open&&index?slugMap(index.sets).get(open):'';return slug?pagePath(I()?.lang?.()==='fr'?'fr':'en',slug):''};
+core.title=()=>index?.sets.find(x=>x.id===open)?.name||'';core.select=id=>{if(open!==id){open=null;setData=null;if(id){open=id;filter='all';rarity='';shown=BATCH}}};
 })(typeof window!=='undefined'?window:globalThis);

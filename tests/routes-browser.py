@@ -76,6 +76,15 @@ try:
         load(link); page.locator("#setsView .sets-head h2").wait_for(timeout=20000)
         name = page.locator("#setsView .sets-head h2").inner_text()
         page.wait_for_function("n=>document.title===n+' · Cardstead'", arg=name)
+        # Share sends the set's own web page, in the language shown.
+        slug = page.evaluate("n=>CardsteadSets.slugify(n)", name)
+        page.locator("#setsView [data-share]").click(); page.wait_for_function("window.__shared")
+        shared = page.evaluate("window.__shared")
+        assert shared["title"] == name and shared["url"].startswith(SITE + "sets/" + slug), shared
+        page.evaluate("window.__shared=null;CardsteadI18n.set('fr')"); page.locator("#setsView .sets-head h2").wait_for(timeout=20000)
+        page.locator("#setsView [data-share]").click(); page.wait_for_function("window.__shared")
+        assert page.evaluate("window.__shared.url") == shared["url"].replace(SITE, SITE + "fr/")
+        page.evaluate("CardsteadI18n.set('en');localStorage.removeItem('cardstead-lang-v1')")  # as before: no language chosen
         page.locator("#setsView [data-sets-back]").click(); at("sets", "#/sets")
         page.locator("#setsView [data-set]").first.wait_for(timeout=10000)
 
