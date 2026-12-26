@@ -17,6 +17,10 @@ test('Pages build: same files as Vercel, short headers in _headers, Functions on
  for(const {key,value} of VH)if(key!=='Content-Security-Policy')assert.ok(h.includes(`  ${key}: ${value}`),key);
  assert.ok(h.split('\n').every(l=>l.length<=2000),'Pages limit: 2,000 characters per _headers line');
  assert.ok(VH.find(x=>x.key==='Content-Security-Policy').value.length>2000,'the CSP is why a middleware is needed');
+ // the set pages are static, so they never use a Function request; their own short CSP comes from _headers
+ for(const f of ['sets/index.html','fr/sets/index.html','set-pages.css'])assert.ok(has(f),f);
+ for(const p of ['/sets/*','/fr/sets/*'])assert.ok(h.includes(p+"\n  Content-Security-Policy: default-src 'none'"),p);
+ assert.ok(fs.readFileSync(path.join(out,'sitemap.xml'),'utf8').includes('/fr/sets/'),'the published sitemap lists the set pages');
  const routes=JSON.parse(fs.readFileSync(path.join(out,'_routes.json'),'utf8'));
  assert.deepEqual(routes.include,['/','/index.html','/privacy','/privacy.html','/sw.js','/api/*']);
 });
