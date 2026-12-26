@@ -23,6 +23,10 @@ The daily refresh (`refresh-prices.yml`) pushes new prices to `main`, which depl
 the day its prices were read and never "today", so a missed refresh shows as an older date. A trend is left out when the price
 history does not reach that day.
 
+The value of a whole set is kept day by day in `data/sets/value-history.json` (`tools/set-value-history.mjs`), as an index that
+compares only the cards priced on both days. If days are missing from it, `node tools/set-value-history.mjs --from-git`
+rebuilds it from the daily commits (needs a full clone).
+
 ## Rules kept
 - Prices are TCGplayer market prices of English cards in CA$, and the page says so. An asking price is marked as one.
 - No script, no ads, no offer markup (Cardstead sells nothing). A short Content-Security-Policy comes from `_headers`, so the
