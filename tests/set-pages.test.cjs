@@ -70,7 +70,7 @@ test('a set not out yet has a page with its date, products and presale prices; T
  const m=await P,c=m.context(data());assert.deepEqual(c.soon.map(r=>r.name),['Next Fists']);
  const en=m.soonPage(c,c.soon[0],'en'),fr=m.soonPage(c,c.soon[0],'fr');
  assert.match(en,/<h1>Next Fists: release date, products and presale prices in CA\$<\/h1>/);assert.match(en,/February 6, 2027/);assert.match(en,/\$150\.00/);assert.match(en,/no price yet/);assert.match(en,/Prerelease events from January 23, 2027/);
- assert.match(fr,/6 février 2027/);assert.match(fr,/Annoncé\./);assert.match(fr,/Série Méga-Évolution/);
+ assert.match(fr,/6 février 2027/);assert.match(fr,/Annoncé\./);assert.match(fr,/Next Fists Booster Box<small>Boîte de boosters<\/small>/);assert.match(fr,/Série Méga-Évolution/);
 });
 
 test('a promo group’s made-up recent date is not shown as its release date',async()=>{

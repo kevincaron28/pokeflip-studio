@@ -29,7 +29,7 @@ th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1p
 thead th{color:var(--muted);font-size:.82rem;font-weight:400}tbody th{font-weight:700;overflow-wrap:anywhere}
 .n{text-align:right;padding-right:0;padding-left:10px;white-space:nowrap}
 .cards td:first-child{color:var(--muted);white-space:nowrap;width:1%}
-.cards small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}.cards td span{display:block}i{font-style:normal;color:var(--muted);font-size:.82rem}
+tbody th small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}.cards td span{display:block}i{font-style:normal;color:var(--muted);font-size:.82rem}
 .cta{margin:34px 0 0;padding:4px 18px 18px;background:linear-gradient(145deg,#1b2941,#151f34);border:1px solid var(--line);border-radius:14px}.cta h2{margin-top:16px}.cta p{margin:0 0 14px;max-width:68ch}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0!important}
 .btn{display:inline-block;padding:11px 18px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;font-weight:700}

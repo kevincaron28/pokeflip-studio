@@ -63,6 +63,8 @@ const T = {
     locale: 'fr-CA', og: 'fr_CA', home: '/?lang=fr', app: '/?lang=fr', sets: 'Extensions', other: 'English',
     printing: {Normal: 'Normale', Holofoil: 'Holo', 'Reverse Holofoil': 'Reverse holo', '1st Edition': '1re édition', Unlimited: 'Illimitée', '1st Edition Holofoil': '1re édition holo', 'Unlimited Holofoil': 'Illimitée holo'},
     sealed: {pack: 'Booster', bundle: 'Lot de boosters', etb: 'Coffret Dresseur d’élite', 'etb-pc': 'Coffret Dresseur d’élite Pokémon Center', box: 'Boîte de boosters'},
+    // Under each English product name on a coming set's page.
+    kind: {pack: 'Booster', bundle: 'Lot de boosters', etb: 'Coffret Dresseur d’élite', 'etb-pc': 'Coffret Dresseur d’élite Pokémon Center', box: 'Boîte de boosters', bnb: 'Boîte Construis et combats', blister: 'Blister', tin: 'Boîte en métal', collection: 'Coffret'},
     title: n => `${n} : liste des cartes et prix en $ CA`,
     desc: (n, c, top, date) => `Prix en dollars canadiens des ${c} cartes de ${n}.${top ? ` Carte vedette : ${top}.` : ''} Prix relevés le ${date}.`,
     kicker: s => `Série ${s}`, kickerOther: 'Promos et produits spéciaux',
@@ -217,7 +219,7 @@ const rarity = (r, lang) => !r || r === 'None' || r === 'Unconfirmed' ? '' : lan
 /** The page of a set that is not out yet: its release date, sealed products and presale prices. */
 export function soonPage(ctx, r, lang) {
   const t = T[lang], M = usd => money(usd * ctx.fx, lang), name = nameOf(ctx, r, lang), o = r.official, date = day(r.date, lang), read = day(ctx.calendar.asOf, lang);
-  const products = r.products.map(p => `<tr><th scope="row">${esc(displayName(p.name))}</th><td class="n">${isNum(p.marketUsd) && p.marketUsd > 0 ? M(p.marketUsd) : `<i>${t.noPresale}</i>`}</td></tr>`).join('');
+  const products = r.products.map(p => `<tr><th scope="row">${esc(displayName(p.name))}${t.kind?.[p.kind] ? `<small>${t.kind[p.kind]}</small>` : ''}</th><td class="n">${isNum(p.marketUsd) && p.marketUsd > 0 ? M(p.marketUsd) : `<i>${t.noPresale}</i>`}</td></tr>`).join('');
   const seriesName = o?.series || '', seriesId = seriesName.toLowerCase().replace(/&/g, '').replace(/\s+/g, '-');
   const notes = [o ? (lang === 'fr' && o.noteFr || o.note || '') : t.estimate, o?.prerelease ? t.prerelease(day(o.prerelease, lang)) : ''].filter(Boolean).map(esc).join(' ');
   const links = (o?.sources || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a>`).join(' · ');
