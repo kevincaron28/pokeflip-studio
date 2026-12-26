@@ -84,7 +84,7 @@ try:
         page.evaluate("window.__shared=null;CardsteadI18n.set('fr')"); page.locator("#setsView .sets-head h2").wait_for(timeout=20000)
         page.locator("#setsView [data-share]").click(); page.wait_for_function("window.__shared")
         assert page.evaluate("window.__shared.url") == shared["url"].replace(SITE, SITE + "fr/")
-        page.evaluate("CardsteadI18n.set('en')")
+        page.evaluate("CardsteadI18n.set('en');localStorage.removeItem('cardstead-lang-v1')")  # as before: no language chosen
         page.locator("#setsView [data-sets-back]").click(); at("sets", "#/sets")
         page.locator("#setsView [data-set]").first.wait_for(timeout=10000)
 
