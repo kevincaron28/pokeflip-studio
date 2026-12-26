@@ -20,9 +20,10 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
   - [x] French card names on the French pages, with the English name under each (18,300 of 28,300 cards; the others have the same name in both languages, were never printed in French, or have no sure match).
   - [x] A 7 and 30 day trend and a graph for the value of a whole set, on its web page, and the trend in the app's All sets. Kept day by day since 2026-11-24 (rebuilt from the daily commits); how it is compared: `tools/set-value-history.mjs`.
   - [x] The Share button on a set in the app sends its page address, in the language shown, for a better preview.
-- [ ] 4.13.0, mid-February 2027. 4.12.0 is tagged, so its pull requests can be merged; the website gets them at the merge, the app at the `v4.13.0` tag.
-  - [ ] Graded card prices: PSA 10, 9, 8, BGS 9.5 and CGC 10 asking prices from eBay.ca on each card's page, one lookup per tap (`graded.js`). Built. There is no free source of graded sale prices, so they are marked as asking prices.
-  - [ ] Trade check, under Prices (`trade.js`, `#/trade`): what you give and what you get, with condition or grade, cash and your own prices; says fair within 5%, who comes out ahead, or that it can't tell. Built. Stays on the device.
+- [ ] 4.13.0, mid-February 2027. Its pull requests are merged and on the website since 2026-12-26; the app gets them at the `v4.13.0` tag, on Kevin's yes.
+  - [x] Graded card prices: PSA 10, 9, 8, BGS 9.5 and CGC 10 asking prices from eBay.ca on each card's page, one lookup per tap (`graded.js`). Built. There is no free source of graded sale prices, so they are marked as asking prices.
+  - [x] Trade check, under Prices (`trade.js`, `#/trade`): what you give and what you get, with condition or grade, cash and your own prices; says fair within 5%, who comes out ahead, or that it can't tell. Built. Stays on the device.
+  - [ ] A release reaches returning visitors at once: browsers kept scripts for hours, so someone could see new pages with old menus (found live on 2026-12-26). The service worker now asks the server each time (`sw.js`, `tests/service-worker.test.cjs`).
 - [ ] Still unchecked from the health check: whether the custom sign-in email (SMTP) is set up. Tagged builds upload to Play by themselves (#120) only once the `PLAY_SERVICE_ACCOUNT_JSON` secret is set; it was missing on 2026-12-23.
 
 The backlog below is from 2026-11-21 and was not rechecked item by item on 2026-12-23.
