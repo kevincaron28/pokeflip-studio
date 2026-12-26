@@ -706,8 +706,9 @@ body:not(.ebay-ready) #subnav [data-page="deals"]{display:none}
 /* Graded copies (graded.js) */
 .gr-box{margin-top:14px}.gr-box h3{margin:0 0 8px;font-size:15px}
 .gr-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.gr-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;min-height:44px;border-bottom:1px solid #29384e}
-.gr-price{text-align:right;margin-left:auto}
+.gr-list li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 12px;align-items:center;min-height:44px;padding-bottom:8px;border-bottom:1px solid #29384e}
+/* One text flow: price, confidence, source and cheapest listing on wrapped lines, then the ratio on its own line. */
+.gr-price .price-line{display:block;line-height:1.6}.gr-price>.note{display:block}.gr-price:has(>.btn){justify-self:end}
 /* Trade check (trade.js) */
 .td-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
 .td-sides h2{margin:0}.td-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
