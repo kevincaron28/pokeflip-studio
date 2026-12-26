@@ -36,6 +36,7 @@ try:
             page.goto(URL + "/sets/delta-reign/")
             assert page.locator("table.cards tbody tr").count() > 100
             page.locator('header a[hreflang="fr"]').click(); page.wait_for_url("**/fr/sets/delta-reign/")
+            assert page.locator('table.cards small[lang="en"]').count() > 40  # French card names, English under them
             page.locator('.crumbs a[href="/fr/sets/"]').click(); page.wait_for_url("**/fr/sets/")
             ctx.close()
         # The button opens the same set in the app, in the page's language, and the app loads from this build.

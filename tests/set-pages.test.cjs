@@ -56,6 +56,27 @@ test('French page: its own address, French name beside the English one, tu, Fren
  assert.ok(en.includes('href="/#/sets/10"')&&fr.includes('href="/?lang=fr#/sets/10"'),'opens the same set in the app');
 });
 
+test('French page: a card’s official French name when it is known, its English name under it; never on the English page',async()=>{
+ const d=data({cardsFr:{12:'Petite Friture',11:'Grand <Rex>-ex'}}),fr=await page(d,10,'fr'),en=await page(d,10,'en');
+ assert.match(fr,/Petite Friture<small lang="en">Small Fry<\/small><small>Commune<\/small>/);
+ assert.match(fr,/<strong>Grand &lt;Rex&gt;-ex<\/strong><span lang="en">Big &lt;Rex&gt; ex<\/span>/);
+ assert.match(fr,/Carte vedette : Grand &lt;Rex&gt;-ex/);
+ assert.match(fr,/<th scope="row">Odd One<small>/,'no French name: the English one, once');
+ assert.match(fr,/Noms français des cartes : TCGdex/);assert.doesNotMatch(en,/Petite Friture|TCGdex/);
+});
+
+test('French card names: only a sure match, by product id or by set and number, with the same English name',async()=>{
+ const m=await import('../tools/build-card-names-fr.mjs');
+ assert.deepEqual(m.names('const card: Card = {\n\tname: {\n\t\ten: "Boss\'s \\"Orders\\"",\n\t\t\'es-mx\': "x",\n\t\tfr: \'Ordres d\\\'un Boss\'\n\t},\n\tattacks: [{\n\t\tname: {\n\t\t\ten: "No"\n\t\t}\n\t}]'),{en:'Boss\'s "Orders"',fr:"Ordres d'un Boss"});
+ for(const [a,b] of [['Miraidon - 082 [Staff]','Miraidon'],['Celebi Prism Star','Celebi ◇'],['Umbreon Star','Umbreon ☆'],['Nidoran F','Nidoran♀'],['Pikachu (Delta Species) - 035 (Value Pack)','Pikachu δ'],["Professor's Research [Professor Oak] - 178/182","Professor's Research"]])assert.equal(m.compareName(a),m.compareName(b),a);
+ assert.notEqual(m.compareName('Unown [Z]'),m.compareName('Unown [E]'));assert.notEqual(m.compareName('Lucario LV.X'),m.compareName('Lucario'));
+ assert.equal(m.compareNumber('082'),m.compareNumber('82/100'));assert.equal(m.compareNumber('TG01/TG30'),'tg1');
+ const db=[{en:'Test Set',group:7,cards:[{number:'001',en:'Charizard',fr:'Dracaufeu',ids:[1]},{number:'2',en:'Bulbasaur',fr:'Bulbizarre',ids:[]},{number:'3',en:'Fire Energy',fr:'Énergie Fire',ids:[3]},{number:'4',en:'Pikachu',fr:'Pikachu',ids:[4]},{number:'5',en:'Seel',fr:'Otaria',ids:[]},{number:'6',en:'Mew',ids:[6]}]},
+  {en:'Other Set',group:8,cards:[{number:'9',en:'Wrong One',fr:'Mauvaise',ids:[5,9]},{number:'1',en:'Slowbro',fr:'Flagadoss',ids:[10]},{number:'2',en:'Slowbro',fr:'Autre nom',ids:[10]}]}];
+ const ours=[{id:7,name:'Test Set',cards:[[1,'Charizard - 001/100','001/100'],[2,'Bulbasaur (Cosmos Holo)','002/100'],[3,'Fire Energy','3'],[4,'Pikachu','4'],[5,'Seel','5'],[6,'Mew','6'],[9,'Ivysaur','2'],[10,'Slowbro','77']]}];
+ assert.deepEqual(m.frenchCards(ours,db),{1:'Dracaufeu',2:'Bulbizarre',5:'Otaria'},'no guess when the names, the number or two French names disagree');
+});
+
 test('addresses: from the name, unique, and the same before and after release',async()=>{
  const m=await P;
  assert.equal(m.slugify('Pokemon GO'),'pokemon-go');assert.equal(m.slugify('SVE: Scarlet & Violet Energies'),'scarlet-and-violet-energies');assert.equal(m.slugify("Champion's Path"),'champions-path');
