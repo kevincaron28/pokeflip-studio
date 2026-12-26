@@ -5,7 +5,7 @@
  * - Restock power tools fold into one "Advanced" section; My area & stores moves to Settings. */
 (function(root){'use strict';
 const GROUPS=[
- {id:'prices',tab:'prices',pages:['prices','product','sets','packs'],chips:[['prices','chip.find'],['sets','chip.sets'],['packs','chip.packs']]},
+ {id:'prices',tab:'prices',pages:['prices','product','sets','packs','trade'],chips:[['prices','chip.find'],['sets','chip.sets'],['trade','chip.trade'],['packs','chip.packs']]},
  {id:'watch',tab:'restock',pages:['restock','calendar','deals'],chips:[['restock','chip.watches'],['calendar','chip.calendar'],['deals','chip.ebay']]},
  // Cards you own or want, with prices and alerts (owner decision, 25 Nov 2026: replaces the portfolio, scanner, lots and sales).
  {id:'mycards',tab:'mycards',pages:['mycards'],chips:[]},

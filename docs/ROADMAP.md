@@ -5,7 +5,7 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
 
 - [x] 4.10.1: the Android app reads today's prices from the website (#124), released 2026-12-22.
 - [x] 4.11.0: collection value graph, import from Collectr, TCGplayer and CSV, rating prompt after a good moment (#126), released 2026-12-22, ahead of its mid-January plan.
-- [ ] 4.12.0, by 2027-01-30: alerts ready for the Flowing Fists set (expected about 2027-02-06). Built and merged on 2026-12-23; the tag, the Play upload and Google review wait for Kevin's yes.
+- [x] 4.12.0, planned by 2027-01-30, live on Google Play since 2026-12-23: alerts ready for the Flowing Fists set (expected about 2027-02-06). Built, merged and tagged on 2026-12-23 (`v4.12.0`, GitHub release with the same name). Its build made the app bundle but skipped the Play upload (no `PLAY_SERVICE_ACCOUNT_JSON` secret in the repository), so the bundle was sent from Play Console.
   - [x] New set countdown: the next set (Flowing Fists) at the top of Drops with its release date, its sealed products and one tap to watch each in your area (#131).
   - [x] Watch presales: a watch for a product that is not out yet alerts once at its first preorder and once at its first stock, from every check Cardstead makes, Cardstead's own shop checks included (#130).
   - [x] Sealed price trend: 7 and 30 day trend on each sealed product, in the Prices list and on its page (#129).
@@ -20,10 +20,10 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
   - [x] French card names on the French pages, with the English name under each (18,300 of 28,300 cards; the others have the same name in both languages, were never printed in French, or have no sure match).
   - [x] A 7 and 30 day trend and a graph for the value of a whole set, on its web page, and the trend in the app's All sets. Kept day by day since 2026-11-24 (rebuilt from the daily commits); how it is compared: `tools/set-value-history.mjs`.
   - [x] The Share button on a set in the app sends its page address, in the language shown, for a better preview.
-- [ ] 4.13.0, mid-February 2027. Merge its pull requests only after 4.12.0 is tagged, or they go out with it.
+- [ ] 4.13.0, mid-February 2027. 4.12.0 is tagged, so its pull requests can be merged; the website gets them at the merge, the app at the `v4.13.0` tag.
   - [ ] Graded card prices: PSA 10, 9, 8, BGS 9.5 and CGC 10 asking prices from eBay.ca on each card's page, one lookup per tap (`graded.js`). Built. There is no free source of graded sale prices, so they are marked as asking prices.
-  - [ ] Trade check.
-- [ ] Still unchecked from the health check: whether the custom sign-in email (SMTP) is set up. Tagged builds upload to Play automatically since #120 (2026-12-15).
+  - [ ] Trade check, under Prices (`trade.js`, `#/trade`): what you give and what you get, with condition or grade, cash and your own prices; says fair within 5%, who comes out ahead, or that it can't tell. Built. Stays on the device.
+- [ ] Still unchecked from the health check: whether the custom sign-in email (SMTP) is set up. Tagged builds upload to Play by themselves (#120) only once the `PLAY_SERVICE_ACCOUNT_JSON` secret is set; it was missing on 2026-12-23.
 
 The backlog below is from 2026-11-21 and was not rechecked item by item on 2026-12-23.
 

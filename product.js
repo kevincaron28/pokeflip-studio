@@ -223,7 +223,7 @@ async function init(){
  root.addEventListener('cardstead:show',async e=>{if(e.detail==='prices'){await ensure();renderResults();deeper()}});
  root.addEventListener('cardstead:lang',()=>{if(items&&root.CardsteadNav?.current?.()==='prices')renderResults();if(last&&root.CardsteadNav?.current?.()==='product')open(last)});
 }
-core.trendText=trendText;core.open=open;core.ensure=ensure;core.items=()=>items;core.ref=()=>last?refOf(last):null;
+core.trendText=trendText;core.valueCad=valueCad;core.loadCards=loadCards;core.open=open;core.ensure=ensure;core.items=()=>items;core.ref=()=>last?refOf(last):null;
 /** The web page of the sealed product shown, in the language shown; '' for a card. */
 core.sharePath=()=>{const S=root.CardsteadSets;if(last?.kind!=='sealed'||!S?.slugMap)return '';
  const slug=S.slugMap(items.filter(x=>x.kind==='sealed')).get(last.id);return slug?S.productPath(I().lang()==='fr'?'fr':'en',slug):''};

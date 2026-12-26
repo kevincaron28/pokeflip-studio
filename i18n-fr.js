@@ -1034,6 +1034,8 @@
 "Enter the 8-character code from /link.":"Entre le code de 8 caractères reçu avec /link.",
 "All sets":"Toutes les extensions",
 "Every series and set, with the value of a complete set, the chase cards and sealed prices, in CA$.":"Chaque série et extension, avec la valeur d’une extension complète, les cartes recherchées et les prix des produits scellés, en $ CA.",
+"Trade check":"Vérifier un échange",
+"Add what you give and what you get, and see if the trade is fair in CA$.":"Ajoute ce que tu donnes et ce que tu reçois, et vois si l’échange est juste en $ CA.",
 "reverse holo not stated":"reverse holo non indiqué",
 "reverse holo, a different printing":"reverse holo, une autre impression",
 "value uncertain":"valeur incertaine",
