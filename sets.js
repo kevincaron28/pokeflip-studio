@@ -214,12 +214,14 @@ function openCard(c){
   ${priced?'':`<p class="sc-ebay" data-cd-ebay></p>`}
   <p class="note">${esc(t('cd.source',day(index.asOf),fx?fx.toFixed(4):'—'))}</p>
   <div class="sc-detail-chart" data-cd-chart></div>
+  <div class="gr-box" data-cd-graded></div>
   ${actions(c)}</div>`,c);if(!box)return;
  // A larger picture where TCGplayer has one; the usual 200 px one otherwise.
  const im=box.querySelector('img.sc-detail-pic');if(im&&P)im.addEventListener('error',()=>{im.src=P.tcgSrc(c[0])},{once:true});
  wireActions(box,c,()=>{if(box.dataset.card===String(c[0]))openCard(c)});
  const eb=box.querySelector('[data-cd-ebay]');if(eb&&root.CardsteadEbayLive)root.CardsteadEbayLive.render(eb,{name:cardName(c),number:c[2],set:s.name,printing:'',grade:'raw',lang:'en'},{compact:true});
  chart(box.querySelector('[data-cd-chart]'),c);
+ const best=SC.cheapest(c);root.CardsteadGraded?.render(box.querySelector('[data-cd-graded]'),{name:cardName(c),number:c[2],set:s.name,printing:best?best.printing:SC.defaultPrinting(c)},best&&best.kind==='sold'?cad(best.usd):null);
 }
 /** Price history of the card, one printing at a time (only cards Cardstead keeps a history for). */
 async function chart(host,c){

@@ -703,3 +703,8 @@ body:not(.ebay-ready) #subnav [data-page="deals"]{display:none}
  section>h1:before{display:none}
  section>.muted:first-of-type{padding-bottom:16px;margin-bottom:16px}
 }
+/* Graded copies (graded.js) */
+.gr-box{margin-top:14px}.gr-box h3{margin:0 0 8px;font-size:15px}
+.gr-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gr-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;min-height:44px;border-bottom:1px solid #29384e}
+.gr-price{text-align:right;margin-left:auto}
