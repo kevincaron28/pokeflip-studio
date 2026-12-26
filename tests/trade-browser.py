@@ -32,6 +32,8 @@ try:
             for pat in ("**/products.json*", "https://tcgplayer-cdn.tcgplayer.com/**", "https://api.tcgdex.net/**"):
                 ctx.route(pat, lambda r: r.fulfill(status=404, body=""))
             def ebay(r):
+                # The app first asks once whether eBay is set up (?status=1); only a search is a lookup.
+                if "mode=value" not in r.request.url: return r.fulfill(status=200, content_type="application/json", body='{"configured":true}')
                 asked.append(r.request.url); r.fulfill(status=200, content_type="application/json", body=json.dumps(LISTINGS))
             ctx.route("**/api/ebay-search**", ebay)
             page = ctx.new_page(); errors = []; page.on("pageerror", lambda e: errors.append(str(e)))
@@ -51,7 +53,8 @@ try:
             assert "estimate" in page.locator("#tdList-get").inner_text()
             page.locator("#tdList-get [data-td-state]").select_option("PSA 10")
             page.wait_for_function("document.querySelector('#tdSum-get').textContent.includes('1,015')", timeout=10000)
-            assert len(asked) == 1 and "asking price" in page.locator("#tdList-get").inner_text()
+            assert len(asked) == 1, asked
+            assert "asking price" in page.locator("#tdList-get").inner_text()
             assert "ahead" in verdict() and "cash on your side" in page.locator("#tdResult").inner_text()
             # Your own prices and cash: 500 against 480 + 20.
             page.locator("#tdList-give [data-td-manual]").fill("500"); page.locator("#tdList-give [data-td-manual]").press("Tab")
