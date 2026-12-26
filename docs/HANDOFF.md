@@ -77,7 +77,7 @@ These accounts serve several apps. Changes to them can affect the others, so che
 ## 5. Recipes
 
 - **Android release:** tag `v<x>` on the merge commit; the Android release job builds the signed Play bundle as a run
-  artifact (no GitHub release). Signing key in `Desktop\Cardstead\signing`. With secret `PLAY_SERVICE_ACCOUNT_JSON` it also uploads to Play production;
+  artifact (no GitHub release). Signing key in `Desktop\Cardstead\signing`. With secret `PLAY_SERVICE_ACCOUNT_JSON` it also uploads to Play internal testing, never to production;
   update `mobile/play/whatsnew/` first (`docs/play/auto-upload.md`). Cloud sessions can't push tags: publish a release
   for the tag on GitHub's new-release page.
 - **Pages commands** (`wrangler pages ...`) run only from the repo folder `Desktop\Cardstead\pokeflip-studio`.

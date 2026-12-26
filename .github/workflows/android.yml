@@ -153,12 +153,19 @@ jobs:
           name: pokeflip-release-aab
           path: mobile/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+      - name: Version code and SHA-256 of the signed bundle
+        run: |
+          for f in android/app/build/outputs/bundle/release/*.aab; do
+            jarsigner -verify "$f" | grep -q "jar verified" || { echo "::error::$(basename "$f") is not signed"; exit 1; }
+            echo "::notice title=Signed bundle::$VERSION_NAME, version code $VERSION_CODE, $(basename "$f"), SHA-256 $(sha256sum "$f" | cut -d' ' -f1)"
+          done
       - name: Play API key present?
         id: play
         env: { SA: '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}' }
         run: |
           if [ -n "$SA" ]; then echo "upload=true" >> "$GITHUB_OUTPUT"; else echo "::notice::No PLAY_SERVICE_ACCOUNT_JSON secret: upload the bundle artifact to Play Console by hand"; fi
-      - name: Upload to Google Play production (full rollout, notes from mobile/play/whatsnew)
+      # Never production from here: a tested bundle is promoted in Play Console, on the owner's yes (docs/play/auto-upload.md).
+      - name: Upload to Google Play internal testing (notes from mobile/play/whatsnew)
         if: ${{ steps.play.outputs.upload == 'true' }}
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
@@ -166,6 +173,6 @@ jobs:
           packageName: top.kcaron.cardstudio
           releaseFiles: mobile/android/app/build/outputs/bundle/release/*.aab
           releaseName: ${{ env.VERSION_NAME }}
-          track: production
+          track: internal
           status: completed
           whatsNewDirectory: mobile/play/whatsnew
