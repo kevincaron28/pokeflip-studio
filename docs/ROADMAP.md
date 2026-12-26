@@ -18,7 +18,7 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
   - [ ] Look at which pages Google picked up, between 2027-01-10 and 2027-01-24.
   - [x] A page for each sealed product of the recent sets and of Flowing Fists (780 products, English and French): price, trend, price per pack, a year's graph. The Share button on a sealed product sends it.
   - [x] French card names on the French pages, with the English name under each (18,300 of 28,300 cards; the others have the same name in both languages, were never printed in French, or have no sure match).
-  - [ ] A price trend for a whole set: needs the set value kept day by day first.
+  - [x] A 7 and 30 day trend and a graph for the value of a whole set, on its web page, and the trend in the app's All sets. Kept day by day since 2026-11-24 (rebuilt from the daily commits); how it is compared: `tools/set-value-history.mjs`.
   - [x] The Share button on a set in the app sends its page address, in the language shown, for a better preview.
 - [ ] 4.13.0, mid-February 2027: graded card prices and a trade check.
 - [ ] Still unchecked from the health check: whether the custom sign-in email (SMTP) is set up. Tagged builds upload to Play automatically since #120 (2026-12-15).

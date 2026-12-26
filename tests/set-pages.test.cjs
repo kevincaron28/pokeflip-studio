@@ -169,3 +169,27 @@ test('French set names: matched through TCGdex’s own set ids, left out when mi
  assert.deepEqual(frenchNames([{id:1,name:'Phantasmal Flames'},{id:2,name:'Scarlet & Violet 151'},{id:3,name:'Base Set'},{id:4,name:'Only English'},{id:5,name:'Unknown'}],en,fr),{1:'Flammes Fantasmagoriques',3:'Set de Base'});
  assert.deepEqual(frenchNames([{id:1,name:'Base Set'}],null,null),{});
 });
+
+test('whole-set value: only cards priced on both days count, an odd one-day jump is left out, the index carries on',async()=>{
+ const V=await import('../tools/set-value-history.mjs'),c=(id,p)=>[id,'x',String(id),'',p];
+ assert.equal(V.change([c(1,{Normal:10}),c(2,{Normal:10})],[c(1,{Normal:11}),c(2,{Normal:11})]),1.1);
+ assert.equal(V.change([c(1,{Normal:10}),c(2,{}),c(3,{Normal:5})],[c(1,{Normal:11}),c(2,{Normal:500}),c(3,{})]),1.1,'a price that appears or goes away moves nothing');
+ assert.equal(V.change([c(1,{Holofoil:20})],[c(1,{Normal:2,Holofoil:22})]),1.1,'same printing on both days');
+ assert.equal(V.change([c(1,{Normal:10}),c(2,{Normal:1400})],[c(1,{Normal:11}),c(2,{Normal:3500})]),1.1,'one odd sale');
+ assert.equal(V.change([c(1,{Normal:10})],[c(1,{Normal:11}),c(2,{Normal:1}),c(3,{Normal:1})]),null,'too few cards to compare');assert.equal(V.change(null,[c(1,{Normal:1})]),null);
+ let h=null;for(let i=0;i<40;i++)h=V.addDay(h,day('2026-11-01',i),1.4,{7:i?1.01:null,...(i>30?{8:i>31?1:null}:{})});
+ assert.equal(h.dates.at(-1),'2026-12-10');assert.ok(h.dates.length<40&&h.dates.includes('2026-11-02')&&!h.dates.includes('2026-11-03'),'35 days, then Mondays');
+ assert.equal(h.fx.length,h.dates.length);for(const l of Object.values(h.series))assert.equal(l.length,h.dates.length);
+ assert.ok(Math.abs(V.setTrend(h,7).d7-(1.01**7-1))<1e-3);assert.equal(V.setTrend(h,8).d30,null,'a set too new has no 30 day trend');
+ const again=V.addDay(h,'2026-12-10',1.4,{7:2,8:1});assert.equal(again.dates.length,h.dates.length);assert.ok(Math.abs(again.series[7].at(-1)/h.series[7].at(-1)-2)<1e-4,'a second run the same day replaces its point');
+ const gap=V.addDay(h,'2026-12-11',1.4,{7:null,8:1});assert.equal(gap.series[7].filter(x=>x!==null).length,1,'no comparison: starts again, no made-up trend');
+ assert.equal(V.addDay(h,'2026-12-01',1.4,{7:1}),h,'never goes back in time');
+});
+
+test('whole-set value on the page: trend and graph end at today’s total; the real file covers every set',async()=>{
+ const dates=Array.from({length:31},(_,i)=>day('2026-11-24',i)),values={dates,fx:dates.map(()=>1.5),series:{10:dates.map((_,i)=>100+i)}};
+ const en=await page(data({values}),10,'en');assert.match(en,/<dt>Complete set, 30 days<\/dt><dd><span class="tr up">\+30%/);assert.match(en,/Price graph: \$34\.62 on November 24, 2026, \$45\.00 on December 24, 2026\./);assert.match(en,/Value of the complete set/);
+ assert.match(await page(data({values}),10,'fr'),/Extension complète, 30 jours/);
+ assert.doesNotMatch(await page(data(),10,'en'),/Value of the complete set/);
+ const m=await P,d=m.readData();for(const s of d.index.sets)assert.ok(d.values.series[s.id],s.name);
+});

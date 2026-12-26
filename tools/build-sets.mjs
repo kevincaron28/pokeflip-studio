@@ -9,13 +9,16 @@
 // so it matches "one of each card in the binder". Sealed products, code cards and energy-less extras are not counted.
 // Set logos: TCGdex's set logo (assets.tcgdex.net), matched by set name; a set TCGdex does not have keeps no logo.
 // French set names (data/sets/names-fr.json, for the French set pages): TCGdex's French set list, same matching.
+//   data/sets/value-history.json  the value of each whole set day by day, and its 7 and 30 day trend in the index (tools/set-value-history.mjs)
 //   data/sets/cards.json       one short row per card of every set, for the Prices search
 // Run: node tools/build-sets.mjs  [--only 24831,604]   |   --logos-only adds logos to the existing data/sets/index.json
 //      --names-only rebuilds data/sets/names-fr.json for the sets already in data/sets/index.json
 //      --cards-only rebuilds data/sets/cards.json from the set files, without any request
 import {mkdirSync, writeFileSync, readFileSync, readdirSync} from 'node:fs';
 import {dirname, join} from 'node:path';
+import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import * as Values from './set-value-history.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data/sets');
@@ -118,6 +121,14 @@ function writeCardIndex() {
   writeFileSync(join(OUT, 'cards.json'), JSON.stringify({asOf: index.asOf, currency: 'USD', cards}));
   console.log(`${cards.length} cards written to data/sets/cards.json`);
 }
+/** Today's point of every set's value, and each set's 7 and 30 day trend. The prices still go out if this fails. */
+function addTrends(index, asOf, changes) {
+  try {
+    const fx = createRequire(import.meta.url)('../pack-ev-data.js').fx.usdToCad, history = Values.addDay(Values.read(), asOf.slice(0, 10), fx, changes);
+    Values.write(history);
+    for (const s of index) { const t = Values.setTrend(history, s.id); if (t.d7 !== null || t.d30 !== null) s.trend = {d7: t.d7 && Math.round(t.d7 * 1e4) / 1e4, d30: t.d30 && Math.round(t.d30 * 1e4) / 1e4}; }
+  } catch (e) { console.error('Set value trends not updated:', e.message); }
+}
 async function main() {
   if (process.argv.includes('--cards-only')) return writeCardIndex();
   if (process.argv.includes('--names-only')) return writeFrenchNames(JSON.parse(readFileSync(join(OUT, 'index.json'), 'utf8')).sets);
@@ -130,7 +141,8 @@ async function main() {
     .filter(g => !only.length || only.includes(g.groupId));
   const today = new Date().toISOString().slice(0, 10), soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
   mkdirSync(OUT, {recursive: true});
-  const index = [], upcoming = [];
+  const index = [], upcoming = [], changes = {};
+  const yesterday = id => { try { return JSON.parse(readFileSync(join(OUT, id + '.json'), 'utf8')).cards; } catch { return null; } };
   for (const g of groups) {
     const [prods, prices] = [await getJson(`${BASE}/${g.groupId}/products`), (await sleep(250), await getJson(`${BASE}/${g.groupId}/prices`))];
     await sleep(250);
@@ -171,12 +183,15 @@ async function main() {
     const s = seriesOf(g);
     index.push({id: g.groupId, name: cleanSetName(g.name), code: g.abbreviation || '', released: g.publishedOn.slice(0, 10), series: s.id, seriesName: s.name,
       cards: cards.length, priced: priced.length, listed, setValueUsd: setValue, chase, sealed});
+    const before = yesterday(g.groupId); changes[g.groupId] = before && Values.change(before, cards);
     writeFileSync(join(OUT, g.groupId + '.json'), JSON.stringify({id: g.groupId, name: cleanSetName(g.name), cards}));
     process.stdout.write('.');
   }
   index.sort((a, b) => (b.released.localeCompare(a.released)) || a.name.localeCompare(b.name));
   await addLogos(index);
-  writeFileSync(join(OUT, 'index.json'), JSON.stringify({asOf: new Date().toISOString(), currency: 'USD', source: 'TCGplayer market price via tcgcsv.com',
+  const asOf = new Date().toISOString();
+  if (!only.length) addTrends(index, asOf, changes);
+  writeFileSync(join(OUT, 'index.json'), JSON.stringify({asOf, currency: 'USD', source: 'TCGplayer market price via tcgcsv.com',
     setValueRule: 'one of each numbered card at its cheapest printing', sets: index}));
   writeCardIndex();
   await writeFrenchNames([...index, ...new Map(upcoming.map(u => [u.setId, {id: u.setId, name: u.set}])).values()].filter((s, i, a) => a.findIndex(x => x.id === s.id) === i));

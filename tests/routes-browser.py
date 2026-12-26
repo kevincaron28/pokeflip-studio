@@ -21,6 +21,10 @@ try:
         ctx.route("**/rpc/{restock_feed,shop_prices}", lambda r: r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body='{"items":null}'))  # no live network
         for pat in ("**/products.json*", "https://tcgplayer-cdn.tcgplayer.com/**", "**/api/**", "https://api.tcgdex.net/**"):
             ctx.route(pat, lambda r: r.fulfill(status=404, body=""))
+        # A set value trend, as the daily refresh writes it.
+        index = json.loads((ROOT / "data/sets/index.json").read_text(encoding="utf-8"))
+        for s in index["sets"]: s["trend"] = {"d7": 0.031, "d30": -0.052}
+        ctx.route("**/data/sets/index.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(index)))
         ctx.add_init_script("navigator.share=async d=>{window.__shared=d}")
         page = ctx.new_page(); errors = []; page.on("pageerror", lambda e: errors.append(str(e)))
         def at(section, hash_):
@@ -66,6 +70,7 @@ try:
         # A set.
         load("#/sets"); at("sets", "#/sets")
         page.locator("#setsView [data-set]").first.wait_for(timeout=20000)
+        assert "30 days −5.2%" in page.locator("#setsView .sets-val").first.inner_text()
         page.locator("#setsView [data-set]").first.click()
         page.wait_for_function("/^#\\/sets\\/\\d+$/.test(location.hash)")
         link = page.evaluate("location.hash")
@@ -76,6 +81,7 @@ try:
         load(link); page.locator("#setsView .sets-head h2").wait_for(timeout=20000)
         name = page.locator("#setsView .sets-head h2").inner_text()
         page.wait_for_function("n=>document.title===n+' · Cardstead'", arg=name)
+        assert "7 days +3.1% · 30 days −5.2%" in page.locator("#setsView .sets-worth").inner_text()
         # Share sends the set's own web page, in the language shown.
         slug = page.evaluate("n=>CardsteadSets.slugify(n)", name)
         page.locator("#setsView [data-share]").click(); page.wait_for_function("window.__shared")

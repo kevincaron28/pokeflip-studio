@@ -43,6 +43,8 @@ const BASE=()=>root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardst
 const cad=usd=>isNum(usd)&&isNum(fx)?usd*fx:null;
 const day=d=>{const x=Date.parse(d||'');return Number.isFinite(x)?new Date(x).toLocaleDateString(I()?.lang?.()==='fr'?'fr-CA':'en-CA',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):''};
 const img=id=>root.CardsteadPics?root.CardsteadPics.imgOr(root.CardsteadPics.tcgSrc(id),{cls:'pic'}):'';
+/** The trend of a whole set's value: "7 days +1.2% · 30 days −3%", '' when the daily file has none yet. */
+function trendHtml(s,keys=['d7','d30']){return keys.map(k=>{const v=s.trend?.[k];return isNum(v)?`<span class="${v>0.02?'g-up':v<-0.02?'g-down':'g-flat'}">${esc(t('tr.'+k,I()?I().pct(v):Math.round(v*100)+'%'))}</span>`:''}).filter(Boolean).join(' · ')}
 async function load(){
  if(!index){const r=await fetch(BASE()+'/data/sets/index.json',{cache:'no-cache'});if(!r.ok)throw Error('sets '+r.status);index=await r.json()}
  if(!isNum(fx)){const d=root.CardsteadPackEv?.loadData?await root.CardsteadPackEv.loadData():root.CardsteadPackData;fx=d?.fx?.usdToCad??null}
@@ -60,7 +62,7 @@ function list(){
   const P=root.CardsteadPics,pic=P?(s.logo?P.img(s.logo,{cls:'pic sets-logo'}):P.imgOr(P.tcgSrc(pk&&pk[0]),{cls:'pic sets-logo sets-pack'})):'';
   return `<li><button type="button" class="sets-row has-pic" data-set="${s.id}">${pic}<span class="sets-main"><strong>${esc(s.name)}</strong>${counts[s.id]?`<span class="sc-row-progress"><i style="width:${Math.min(100,Math.round(counts[s.id]/Math.max(1,s.cards)*100))}%"></i></span><span class="note">${esc(t('sc.rowOwned',counts[s.id],s.cards))}</span>`:''}<span class="note">${esc(day(s.released))} · ${esc(t('sets.cards',s.cards))}${c?` · ${esc(t('sets.chase'))}: ${esc(c[1])} ${esc(M(cad(c[4])))}`:''}</span>
   ${pk||etb||bx?`<span class="note">${[pk&&t('sets.pack')+' '+M(cad(pk[1])),etb&&t('sets.etb')+' '+M(cad(etb[1])),bx&&t('sets.box')+' '+M(cad(bx[1]))].filter(Boolean).map(esc).join(' · ')}</span>`:''}</span>
-  <span class="sets-val"><span class="note">${esc(t('sets.value'))}</span><strong>${esc(M(cad(s.setValueUsd)))}</strong></span></button></li>`}).join('')||`<li class="empty">${esc(t('sets.none'))}</li>`}</ul>`;
+  <span class="sets-val"><span class="note">${esc(t('sets.value'))}</span><strong>${esc(M(cad(s.setValueUsd)))}</strong>${s.trend?`<span class="note">${trendHtml(s,['d30'])}</span>`:''}</span></button></li>`}).join('')||`<li class="empty">${esc(t('sets.none'))}</li>`}</ul>`;
  const sInput=$('setsSearch');sInput.oninput=()=>{query=sInput.value;const pos=sInput.selectionStart;list();const n=$('setsSearch');n.focus();n.setSelectionRange(pos,pos)};
  host.querySelectorAll('[data-series]').forEach(b=>b.onclick=()=>{series=b.dataset.series;query='';list()});
  host.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>detail(Number(b.dataset.set)));
@@ -86,7 +88,7 @@ function render(){
  visible=cards;
  const chip=(attr,val,cur,label)=>`<button type="button" class="chip${cur===val?' on':''}" ${attr}="${esc(val)}">${esc(label)}</button>`;
  host.innerHTML=`<div class="page-bar"><button type="button" class="btn smallbtn" data-sets-back>← ${esc(t('sets.back'))}</button><button type="button" class="btn smallbtn" data-share>${esc(t('share.label'))}</button></div>
- <div class="sets-head">${s.logo&&root.CardsteadPics?root.CardsteadPics.img(s.logo,{cls:'pic sets-head-logo'}):''}<div><p class="ac-kind">${esc(s.seriesName)} · ${esc(day(s.released))}${s.code?' · '+esc(s.code):''}</p><h2>${esc(s.name)}</h2></div></div>
+ <div class="sets-head">${s.logo&&root.CardsteadPics?root.CardsteadPics.img(s.logo,{cls:'pic sets-head-logo'}):''}<div><p class="ac-kind">${esc(s.seriesName)} · ${esc(day(s.released))}${s.code?' · '+esc(s.code):''}</p><h2>${esc(s.name)}</h2>${isNum(cad(s.setValueUsd))&&s.setValueUsd>0?`<p class="note sets-worth">${esc(t('sets.value'))} <strong>${esc(M(cad(s.setValueUsd)))}</strong>${s.trend?' · '+trendHtml(s):''}</p>`:''}</div></div>
  <div class="panel sc-progress" id="scProgress">${progressHtml(sum)}</div>
  <div class="sc-tools">
   <div class="sets-sort" role="group">${chip('data-sc-filter','all',filter,t('sc.all'))}${chip('data-sc-filter','missing',filter,t('sc.missing'))}${chip('data-sc-filter','owned',filter,t('sc.owned'))}</div>
