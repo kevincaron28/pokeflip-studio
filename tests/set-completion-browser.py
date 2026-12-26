@@ -26,7 +26,8 @@ try:
             ctx.route("https://tcgplayer-cdn.tcgplayer.com/**", lambda r: r.fulfill(status=404, body=""))
             ctx.route("https://api.tcgdex.net/**", lambda r: r.fulfill(status=404, body=""))
             ctx.add_init_script(f"localStorage.setItem('cardstead-lang-v1','\"{lang}\"')")
-            page = ctx.new_page(); errors = []
+            page = ctx.new_page(); errors = []; asked = []
+            page.on("request", lambda q: asked.append(q.url) if "/api/ebay-search" in q.url else None)
             page.on("pageerror", lambda e: errors.append(str(e))); page.on("dialog", lambda d: d.accept())
             page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="domcontentloaded")
             page.wait_for_function("typeof CardsteadNav!=='undefined'&&typeof CardsteadSetCompletion!=='undefined'")
@@ -46,6 +47,11 @@ try:
             assert page.locator("#scSheet .sc-variants li").count() >= 1
             page.wait_for_selector("#scSheet [data-cd-chart] .note, #scSheet [data-cd-chart] .g-wrap")
             assert page.locator("#scGrid li.own").count() == 0, "a tap no longer ticks the card"
+            # Graded copies: five grades, no lookup until one is tapped; eBay off says so.
+            gr = page.locator("#scSheet [data-cd-graded] li"); assert gr.count() == 5
+            assert not any("PSA" in u or "BGS" in u for u in asked), asked
+            gr.nth(0).locator("button").click(); page.wait_for_function("document.querySelector('#scSheet [data-gr=\"PSA 10\"] .note')?.textContent.includes('eBay') && !document.querySelector('#scSheet [data-gr=\"PSA 10\"] [role=status]')")
+            assert sum("PSA%2010" in u for u in asked) == 1, asked
             page.locator('#scSheet [data-sc-act="set"]').click()  # Add to my set from the details
             assert page.locator("#scSheet .sc-detail").is_visible(), "details stay open"
             page.keyboard.press("Escape"); assert page.locator("#scSheet").is_hidden()

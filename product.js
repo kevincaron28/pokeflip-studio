@@ -200,6 +200,7 @@ async function open(it,from){
  ${it.kind==='sealed'?'<div id="productShops" class="shop-price" hidden></div>':''}
  ${it.kind==='sealed'?`<div class="prod-watch">${w?`<span class="pill green">✓ ${esc(t('p.watching'))} · ≤ ${esc(M(w.ceiling))}</span>`:`<details id="watchBox"><summary class="btn primary">${esc(t('p.watch'))}</summary><form id="watchForm" class="watch-form"><label class="field" for="watchMax">${esc(t('p.maxPrice'))}</label><input id="watchMax" type="number" min="1" step="1" inputmode="decimal" required value="${def.ceiling??''}"><p class="note">${esc(t('p.watchNote'))}</p><button class="btn primary" type="submit">${esc(t('p.save'))}</button></form></details>`}</div>`:String(it.card?.id).startsWith('tcg-')?'':`<p><span class="pill">${esc(t('p.onEbay'))}</span> <a class="btn smallbtn" href="#" data-goto-deals>${esc(t('chip.ebay'))}</a></p>`}
  <div id="productChart" class="g-box">${graded(it)?`<p class="g-empty">${esc(t('p.gradedNoHistory'))}</p>${raw?`<button type="button" class="btn smallbtn" data-item="${esc(refOf(raw))}">${esc(t('p.seeRaw'))}</button>`:''}`:''}</div>
+ ${it.kind==='card'&&!graded(it)?'<div id="productGraded" class="gr-box"></div>':''}
  ${it.kind==='sealed'?'<div id="productCompare" class="cmp cmp-inline"></div>':''}
  <p><a class="btn smallbtn" href="https://www.tcgplayer.com/product/${encodeURIComponent(it.id)}" target="_blank" rel="noopener noreferrer">${esc(t('p.tcg'))}</a></p>`;
  host.querySelector('img.prod-img')?.addEventListener('error',e=>e.target.remove(),{once:true});
@@ -209,6 +210,7 @@ async function open(it,from){
  if(it.kind==='sealed')root.CardsteadRestockFeed?.productPrice($('productShops'),it);
  if(it.kind==='sealed')C?.render($('productCompare'),{product:it.name,format:WATCH_FORMAT[it.type]});
  if(it.kind==='card'&&it.card)root.CardsteadEbayLive?.render($('productEbay'),it.card);
+ if($('productGraded')&&it.card)root.CardsteadGraded?.render($('productGraded'),{...it.card,printing:it.printing||it.card.printing},val);
  $('watchForm')?.addEventListener('submit',e=>{e.preventDefault();const n=Number($('watchMax').value);if(!(n>0))return;
   try{root.PokeFlipRestock.addWatch({...def,ceiling:n});open(it)}catch(err){alert(err.message)}});
  root.scrollTo?.(0,0);
