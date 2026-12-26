@@ -38,3 +38,8 @@ tbody th small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
 .sets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 24px}
 .sets li{border-bottom:1px solid #26324a;padding:4px 0 10px}.sets a{display:block;padding:6px 0 0;font-weight:700}.sets span{color:var(--muted);font-size:.85rem}
 @media(max-width:640px){.chase{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.product{display:flex;gap:18px;align-items:flex-start}.product img{width:160px;height:160px;object-fit:contain;border-radius:12px;background:#fff;padding:6px;flex:none;color:#33415c;font-size:.8rem}
+.g-svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.g-line{fill:none;stroke:var(--mint);stroke-width:2.5}.g-area{fill:#6ddbaf1f}.g-grid{stroke:#29384e}.g-lab{fill:var(--muted);font-size:12px}.g-last{fill:var(--mint);stroke:var(--deep);stroke-width:2}
+section>.scroll+.note+.chips,section>.scroll+.chips{margin-top:14px}
+@media(max-width:480px){.product{flex-direction:column}.product img{align-self:center}.g-lab{font-size:18px}}

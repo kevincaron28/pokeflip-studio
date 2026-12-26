@@ -49,7 +49,7 @@ try:
         assert page.title() == "Surging Sparks Booster Box · Cardstead", page.title()
         page.locator("#productView [data-share]").click()
         page.wait_for_function("window.__shared")
-        assert page.evaluate("window.__shared") == {"title": "Surging Sparks Booster Box", "url": SITE + link}
+        assert page.evaluate("window.__shared") == {"title": "Surging Sparks Booster Box", "url": SITE + "products/surging-sparks-booster-box/"}
         page.locator("#productView [data-back]").click(); at("prices", "")
         page.go_forward(); at("product", link)
         load(link); at("product", link)

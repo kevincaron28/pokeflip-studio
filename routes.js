@@ -23,8 +23,8 @@ function parse(hash){
  }catch{return null}
  const page=Object.keys(PAGES).find(k=>PAGES[k]===path);return page?{page}:null;
 }
-/** The address to send someone: always the public website, without the sender's language. A set has a web page of its own
- *  (`path`, one per language), which messaging apps can preview: they never see what follows a "#". Pure. */
+/** The address to send someone: always the public website, without the sender's language. A set and a sealed product have a web
+ *  page of their own (`path`, one per language), which messaging apps can preview: they never see what follows a "#". Pure. */
 function shareUrl(hash,path=''){return path?SITE+path.replace(/^\//,''):SITE+(hash==='#/'?'':hash)}
 const core={SITE,PAGES,toHash,parse,shareUrl};
 root.CardsteadRoutes=core;
@@ -63,7 +63,7 @@ core.back=()=>{if(!(root.history.state?.depth>0))return false;root.history.back(
 /** An on-screen "← Back": the browser's Back when that leads to the same place, so history does not loop. */
 core.backTo=(p,id)=>root.history.state?.from===toHash(p,id)&&core.back();
 async function share(){
- const url=shareUrl(toHash(page,idOf(page))||'#/',page==='sets'?root.CardsteadSets?.sharePath?.():''),title=nameOf(page)||'Cardstead';
+ const url=shareUrl(toHash(page,idOf(page))||'#/',(page==='sets'?root.CardsteadSets:page==='product'?root.CardsteadProduct:null)?.sharePath?.()||''),title=nameOf(page)||'Cardstead';
  // The Android app opens the phone's share sheet.
  if(await root.PokeFlipNative?.share?.({title,url}))return;
  try{if(root.navigator.share){await root.navigator.share({title,url});return}}catch(e){if(e?.name==='AbortError')return}

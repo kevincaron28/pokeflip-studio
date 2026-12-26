@@ -7,6 +7,7 @@ plain page per card set, readable without running the app:
 |---|---|
 | `/sets/`, `/fr/sets/` | Every set by series |
 | `/sets/delta-reign/`, `/fr/sets/delta-reign/` | One set: every card with its price, the most valuable cards, sealed products, 7 and 30 day trends |
+| `/products/delta-reign-booster-box/`, `/fr/products/…` | One sealed product of a recent set or of a set that is not out yet: price, 7 and 30 day trend, price per pack, a graph of up to a year, the other products of the set |
 | `/sets/flowing-fists/` | A set that is not out yet: release date, products, presale prices. The same address becomes the full page at release |
 
 ## How they are made
@@ -26,11 +27,16 @@ history does not reach that day.
 - Prices are TCGplayer market prices of English cards in CA$, and the page says so. An asking price is marked as one.
 - No script, no ads, no offer markup (Cardstead sells nothing). A short Content-Security-Policy comes from `_headers`, so the
   pages stay static and use no Function request.
-- A set with no price at all has a page but is kept out of search (`noindex`, not in the site map).
+- A set or product with no price at all has a page but is kept out of search (`noindex`, not in the site map).
+- A price per pack only for a plain booster box (36), booster bundle (6) or 3-pack blister, the counts in `alert-value.js`.
+- In French, the plain products of a set are named by kind and set (Boîte de boosters Règne Delta), with the English name
+  under it. Any other product keeps the name on its box.
 - TCGplayer gives undated promo groups yesterday's date, so a promo group's date shows only once it is 60 days old.
 
 ## Good to know
-- The Share button on a set in the app sends its page, in the language shown (`sets.js` holds the names and addresses, for
+- Sealed products come from `pack-ev-data.js` (the sets the app follows, Sword & Shield on) and `data/release-calendar.json`
+  (sets not out yet). A product keeps its address when its set comes out. About 2,000 pages in all; Cloudflare Pages takes 20,000 files.
+- The Share button on a set or a sealed product in the app sends its page, in the language shown (`sets.js` holds the names and addresses, for
   the app and for these pages).
 - An address comes from the set's TCGplayer name. If TCGplayer renames a set, its address changes and the old one is a 404.
 - French set names come from TCGdex (`data/sets/names-fr.json`, written by the daily refresh). Until that file exists, or for a
