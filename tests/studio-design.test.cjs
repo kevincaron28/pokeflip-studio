@@ -15,7 +15,7 @@ test('new design assets have a real identity, with no external theme dependency'
   assert.ok(fs.readFileSync('studio-horizon.svg','utf8').includes('<svg'));
 });
 test('four main tabs (Prices, Drops, My cards, Settings); the scanner and portfolio pages are gone',()=>{
-  for(const id of ['prices','product','sets','packs','restock','calendar','deals','mycards','settings','deal','ebay','sealed'])assert.match(html,new RegExp('<section id="'+id+'"'),id);
+  for(const id of ['prices','product','sets','trade','packs','restock','calendar','deals','mycards','settings','deal','ebay','sealed'])assert.match(html,new RegExp('<section id="'+id+'"'),id);
   for(const id of ['home','dashboard','scan','lots','inventory','sales'])assert.doesNotMatch(html,new RegExp('<section id="'+id+'"|data-tab="'+id+'"'),id+' is gone');
   assert.deepEqual((html.match(/class="tab(?: on)?" data-tab="(\w+)"/g)||[]).map(x=>x.match(/data-tab="(\w+)"/)[1]),['prices','restock','mycards','settings']);
   assert.match(html,/class="tab on" data-tab="prices"/,'Prices opens first');assert.match(html,/<section id="prices">/);

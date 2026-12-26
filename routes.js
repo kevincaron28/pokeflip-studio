@@ -4,8 +4,8 @@
  * in the language shown. */
 (function(root){'use strict';
 const SITE='https://cardstead.kcaron.top/';
-const PAGES={prices:'',sets:'sets',packs:'packs',restock:'drops',calendar:'drops/calendar',deals:'drops/ebay',mycards:'watchlist',settings:'settings',help:'help',deal:'settings/buy-or-pass',ebay:'settings/ebay-sold',sealed:'settings/sealed'};
-const TITLES={sets:'chip.sets',packs:'chip.packs',restock:'nav.drops',calendar:'chip.calendar',deals:'chip.ebay',mycards:'nav.mycards',settings:'nav.settings',help:'chip.help',deal:'chip.deal',ebay:'chip.ebaySold',sealed:'chip.sealed'};
+const PAGES={prices:'',sets:'sets',packs:'packs',trade:'trade',restock:'drops',calendar:'drops/calendar',deals:'drops/ebay',mycards:'watchlist',settings:'settings',help:'help',deal:'settings/buy-or-pass',ebay:'settings/ebay-sold',sealed:'settings/sealed'};
+const TITLES={sets:'chip.sets',packs:'chip.packs',trade:'chip.trade',restock:'nav.drops',calendar:'chip.calendar',deals:'chip.ebay',mycards:'nav.mycards',settings:'nav.settings',help:'chip.help',deal:'chip.deal',ebay:'chip.ebaySold',sealed:'chip.sealed'};
 /** The address of a page; '' when there is none (a product page without its product). Pure. */
 function toHash(page,id){
  if(page==='product')return id?'#/product/'+encodeURIComponent(id):'';
