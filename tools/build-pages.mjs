@@ -3,7 +3,7 @@
  * plus:
  *  - _headers:     the security headers of vercel.json for every file, except the Content-Security-Policy
  *                  (too long for a _headers line; functions/_middleware.js adds the full set on pages);
- *  - sets/, fr/sets/ and a longer sitemap.xml: one plain page per card set (tools/build-set-pages.mjs, docs/SET-PAGES.md);
+ *  - sets/, products/, fr/… and a longer sitemap.xml: one plain page per card set and sealed product (tools/build-set-pages.mjs, docs/SET-PAGES.md);
  *  - _routes.json: where Functions run (the pages, the service worker and /api/*); everything else is static.
  * Cloudflare Pages settings: build command "node tools/build-pages.mjs", output directory "dist".
  * Run locally: node tools/build-pages.mjs && npx wrangler pages dev dist
@@ -27,7 +27,7 @@ export const SET_PAGES_CSP = "default-src 'none'; img-src 'self' https://assets.
 export function headerRules(vercel) {
   const all = vercel.headers.find(h => h.source === '/(.*)').headers;
   const lines = ['/*', ...all.filter(h => h.key !== 'Content-Security-Policy').map(h => `  ${h.key}: ${h.value}`)];
-  for (const p of ['/sets/*', '/fr/sets/*']) lines.push(p, '  Content-Security-Policy: ' + SET_PAGES_CSP);
+  for (const p of ['/sets/*', '/fr/sets/*', '/products/*', '/fr/products/*']) lines.push(p, '  Content-Security-Policy: ' + SET_PAGES_CSP);
   for (const l of lines) if (l.length > 2000) throw new Error('A _headers line is over 2,000 characters: ' + l.slice(0, 60));
   return lines.join('\n') + '\n';
 }

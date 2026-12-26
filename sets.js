@@ -27,7 +27,9 @@ function slugMap(sets){const used=new Set(),out=new Map();
  for(const s of [...sets].sort((a,b)=>a.id-b.id)){if(out.has(s.id))continue;let slug=slugify(s.name)||'set';if(used.has(slug))slug+='-'+s.id;used.add(slug);out.set(s.id,slug)}
  return out}
 const pagePath=(lang,slug='')=>(lang==='fr'?'/fr':'')+'/sets/'+(slug?slug+'/':'');
-const core={cardKey,owned,bySeries,norm,displayName,slugify,slugMap,pagePath};
+/** The page of one sealed product (its slug comes from slugMap too). Pure. */
+const productPath=(lang,slug)=>(lang==='fr'?'/fr':'')+'/products/'+slug+'/';
+const core={productPath,cardKey,owned,bySeries,norm,displayName,slugify,slugMap,pagePath};
 root.CardsteadSets=core;
 if(typeof module!=='undefined'&&module.exports)module.exports=core;
 const doc=root.document;if(!doc)return;

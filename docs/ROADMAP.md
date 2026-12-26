@@ -16,7 +16,7 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
   - [x] The daily price refresh no longer stops when a second old set falls just under 95% priced cards (it stopped on 2026-12-25).
   - [x] New site map sent in Google Search Console on 2026-12-26: Google read it the same minute and found 433 pages.
   - [ ] Look at which pages Google picked up, between 2027-01-10 and 2027-01-24.
-  - [ ] A page for each sealed product. The set pages already list the main five with their prices.
+  - [x] A page for each sealed product of the recent sets and of Flowing Fists (780 products, English and French): price, trend, price per pack, a year's graph. The Share button on a sealed product sends it.
   - [x] French card names on the French pages, with the English name under each (18,300 of 28,300 cards; the others have the same name in both languages, were never printed in French, or have no sure match).
   - [ ] A price trend for a whole set: needs the set value kept day by day first.
   - [x] The Share button on a set in the app sends its page address, in the language shown, for a better preview.
