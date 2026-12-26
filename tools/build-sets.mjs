@@ -8,8 +8,10 @@
 // Set value = one copy of every numbered card, each at its cheapest printing (the normal print, not the reverse holo),
 // so it matches "one of each card in the binder". Sealed products, code cards and energy-less extras are not counted.
 // Set logos: TCGdex's set logo (assets.tcgdex.net), matched by set name; a set TCGdex does not have keeps no logo.
+// French set names (data/sets/names-fr.json, for the French set pages): TCGdex's French set list, same matching.
 //   data/sets/cards.json       one short row per card of every set, for the Prices search
 // Run: node tools/build-sets.mjs  [--only 24831,604]   |   --logos-only adds logos to the existing data/sets/index.json
+//      --names-only rebuilds data/sets/names-fr.json for the sets already in data/sets/index.json
 //      --cards-only rebuilds data/sets/cards.json from the set files, without any request
 import {mkdirSync, writeFileSync, readFileSync, readdirSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -59,11 +61,23 @@ const UPCOMING_KIND = [['etb-pc', /pokemon center elite trainer box/i], ['etb', 
   ['bnb', /build (&|and) battle/i], ['blister', /blister/i], ['tin', /\btins?\b/i], ['pack', /booster pack/i], ['collection', /collection|premium|box/i]];
 export function cleanSetName(name) { return name.replace(/^(ME\d*|SV\d*|SWSH\d*):\s*/i, '').replace(/^(SM|XY)\s*-\s*/i, '').trim(); }
 
-/** Logo URL per set name, from TCGdex's set list. Names compared without accents, punctuation or case. Pure (given the list). */
+/** Logo URL per set name, from TCGdex's set list. Pure (given the list). */
 export function logoMap(tcgdexSets) {
+  return byName((tcgdexSets || []).filter(s => s && s.logo && /^https:\/\/assets\.tcgdex\.net\//.test(s.logo)), s => s.logo + '.webp');
+}
+/** Official French name per TCGplayer set id, from TCGdex's English and French set lists (same id in both). A set with
+ *  no French name, or the same name in both languages, is left out. Pure (given the lists). */
+export function frenchNames(index, en, fr) {
+  const french = new Map((fr || []).map(s => [s.id, String(s.name || '').trim()])), idOf = byName((en || []).filter(s => s && s.name), s => s.id), out = {};
+  const english = new Map((en || []).map(s => [s.id, s.name]));
+  for (const s of index) { const id = idOf(s.name), name = id && french.get(id); if (name && name.length < 80 && name !== english.get(id) && name !== s.name) out[s.id] = name; }
+  return out;
+}
+/** A lookup by set name, compared without accents, punctuation or case. Pure (given the list). */
+function byName(list, value) {
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
   const m = new Map();
-  for (const s of tcgdexSets || []) if (s && s.logo && /^https:\/\/assets\.tcgdex\.net\//.test(s.logo) && !m.has(norm(s.name))) m.set(norm(s.name), s.logo + '.webp');
+  for (const s of list) if (!m.has(norm(s.name))) m.set(norm(s.name), value(s));
   // Also: 'Scarlet & Violet Base Set' is 'Scarlet & Violet' there, 'Scarlet & Violet 151' is '151' (never the 1999 Base Set).
   return name => { const n = norm(name), noBase = n.replace(/ base set$/, ''), noSeries = n.replace(/^(scarlet and violet|sword and shield|sun and moon|black and white|xy) /, '');
     return m.get(n) || (noBase !== n ? m.get(noBase) : null) || (noSeries !== n && noSeries !== 'base set' ? m.get(noSeries) : null) || null; };
@@ -73,6 +87,15 @@ async function addLogos(index) {
   const logo = logoMap(list);
   for (const s of index) { const l = logo(s.name); if (l) s.logo = l; else delete s.logo; }
   return index;
+}
+/** data/sets/names-fr.json. On any failure the file from the last good day stays. */
+async function writeFrenchNames(index) {
+  let en = null, fr = null;
+  try { en = await getJson('https://api.tcgdex.net/v2/en/sets'); fr = await getJson('https://api.tcgdex.net/v2/fr/sets'); } catch { return; }
+  const names = frenchNames(index, en, fr), n = Object.keys(names).length;
+  if (!n) return;
+  writeFileSync(join(OUT, 'names-fr.json'), JSON.stringify({source: 'TCGdex (api.tcgdex.net), official French set names', names}, null, 1) + '\n');
+  console.log(`${n} French set names written to data/sets/names-fr.json`);
 }
 /** A card's name without the collector number TCGplayer repeats in it ("Eevee - 62/100 [Platinum]"). Pure. */
 export function cardName(name) { return String(name).replace(/\s+-\s+[A-Za-z]*\d+[A-Za-z]*\/[A-Za-z]*\d+[A-Za-z]*(?=[\s([]|$)/, ' ').replace(/\s+/g, ' ').trim().replace(/\s+-\s+[A-Za-z]*\d+[A-Za-z]*$/, ''); }
@@ -97,6 +120,7 @@ function writeCardIndex() {
 }
 async function main() {
   if (process.argv.includes('--cards-only')) return writeCardIndex();
+  if (process.argv.includes('--names-only')) return writeFrenchNames(JSON.parse(readFileSync(join(OUT, 'index.json'), 'utf8')).sets);
   if (process.argv.includes('--logos-only')) {
     const file = join(OUT, 'index.json'), data = JSON.parse(readFileSync(file, 'utf8'));
     await addLogos(data.sets); writeFileSync(file, JSON.stringify(data));
@@ -155,6 +179,7 @@ async function main() {
   writeFileSync(join(OUT, 'index.json'), JSON.stringify({asOf: new Date().toISOString(), currency: 'USD', source: 'TCGplayer market price via tcgcsv.com',
     setValueRule: 'one of each numbered card at its cheapest printing', sets: index}));
   writeCardIndex();
+  await writeFrenchNames([...index, ...new Map(upcoming.map(u => [u.setId, {id: u.setId, name: u.set}])).values()].filter((s, i, a) => a.findIndex(x => x.id === s.id) === i));
   upcoming.sort((a, b) => a.date.localeCompare(b.date) || a.set.localeCompare(b.set) || a.name.localeCompare(b.name));
   writeFileSync(join(ROOT, 'data/release-calendar.json'), JSON.stringify({asOf: new Date().toISOString(), source: 'TCGplayer presale products via tcgcsv.com (estimated release dates)', items: upcoming}) + '\n');
   console.log(`\n${index.length} sets written to data/sets/, ${upcoming.length} upcoming products to data/release-calendar.json`);

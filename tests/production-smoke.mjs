@@ -53,6 +53,15 @@ if(worker) {
   for(const path of new Set(assets)) if(path!=='./'&&path!=='./manifest.webmanifest'&&path!=='./icon-192.png'&&path!=='./icon-512.png') await get(path);
  }
 }
+// The set pages for search engines: checked once the live sitemap lists them.
+const map=await get('./sitemap.xml');
+if(map){
+ const urls=[...map.body.toString('utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname).filter(p=>/^\/(fr\/)?sets\//.test(p));
+ for(const path of urls.length?[...new Set(['/sets/','/fr/sets/',...urls.filter(p=>p!=='/sets/'&&p!=='/fr/sets/').slice(0,2)])]:[]){
+  const p=await get(path);
+  if(p&&!p.body.toString('utf8').includes('<link rel="canonical" href="https://cardstead.kcaron.top'+path+'">'))failures.push('Set page '+path+' does not name itself as canonical');
+ }
+}
 console.log('Checked '+checked.length+' public resources:', checked.map(x=>x.path+'('+x.bytes+'B)').join(', '));
 if(failures.length){console.error('Production smoke FAILED:', failures.join('; '));process.exitCode=1}
 else console.log('Production smoke PASSED for '+base.origin);

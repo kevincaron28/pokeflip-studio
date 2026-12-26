@@ -115,6 +115,7 @@
 "Cannot save inconsistent records:":"Impossible d’enregistrer des données incohérentes :",
 "Captured":"Capturées :",
 "Card":null,
+"Card prices by set":null,"Prix par extension":null,
 "Card condition":"État de la carte",
 "Card data:":"Données des cartes :",
 "Card finish":"Finition de la carte",
