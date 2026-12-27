@@ -849,7 +849,7 @@
 "sleeved booster":"booster sous pochette",
 "sleeved pack":null,
 "Slot / rarity":"Emplacement / rareté",
-"Snapshot too large for sync":"Données trop grosses pour la synchronisation",
+"Your list is too big for the cloud backup. Export a backup file instead; your cards stay saved on this device.":"Ta liste est trop grosse pour la sauvegarde infonuagique. Exporte plutôt un fichier de sauvegarde; tes cartes restent enregistrées sur cet appareil.",
 "Sold":"Vendue",
 "Sold item price (excluding shipping)":"Prix vendu (sans l’envoi)",
 "Sold listing URL must be an HTTPS eBay URL":"Le lien de l’annonce vendue doit être un lien eBay HTTPS",

@@ -68,7 +68,7 @@ function rows(text){
   records.push({name,set:get(r,'set'),number:get(r,'number'),qty,printing:get(r,'printing'),condition:COND(get(r,'condition')),
    lang:LANG(get(r,'language')),grade:grade(get(r,'grade')),productId:Number.isInteger(pid)&&pid>0?pid:null,
    paid:paid!==''&&Number.isFinite(Number(paid.replace(/[$\s]/g,'')))&&Number(paid.replace(/[$\s]/g,''))>=0?Number(paid.replace(/[$\s]/g,'')):null})}
- return {kind,records,skipped:skipped+Math.max(0,all.length-1-MAX_ROWS)};
+ return {kind,records,skipped,over:Math.max(0,all.length-1-MAX_ROWS)};
 }
 /** Set names compared loosely: no code prefix ("SV: ", "SWSH12: "), no "Pokemon", accents or punctuation. Pure. */
 function setKey(s){return norm(String(s||'').replace(/^[A-Za-z]{1,5}\d{0,3}[a-z]?\s*:\s*/,'')).replace(/\bpokemon\b/g,'').replace(/\s+/g,' ').trim()}
@@ -91,16 +91,34 @@ function printingFor(card,raw){
  const hit=own.find(p=>norm(p)===label)||own.find(p=>norm(p)===want);
  return hit||null;
 }
+/** The set's cards by product id and by number, built once per set (a file can have thousands of rows). */
+const LOOKUP=new WeakMap();
+function lookup(data){
+ let l=LOOKUP.get(data);if(l)return l;l={id:new Map(),full:new Map(),front:new Map()};
+ const put=(m,k,c)=>{const a=m.get(k);if(a)a.push(c);else m.set(k,[c])};
+ for(const c of data.cards){if(!l.id.has(c[0]))l.id.set(c[0],c);const n=numKey(c[2]);put(l.full,n,c);put(l.front,n.split('/')[0],c)}
+ LOOKUP.set(data,l);return l;
+}
+/** Whole card name without its number: "Pikachu - 025/165 (Poke Ball Pattern)" -> "pikachu poke ball pattern". Pure. */
+function fullName(s){return norm(String(s||'').replace(/\s+-\s+[A-Z]*\d+[a-z]?(\/[A-Z]*\d+)?(?=\s|$)/i,''))}
+/** One card among several with the same number and first name (Poke Ball Pattern, Prerelease...): the one whose whole
+ *  name is the row's. A row with no such mention is the plain card only when it states a printing that none of the
+ *  others come in: an app may leave the mention out. Pure. */
+function exactName(cards,rec){
+ const want=fullName(rec.name),hit=cards.filter(c=>fullName(c[1])===want);if(hit.length!==1)return null;
+ if(/[([]/.test(rec.name))return hit[0];
+ return norm(rec.printing)&&!cards.some(c=>c!==hit[0]&&printingFor(c,rec.printing))?hit[0]:null;
+}
 /** Matches one record to a card of its set. {status:'ok'|'review', card, printing, why}. Pure. */
 function match(rec,set,data){
  if(rec.lang==='other')return {status:'review',why:'language'};
  if(!set||!data?.cards)return {status:'review',why:'set'};
- let card=null;
- if(rec.productId)card=data.cards.find(c=>c[0]===rec.productId)||null;
+ let card=null;const at=lookup(data);
+ if(rec.productId)card=at.id.get(rec.productId)||null;
  if(!card){const n=numKey(rec.number);if(!n)return {status:'review',why:'number'};
-  const byNum=data.cards.filter(c=>numKey(c[2])===n||numKey(c[2]).split('/')[0]===n.split('/')[0]&&!n.includes('/'));
+  const byNum=(n.includes('/')?at.full:at.front).get(n)||[];
   const named=byNum.filter(c=>sameName(c[1],rec.name));
-  if(named.length!==1)return {status:'review',why:byNum.length?'name':'number'};card=named[0]}
+  card=named.length===1?named[0]:exactName(named,rec);if(!card)return {status:'review',why:byNum.length?'name':'number'}}
  else if(!sameName(card[1],rec.name))return {status:'review',why:'name'};
  const printing=printingFor(card,rec.printing);if(!printing)return {status:'review',card,why:'printing'};
  return {status:'ok',card,printing};
@@ -125,7 +143,7 @@ async function plan(text,{index,loadSet,usdToCad,now=Date.now()}){
   if(set){if(!cache.has(set.id))cache.set(set.id,await Promise.resolve(loadSet(set.id)).catch(()=>null));data=cache.get(set.id)}
   const m=match(rec,set,data);if(m.status==='ok')ok++;else{review++;reasons[m.why]=(reasons[m.why]||0)+1}
   entries.push(entry(rec,set,m,usdToCad,now))}
- return {kind:r.kind,ok,review,skipped:r.skipped,entries,reasons,paidSkipped:r.records.length>0&&r.records.every(x=>x.paid===null)};
+ return {kind:r.kind,ok,review,skipped:r.skipped,over:r.over,entries,reasons,paidSkipped:r.records.length>0&&r.records.every(x=>x.paid===null)};
 }
 const core={parseCsv,detect,rows,grade,setKey,findSet,numKey,sameName,printingFor,match,entry,plan,COLUMNS,MAX_ROWS};
 root.CardsteadImport=core;
@@ -144,7 +162,7 @@ function html(){
  if(pending.error)return `<div class="panel mc-import" id="mcImport"><p class="alert">${esc(t('im.err.'+pending.error))}</p><div class="row"><button type="button" class="btn smallbtn" data-im-cancel="1">${esc(t('mc.cancel'))}</button></div></div>`;
  const why=Object.entries(pending.reasons).map(([k,n])=>t('im.why.'+k,n)).join(' · ');
  return `<div class="panel mc-import" id="mcImport"><h2>${esc(t('im.title.'+pending.kind))}</h2>
-  <ul class="note"><li>${esc(t('im.ok',pending.ok))}</li>${pending.review?`<li>${esc(t('im.review',pending.review))}${why?' ('+esc(why)+')':''}</li>`:''}${pending.skipped?`<li>${esc(t('im.skipped',pending.skipped))}</li>`:''}${pending.paidSkipped&&pending.kind!=='cardstead'?`<li>${esc(t('im.noPaid'))}</li>`:''}</ul>
+  <ul class="note"><li>${esc(t('im.ok',pending.ok))}</li>${pending.review?`<li>${esc(t('im.review',pending.review))}${why?' ('+esc(why)+')':''}</li>`:''}${pending.skipped?`<li>${esc(t('im.skipped',pending.skipped))}</li>`:''}${pending.over?`<li>${esc(t('im.over',MAX_ROWS,pending.over))}</li>`:''}${pending.paidSkipped&&pending.kind!=='cardstead'?`<li>${esc(t('im.noPaid'))}</li>`:''}</ul>
   <div class="row">${pending.entries.length?`<button type="button" class="btn primary" data-im-add="1">${esc(t('im.add',pending.entries.length))}</button>`:''}<button type="button" class="btn" data-im-cancel="1">${esc(t('mc.cancel'))}</button></div></div>`;
 }
 async function read(file,render){
@@ -155,11 +173,12 @@ async function read(file,render){
  catch{pending={error:'read',reasons:{}}}
  busy=false;render();
 }
-/** Adds the planned cards. Returns the number added (merged duplicates count as added). */
+/** Adds the planned cards with one save. Returns the number added (merged duplicates count as added); when the device has
+ *  no room for them, nothing is added and the panel says so. */
 function add(){
- const L=root.pokeflipLedger;if(!pending||!L?.addCard)return 0;let n=0;
- for(const e of pending.entries){try{if(L.addCard(e))n++}catch{}}
- const ok=pending.ok;pending=null;
+ const L=root.pokeflipLedger;if(!pending||!L?.addCards)return 0;
+ const r=L.addCards(pending.entries);if(!r.saved){pending={error:'full',reasons:{}};return 0}
+ const n=r.added+r.merged,ok=pending.ok;pending=null;
  root.pokeflipToast?.(t('im.done',n));
  // A good moment: cards came over and most were matched (app-actions.js asks for a rating once).
  if(ok>=5)root.dispatchEvent(new Event('cardstead:good-moment'));

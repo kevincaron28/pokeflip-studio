@@ -251,12 +251,11 @@ function watchOne(c){const L=root.pokeflipLedger,s=index.sets.find(x=>x.id===ope
  try{const r=L.addCard(watchEntry(s,c,p,v));if(r)root.pokeflipToast?.(t('sc.watchedOne'))}catch{}}
 /** Send the missing cards to the Watchlist (one tap, confirmed): exact printing, today's TCGplayer price. */
 function watchMissing(s,sum){
- const L=root.pokeflipLedger;if(!L?.addCard)return;
+ const L=root.pokeflipLedger;if(!L?.addCards)return;
  // The most valuable missing cards first (an unpriced card last), at most WATCH_MAX.
  const list=[...sum.missing].sort((a,b)=>(b.price?.usd??-1)-(a.price?.usd??-1)).slice(0,WATCH_MAX);if(!list.length||!confirm(t('sc.watchConfirm',list.length,s.name)))return;
- let added=0;
- for(const m of list){try{const r=L.addCard(watchEntry(s,m.card,m.printing,m.price));if(r&&!r.merged)added++}catch{}}
- root.pokeflipToast?.(t('sc.watched',added));
+ const r=L.addCards(list.map(m=>watchEntry(s,m.card,m.printing,m.price)));
+ root.pokeflipToast?.(t(r.saved?'sc.watched':'mc.full',r.added));
 }
 async function show(){const host=$('setsView');if(!host)return;try{await load()}catch{host.innerHTML=`<p class="empty">${esc(t('sets.fail'))}</p>`;return}open?detail(open):list()}
 root.addEventListener('cardstead:show',e=>{hideSheet();if(e.detail==='sets')show()});

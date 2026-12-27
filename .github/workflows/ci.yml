@@ -68,6 +68,7 @@ jobs:
       - run: python tests/alerts-browser.py
       - run: python tests/play-feedback-browser.py
       - run: python tests/collection-browser.py
+      - run: python tests/large-list-browser.py
       - run: python tests/native-ads-browser.py
       - run: python tests/csp-check.py
   deployed-site:
