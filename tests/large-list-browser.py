@@ -68,7 +68,7 @@ try:
         page.evaluate("window.box=document.getElementById('mcFilter')")
         page.locator("#mcFilter").click(); page.keyboard.type("pikachu")
         assert page.evaluate("document.activeElement===window.box&&window.box.isConnected&&window.box.value==='pikachu'")
-        names = page.locator(".mc-card strong").all_inner_texts()
+        names = page.locator(".mc-card .mc-main").all_inner_texts()
         assert names and all("pikachu" in n.lower() for n in names), names[:5]
         key = page.evaluate("""(()=>{const f=document.getElementById('mcFilter');const run=v=>{const t=performance.now();f.value=v;f.dispatchEvent(new Event('input'));return performance.now()-t};
           return ['c','ch','cha','char','c'].map(run).sort((a,b)=>a-b)[2]})()""")
