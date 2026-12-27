@@ -99,6 +99,8 @@ function lookup(data){
  for(const c of data.cards){if(!l.id.has(c[0]))l.id.set(c[0],c);const n=numKey(c[2]);put(l.full,n,c);put(l.front,n.split('/')[0],c)}
  LOOKUP.set(data,l);return l;
 }
+/** The name a card gets in the Watchlist: no number, but its mention stays, or two versions would read the same. Pure. */
+function shownName(s){const m=String(s).match(/^(.*?)\s+-\s+[A-Z]*\d+[a-z]?\/?.*?(\s*\(.*)?$/i);return m?m[1]+(m[2]||''):String(s)}
 /** Whole card name without its number: "Pikachu - 025/165 (Poke Ball Pattern)" -> "pikachu poke ball pattern". Pure. */
 function fullName(s){return norm(String(s||'').replace(/\s+-\s+[A-Z]*\d+[a-z]?(\/[A-Z]*\d+)?(?=\s|$)/i,''))}
 /** One card among several with the same number and first name (Poke Ball Pattern, Prerelease...): the one whose whole
@@ -118,14 +120,14 @@ function match(rec,set,data){
  if(!card){const n=numKey(rec.number);if(!n)return {status:'review',why:'number'};
   const byNum=(n.includes('/')?at.full:at.front).get(n)||[];
   const named=byNum.filter(c=>sameName(c[1],rec.name));
-  card=named.length===1?named[0]:exactName(named,rec);if(!card)return {status:'review',why:byNum.length?'name':'number'}}
+  card=named.length===1?named[0]:exactName(named,rec);if(!card)return {status:'review',why:named.length?'version':byNum.length?'name':'number'}}
  else if(!sameName(card[1],rec.name))return {status:'review',why:'name'};
  const printing=printingFor(card,rec.printing);if(!printing)return {status:'review',card,why:'printing'};
  return {status:'ok',card,printing};
 }
 /** A My cards entry for a record (sets.js watchEntry fields), confirmed or for Review. Pure. */
 function entry(rec,set,m,usdToCad,now=Date.now()){
- const card=m.card,name=card?String(card[1]).replace(/\s+-\s+[A-Z]*\d+[a-z]?\/?.*$/i,''):rec.name;
+ const card=m.card,name=card?shownName(card[1]):rec.name;
  const p=m.printing||rec.printing||'',finish=/reverse/i.test(p)?'Reverse Holo':/holo|foil/i.test(p)?'Holo':'Normal',edition=/1st|first/i.test(p)?'1st':'';
  const e={name,setName:set?set.name:rec.set,number:card?String(card[2]):rec.number,lang:rec.lang==='fr'?'fr':'en',finish,edition,grade:rec.grade,
   condition:rec.condition,qty:rec.qty,paid:isNum(rec.paid)?rec.paid:'',review:m.status!=='ok'};
@@ -145,7 +147,7 @@ async function plan(text,{index,loadSet,usdToCad,now=Date.now()}){
   entries.push(entry(rec,set,m,usdToCad,now))}
  return {kind:r.kind,ok,review,skipped:r.skipped,over:r.over,entries,reasons,paidSkipped:r.records.length>0&&r.records.every(x=>x.paid===null)};
 }
-const core={parseCsv,detect,rows,grade,setKey,findSet,numKey,sameName,printingFor,match,entry,plan,COLUMNS,MAX_ROWS};
+const core={parseCsv,detect,rows,grade,setKey,findSet,numKey,sameName,printingFor,shownName,match,entry,plan,COLUMNS,MAX_ROWS};
 root.CardsteadImport=core;
 if(typeof module!=='undefined'&&module.exports)module.exports=core;
 const doc=root.document;if(!doc)return;

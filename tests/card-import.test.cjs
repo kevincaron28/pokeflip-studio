@@ -110,7 +110,7 @@ test('several cards with one number and name: the row\'s whole name decides, and
  assert.equal(m('Seismitoad (Master Ball Pattern)','105/086','Holofoil').card[0],3);assert.equal(m('Seismitoad (Poke Ball Pattern)','105','').card[0],2);
  assert.equal(m('Seismitoad','105/086','Reverse Holofoil').card[0],1,'only the plain card comes in that printing');
  assert.equal(m('Umbreon (Poke Ball Pattern)','59/131','Holofoil').card[0],5);
- assert.deepEqual([m('Seismitoad','105/086','Holofoil').why,m('Seismitoad','105/086','').why,m('Umbreon','59/131','Holofoil').why],['name','name','name'],'the app may have left the pattern out');
+ assert.deepEqual([m('Seismitoad','105/086','Holofoil').why,m('Seismitoad','105/086','').why,m('Umbreon','59/131','Holofoil').why],['version','version','version'],'the app may have left the pattern out');
 });
 
 test('every card of the daily set data finds itself again, and never another card',()=>{
@@ -127,4 +127,8 @@ test('a file longer than one import says how many rows are left; a full device s
  assert.equal(r.records.length,C.MAX_ROWS);assert.equal(r.over,3);assert.equal(r.skipped,0);
  const src=read('card-import.js');assert.ok(src.includes("t('im.over',MAX_ROWS,pending.over)")&&src.includes("if(!r.saved){pending={error:'full',reasons:{}};return 0}"));
  assert.equal((read('ui-i18n.js').match(/'im\.err\.full':/g)||[]).length,2);assert.equal((read('ui-i18n.js').match(/'mc\.full':/g)||[]).length,2);
+});
+
+test('two versions of a card do not read the same in the list',()=>{
+ for(const [full,shown] of [['Umbreon - 059/131','Umbreon'],['Umbreon - 130/197 (Obsidian Flames Stamped)','Umbreon (Obsidian Flames Stamped)'],['Lugia - SWSH069 (Prerelease) [STAFF]','Lugia (Prerelease) [STAFF]'],['Iron Thorns ex - 077/167 - 2024 (Fernando Cifuentes)','Iron Thorns ex (Fernando Cifuentes)'],['Snivy (Poke Ball Pattern)','Snivy (Poke Ball Pattern)'],['Porygon-Z','Porygon-Z']])assert.equal(C.shownName(full),shown);
 });
