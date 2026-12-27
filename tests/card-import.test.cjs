@@ -80,8 +80,8 @@ test('small helpers: grades, set names, numbers, names',()=>{
 
 test('a card for Review is added as Not confirmed and never merged into a confirmed one',()=>{
  const src=read('app.js');
- assert.ok(src.includes("const review=c.review===true;"));assert.ok(src.includes("category:review?'review':'single'"));
- assert.ok(src.includes("const same=c.review===true?null:db.items.find(i=>!i.archived&&i.category!=='review'&&("));
+ assert.ok(src.includes("const review=c.review===true,hits=review?[]:"));assert.ok(src.includes("category:review?'review':'single'"));
+ assert.ok(src.includes("if(!i.archived&&i.category!=='review')for(const k of sameKeys(i))"));
 });
 
 test('wired in My cards with strings in both languages (tu), offline and in the app',()=>{
@@ -100,4 +100,35 @@ test('a good moment asks for a rating once: a watched card at its target, or an 
  assert.ok(read('mycards.js').includes("if(n)root.dispatchEvent(new Event('cardstead:good-moment'))"));
  assert.ok(read('card-import.js').includes("if(ok>=5)root.dispatchEvent(new Event('cardstead:good-moment'))"));
  assert.ok(read('app-actions.js').includes("root.addEventListener('cardstead:good-moment',()=>askForRating())"));
+});
+
+test('several cards with one number and name: the row\'s whole name decides, and an unclear row goes to Review',()=>{
+ const set={id:20,name:'Black Bolt'},data={id:20,cards:[
+  [1,'Seismitoad','105/086','Illustration Rare',{'Normal':1,'Reverse Holofoil':2}],[2,'Seismitoad (Poke Ball Pattern)','105/086','Common',{'Holofoil':6}],[3,'Seismitoad (Master Ball Pattern)','105/086','Common',{'Holofoil':60}],
+  [4,'Umbreon - 059/131','059/131','Holo Rare',{'Holofoil':3}],[5,'Umbreon - 059/131 (Poke Ball Pattern)','059/131','Holo Rare',{'Holofoil':20}]]};
+ const m=(name,number,printing)=>C.match({name,number,printing,lang:'en'},set,data);
+ assert.equal(m('Seismitoad (Master Ball Pattern)','105/086','Holofoil').card[0],3);assert.equal(m('Seismitoad (Poke Ball Pattern)','105','').card[0],2);
+ assert.equal(m('Seismitoad','105/086','Reverse Holofoil').card[0],1,'only the plain card comes in that printing');
+ assert.equal(m('Umbreon (Poke Ball Pattern)','59/131','Holofoil').card[0],5);
+ assert.deepEqual([m('Seismitoad','105/086','Holofoil').why,m('Seismitoad','105/086','').why,m('Umbreon','59/131','Holofoil').why],['version','version','version'],'the app may have left the pattern out');
+});
+
+test('every card of the daily set data finds itself again, and never another card',()=>{
+ const dir=path.join(__dirname,'..','data','sets'),idx=JSON.parse(fs.readFileSync(path.join(dir,'index.json'),'utf8'));let ok=0,all=0;
+ for(const s of idx.sets){const d=JSON.parse(fs.readFileSync(path.join(dir,s.id+'.json'),'utf8'));
+  for(const c of d.cards)for(const p of Object.keys(c[4]||{})){all++;
+   const m=C.match({name:c[1],number:String(c[2]),printing:p,lang:'en'},s,d);if(m.status==='ok'){ok++;assert.ok(m.card[0]===c[0]&&m.printing===p,`${s.name}: ${c[1]} matched ${m.card?.[1]}`)}
+   const bare=c[1].replace(/\s*[([].*$/,'');if(bare!==c[1]){const b=C.match({name:bare,number:String(c[2]),printing:p,lang:'en'},s,d);assert.ok(b.status!=='ok'||b.card[0]===c[0],`${s.name}: ${c[1]} without its mention matched ${b.card?.[1]}`)}}}
+ assert.ok(ok/all>0.98,`${ok} of ${all}`);
+});
+
+test('a file longer than one import says how many rows are left; a full device says nothing was added',()=>{
+ const r=C.rows('Name,Quantity\n'+Array.from({length:C.MAX_ROWS+3},(_,n)=>'Pikachu '+n+',1').join('\n'));
+ assert.equal(r.records.length,C.MAX_ROWS);assert.equal(r.over,3);assert.equal(r.skipped,0);
+ const src=read('card-import.js');assert.ok(src.includes("t('im.over',MAX_ROWS,pending.over)")&&src.includes("if(!r.saved){pending={error:'full',reasons:{}};return 0}"));
+ assert.equal((read('ui-i18n.js').match(/'im\.err\.full':/g)||[]).length,2);assert.equal((read('ui-i18n.js').match(/'mc\.full':/g)||[]).length,2);
+});
+
+test('two versions of a card do not read the same in the list',()=>{
+ for(const [full,shown] of [['Umbreon - 059/131','Umbreon'],['Umbreon - 130/197 (Obsidian Flames Stamped)','Umbreon (Obsidian Flames Stamped)'],['Lugia - SWSH069 (Prerelease) [STAFF]','Lugia (Prerelease) [STAFF]'],['Iron Thorns ex - 077/167 - 2024 (Fernando Cifuentes)','Iron Thorns ex (Fernando Cifuentes)'],['Snivy (Poke Ball Pattern)','Snivy (Poke Ball Pattern)'],['Porygon-Z','Porygon-Z']])assert.equal(C.shownName(full),shown);
 });

@@ -78,7 +78,11 @@ const jget=(k,d)=>{try{const v=JSON.parse(root.localStorage.getItem(k)||'null');
 const jset=(k,v)=>{try{root.localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let adding=null,results=[],editing=null,filter='',searchToken=0,limit=core.PAGE;
 
-function active(){return (L()?.getData().items||[]).filter(i=>!i.archived)}
+// The saved cards, copied once per change instead of on every render: with thousands of cards the copy is what makes typing slow.
+let copy=null;
+function data(){return copy||(copy=L()?.getData()||null)}
+root.addEventListener('pokeflip:saved',()=>{copy=null});
+function active(){return (data()?.items||[]).filter(i=>!i.archived)}
 function printingLabel(p){return (p.finish==='Reverse Holo'?t('mc.reverse'):p.finish==='Holo'?t('mc.holo'):p.finish==='Normal'?t('mc.normal'):p.finish)+(p.edition==='1st'?' · '+t('mc.first'):p.edition==='unlimited'?' · '+t('mc.unlimited'):p.edition==='shadowless'?' · Shadowless':'')}
 function gradeLabel(g){return !g||g==='raw'?t('mc.raw'):g}
 function priceHtml(item){
@@ -149,12 +153,23 @@ function resultsHtml(){
  if(!results.length)return `<p class="note">${esc(t('mc.noMatch'))}</p>`;
  return `<p class="note">${esc(t('mc.pick'))}</p><div class="mc-results">${results.map((c,n)=>`<button type="button" class="mc-result" data-mc-pick="${n}">${root.CardsteadPics?root.CardsteadPics.imgOr(c.image?c.image+'/low.webp':'',{cls:'pic mc-pick-pic'}):''}<span><strong>${esc(c.name)}</strong><span class="note">${esc(c.setName||c.id)} · #${esc(c.localId)}${c.lookupLanguage&&c.lookupLanguage!==adding.lang?' · '+esc(t('mc.catalog.'+c.lookupLanguage)):''}</span></span></button>`).join('')}</div>`;
 }
+/** The cards that fit the filter, and their list. Typing in the filter redraws only this part. */
+function shownCards(items){
+ // The filter box shows from 9 cards; below that, an old filter must not hide cards with no way to clear it.
+ const q=items.length>8?filter.trim().toLowerCase():'';
+ return items.filter(i=>!q||[i.name,i.setName,i.idCode,i.number].join(' ').toLowerCase().includes(q));
+}
+function listHtml(shown){return `<ul class="mc-list">${shown.slice(0,limit).map(rowHtml).join('')}</ul>${shown.length>limit?`<div class="row spread"><span class="note">${esc(t('mc.showing',Math.min(limit,shown.length),shown.length))}</span><button type="button" class="btn smallbtn" data-mc-more="1">${esc(t('mc.more'))}</button></div>`:''}`}
+let ebayTimer=null;
+function wireList(shown){
+ const box=$('mcListBox');if(box)box.querySelectorAll('[data-mc-form]').forEach(fm=>fm.onsubmit=e=>{e.preventDefault();saveEdit(fm.dataset.mcForm)});
+ clearTimeout(ebayTimer);if(!adding&&!editing)ebayTimer=setTimeout(()=>autoEbay(shown.slice(0,limit)),300);
+}
+function renderList(){const box=$('mcListBox');if(!box){render();return}const shown=shownCards(active());box.innerHTML=listHtml(shown);wireList(shown)}
 function render(){
  const host=$('myCards');if(!host||!L())return;
- // The filter box shows from 9 cards; below that, an old filter must not hide cards with no way to clear it.
- const items=active(),q=items.length>8?filter.trim().toLowerCase():'';
- const shown=items.filter(i=>!q||[i.name,i.setName,i.idCode,i.number].join(' ').toLowerCase().includes(q));
- const hits=items.filter(atTarget),data=L().getData(),older=data.sales.length||data.lots.some(l=>!l.mycards);
+ const items=active(),shown=shownCards(items);
+ const hits=items.filter(atTarget),all=data(),older=all.sales.length||all.lots.some(l=>!l.mycards);
  const prog=root.CardsteadCollection?.progress?.();
  host.innerHTML=`<div class="panel mc-top"><p class="note">${esc(t('mc.intro'))}</p><div class="row"><button type="button" class="btn primary" id="mcAddBtn"${adding?' hidden':''}>+ ${esc(t('mc.add'))}</button>${root.CardsteadImport&&!adding?`<button type="button" class="btn" id="mcImportBtn">${esc(t('im.button'))}</button><input id="mcImportFile" type="file" accept=".csv,text/csv,text/comma-separated-values" hidden>`:''}
   <span class="note" id="mcStatus">${prog?esc(t('mc.checking',prog.done,prog.total)):''}</span></div></div>
@@ -162,16 +177,15 @@ function render(){
   <div id="mcValue"></div>
   ${hits.length?`<div class="panel mc-alerts"><h2>${esc(t('mc.hitsTitle',hits.length))}</h2><p class="note">${esc(t('mc.hitsNote'))}</p></div>`:''}
   <div class="panel">${items.length?`<div class="row spread"><h2>${esc(t('mc.count',items.length))}</h2>${items.length>8?`<input id="mcFilter" class="mc-filter" placeholder="${esc(t('mc.filter'))}" value="${esc(filter)}">`:''}</div>
-  <ul class="mc-list">${shown.slice(0,limit).map(rowHtml).join('')}</ul>${shown.length>limit?`<div class="row spread"><span class="note">${esc(t('mc.showing',Math.min(limit,shown.length),shown.length))}</span><button type="button" class="btn smallbtn" data-mc-more="1">${esc(t('mc.more'))}</button></div>`:''}`:`<div class="empty empty-art"><img src="./assets/empty/empty-lots.webp" alt="" width="112" height="112" loading="lazy"><p>${esc(t('mc.empty'))}</p></div>`}</div>
+  <div id="mcListBox">${listHtml(shown)}</div>`:`<div class="empty empty-art"><img src="./assets/empty/empty-lots.webp" alt="" width="112" height="112" loading="lazy"><p>${esc(t('mc.empty'))}</p></div>`}</div>
   <p class="note">${esc(t('mc.how'))}${older?' '+esc(t('mc.older')):''}</p>`;
- if(!adding&&!editing)setTimeout(()=>autoEbay(shown.slice(0,limit)),300);
+ wireList(shown);
  if(root.CardsteadValueGraph)root.CardsteadValueGraph.render($('mcValue')).catch(()=>{});
  const imf=$('mcImportFile');if(imf)imf.onchange=()=>{const file=imf.files&&imf.files[0];if(file)root.CardsteadImport.read(file,render);imf.value=''};
- const f=$('mcFilter');if(f)f.oninput=()=>{filter=f.value;limit=core.PAGE;const pos=f.selectionStart;render();const g=$('mcFilter');g.focus();g.setSelectionRange(pos,pos)};
+ const f=$('mcFilter');if(f)f.oninput=()=>{filter=f.value;limit=core.PAGE;renderList()};
  const qy=$('mcQuery');if(qy){qy.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};if(adding?.focus){qy.focus();adding.focus=false}}
  const pr=$('mcPrint'),gr=$('mcGrade'),cd=$('mcCond');for(const el of [pr,gr,cd])if(el)el.onchange=previewPrice;
  const af=$('mcAddForm');if(af)af.onsubmit=e=>{e.preventDefault();saveNew()};
- host.querySelectorAll('[data-mc-form]').forEach(fm=>fm.onsubmit=e=>{e.preventDefault();saveEdit(fm.dataset.mcForm)});
 }
 async function search(){
  const q=$('mcQuery').value.trim(),lang=$('mcLang').value;adding.query=q;adding.lang=lang;if(!q){toast(t('mc.enterQuery'));return}
@@ -249,7 +263,7 @@ doc.addEventListener('click',e=>{
  if(b.dataset.mcClose){adding=null;results=[];render();return}
  if(b.dataset.mcEdit){editing=editing===b.dataset.mcEdit?null:b.dataset.mcEdit;render();return}
  if(b.dataset.mcCancel){editing=null;render();return}
- if(b.dataset.mcMore){limit+=core.PAGE;render();return}
+ if(b.dataset.mcMore){limit+=core.PAGE;renderList();return}
  if(b.dataset.mcEbaybtn){const it=active().find(i=>i.id===b.dataset.mcEbaybtn);if(it)root.CardsteadEbayLive?.render(b.closest('[data-mc-ebay]'),ebayCard(it),{compact:true});return}
  if(b.dataset.mcRemove){const id=b.dataset.mcRemove,item=active().find(i=>i.id===id);if(!item||!confirm(t('mc.confirmRemove',item.name)))return;
   const r=L().removeCard(id);if(r){editing=null;toast(t(r==='hidden'?'mc.hidden':'mc.removed',item.name));render()}}

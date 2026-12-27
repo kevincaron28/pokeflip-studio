@@ -26,40 +26,37 @@ Checked against the repository's releases and merged pull requests on 23 Decembe
   - [x] A release reaches returning visitors at once: browsers kept scripts for hours, so someone could see new pages with old menus (found live on 2026-12-26). The service worker now asks the server each time (`sw.js`, `tests/service-worker.test.cjs`).
 - [ ] Still unchecked from the health check: whether the custom sign-in email (SMTP) is set up. Tagged builds upload to Play's internal testing by themselves (never to production) only once the `PLAY_SERVICE_ACCOUNT_JSON` secret is set; it was missing on 2026-12-23.
 
-The backlog below is from 2026-11-21 and was not rechecked item by item on 2026-12-23.
+- [ ] Big lists (after 4.13.0; website first). `docs/RECOVERY.md` has the limits.
+  - [x] Importing thousands of cards: one save for the whole file (5,000 cards took 34 seconds with the page frozen, now about a third of a second), nothing changed when the device has no room, and a line that says how many rows are left over 5,000 (`addCards` in `app.js`, `tests/large-list-browser.py`).
+  - [x] The Watchlist filter redraws only the list, from one copy of the cards.
+  - [x] Imports tell cards with one number and name apart (Poke Ball Pattern, Prerelease and so on): 99% of the 41,820 card printings in the set data are matched, up from 90%, and none to a wrong card. An unclear row still goes to Not confirmed.
 
-## Delivered and verified
-- [x] Source committed to GitHub: https://github.com/kevincaron28/pokeflip-studio
-- [x] Deployed to Vercel at https://pokeflip-studio.vercel.app (READY on latest published commit).
-- [x] Dedicated Canada Central Supabase project; RLS, owner-only SELECT, atomic revision-controlled saves; unprivileged public RPC wrapper around non-exposed internal writer. Supabase security advisor shows zero warnings.
-- [x] Browser tested mobile navigation, lot purchase, 100-card bulk intake, cloud autosave conflicts in a mocked environment, and filtering 1,200 separate inventory records.
-- [x] TCGdex TCGplayer/Cardmarket reference quotes shown as USD/EUR with source/age warnings, never treated as confirmed CAD sold sales.
-- [x] Conservative eBay documented sold-price comparisons; duplicate and unsubstantiated observations do not count toward an estimated price.
+## The November list, checked line by line on 2026-12-27
+The list of 2026-11-21 was compared with the code and the merged pull requests.
 
-## P0: Live acceptance before broad public launch
-- [ ] Configure Supabase Authentication Site URL and redirect allowlist for https://pokeflip-studio.vercel.app; verify real magic link or OTP email.
-- [ ] Verify the actual Pixel camera, lighting, bottom-symbol focus and French/English card identification from real photos.
-- [ ] Run live two-account RLS tests, two-device cloud backup/restore and conflict exercises using authorized test identities (current browser test uses a mock).
-- [ ] Enable Vercel GitHub App authorization for automatic push-to-deploy; confirm GitHub Actions checks are visible and green.
-- [ ] Real HTTPS assets, PWA install and operational monitoring acceptance checks.
+### Done
+- Pushing to `main` deploys (Cloudflare Pages since #41; Vercel stays for the old address). Checks run on every pull request.
+- HTTPS files, install as an app and monitoring: the service worker and headers are tested, and a live check runs every hour (`live-smoke.yml`).
+- Two accounts never see or change each other's cloud backup, and a device that is behind can't overwrite a newer one: run on a real PostgreSQL in CI (`tests/db/cloud-backup.sql`, 2026-12-27). Reading without an account is tried on the live database every hour (`tests/anon-access-smoke.mjs`).
+- Canadian shop feeds, server checks and alerts: the server shop checker (#55, #106), Best Buy (#113), member sightings (#114), public feed (#83), web push (#57, #60).
+- French review (#39, #79, #97) with a test that finds missing French; first accessibility fixes (#28, #81).
+- Privacy policy and account deletion, in the app and on the web (#24, #77). Signing key for release builds.
+- The Cardstead Drops Discord server and its bot (#48, #51, #65, #66, #70).
+- Load test with thousands of cards, backup export, and what to do when something breaks (`docs/RECOVERY.md`, 2026-12-27).
 
-## P1: External integrations requiring source authorization
-- [ ] Obtain legal/authorized eBay sold-sales data access or maintain user-supplied Product Research comparables. No scraping protected APIs.
-- [ ] Authorized Canadian retailer/alert-provider feeds, recurring server polling, freshness/deduplication, and opt-in push notifications to Android. Do not fabricate live stock.
-- [ ] Optional saved scan photos and scalable encrypted backing storage with a documented privacy policy.
+### Dropped
+- Camera scanner and everything around it (Pixel camera test, saved scan photos, a benchmark of 100 real cards, offline text reading): the scanner was removed on 2026-11-25 (#67).
+- eBay sold prices: eBay gives no open access. Cardstead shows eBay asking prices, marked as asking (#68, #139), and TCGplayer sold prices.
+- 10,000 cards in one list: a device holds about 7,000. More needs another way of storing them; worth doing when someone gets near it.
 
-## Quality and expansion
-- [ ] Benchmark a labeled set of at least 100 real FR/EN cards (exact printing, holo variant, symbol, condition) before advertising automatic accuracy.
-- [ ] Accessibility and French-UI localization review; recoverability and 10,000-entry load benchmark.
-- [ ] Clear support/incident protocol, backed-up data export and rollback playbook.
+### Open, for Kevin
+- [ ] Supabase Authentication: Site URL and allowed addresses set to https://cardstead.kcaron.top, then one real sign-in by email. Mail through Resend first (`docs/AUTH-EMAIL-SMTP.md`).
+- [ ] One look on a phone with a real account: back up on one device, restore on another.
+- [ ] Drop alerts in the Android app: needs a Firebase project (`docs/DROPS-PUSH.md`).
+- [ ] The other owner steps are in `docs/HANDOFF.md`, section 7.
 
-Production build readiness is **not** equivalent to completion of all live acceptance gates. See GitHub issues #1–#6.
-
-- [ ] Android (Cardstead): set up custom SMTP so the Supabase magic-link email can carry the 6-digit code; add upload keystore secrets; test on a Pixel (camera, offline OCR, deep link, notifications); host privacy policy and account-deletion page.
-
-- [ ] Background stock alerts: server poller for allow-listed Shopify shops + FCM/Web Push (design in docs/CANADA-STOCK-ALERTS.md); needs owner decisions on hosting, Firebase and privacy policy.
-
-- [ ] Cardstead Drops Discord server: bot built (docs/DISCORD-DROPS.md); owner creates the bot application, pastes the token into Supabase secrets, runs the migration, deploys, runs setup and the cron jobs; launch after the server-side checker catches real drops.
+### Open, needs nothing from Kevin
+- [ ] An automatic accessibility check (labels, contrast, keyboard) on every page, in CI.
 
 ## Set view: card details and set tracking (requested 2026-12-11, built 2026-12-12 in the card-details PR)
 - [x] Card detail view in every set: tapping a card tile opens a detail screen with more info (set, number, rarity, printings, larger image) and its price (current reference quotes, price history, source/age warnings). **Conflict:** today a tap checks the card off as owned (`sc.hint` in `ui-i18n.js`: "Tap a card to check it off. Hold (or ⋯) for quantities and printings"). Checking off must move somewhere else (e.g. a checkbox on the tile or a button in the detail view), and the hint text (EN/FR) must change with it.
