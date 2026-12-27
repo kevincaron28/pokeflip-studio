@@ -95,6 +95,7 @@ await step('Watchlist keeps every card', async () => {
   row('Watchlist keeps every card', !lost.length && !changed.length && b.items.length === a.items.length && a.items.length > 100, `${a.items.length} cards before, ${b.items.length} after, ${lost.length} lost, ${changed.length} changed (name, set, printing, grade, quantity, paid, target compared)`);
   row('Cards ticked in a set', before['cardstead-set-completion-v1'] === after['cardstead-set-completion-v1'], `my set ticks the same: ${after['cardstead-set-completion-v1']?.slice(0, 160)}`);
   row('Other saved settings', !other.length, `gone: ${other.join(', ') || 'none'}; different: ${diff.join(', ') || 'none'}`);
+  const flat = (o, p = '') => o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => flat(v, p + '.' + k)) : [p + '=' + S(o)], c1 = flat(JSON.parse(before['cardstead-config-v1'] || '{}')), c2 = flat(JSON.parse(after['cardstead-config-v1'] || '{}')); console.log('config before only: ' + c1.filter(x => !c2.includes(x)).join(' ; ').slice(0, 500) + ' | after only: ' + c2.filter(x => !c1.includes(x)).join(' ; ').slice(0, 500));
   await js("CardsteadNav.show('mycards')"); await sleep(2500); const shown = await text('#myCards h2 , #myCards'); console.log('watchlist text: ' + shown.slice(0, 300).replace(/\n/g, ' | '));
   await top(); await sleep(800); shot('02 Watchlist after the update to 4.13.0');
   await js("document.querySelector('[data-mc-id]').scrollIntoView({block:'start'})"); await sleep(900); shot('03 Watchlist cards after the update');
@@ -132,13 +133,17 @@ for (const lang of ['en', 'fr']) {
   await step(`${L}: Graded copies`, async () => {
     await js("CardsteadNav.show('prices')"); await sleep(1200); await type('#pricesSearch', 'Umbreon ex 161/131');
     await need("[...document.querySelectorAll('#prices .prod-row')].some(e=>/Umbreon ex/.test(e.innerText)&&/161/.test(e.innerText))", 'Umbreon ex in Prices', 60000); await js("[...document.querySelectorAll('#prices .prod-row')].find(e=>/Umbreon ex/.test(e.innerText)&&/161/.test(e.innerText)).click()");
-    await press('#productGraded [data-gr="PSA 10"] button'); await need("/\\d/.test(document.querySelector('#productGraded [data-gr=\"PSA 10\"] .gr-price').innerText)", 'the PSA 10 asking price', 45000); await sleep(800);
+    await need("document.querySelector('#productGraded [data-gr]')", 'Graded copies', 45000); await sleep(800);
+    // A price read in the last 6 hours shows at once, with no button: the French round then looks up PSA 9 as its fresh one.
+    if (await js("!!document.querySelector('#productGraded [data-gr=\"PSA 10\"] button')")) await press('#productGraded [data-gr="PSA 10"] button');
+    if (lang === 'fr') { await press('#productGraded [data-gr="PSA 9"] button'); await need("/\\d/.test(document.querySelector('#productGraded [data-gr=\"PSA 9\"] .gr-price').innerText)", 'the PSA 9 asking price', 45000); row('French: Graded copies, a fresh PSA 9 lookup', true, (await text('#productGraded [data-gr="PSA 9"]')).replace(/\n/g, ' ')) }
+    await need("/\\d/.test(document.querySelector('#productGraded [data-gr=\"PSA 10\"] .gr-price').innerText)", 'the PSA 10 asking price', 45000); await sleep(800);
     const x = (await text('#productGraded [data-gr="PSA 10"]')).replace(/\n/g, ' '), title = await text('#productGraded h3'), c = await cut('#productGraded'); await js("document.querySelector('#productGraded').scrollIntoView({block:'center'})"); await sleep(900); pic('Graded copies');
     row(`${L}: Graded copies, PSA 10`, /\d/.test(x) && /(ask|listing|demand|annonce)/i.test(x + await text('#productGraded .note')) && c.side <= 1, `${title}: ${x}`);
   });
   await step(`${L}: All sets trends`, async () => {
     await js("CardsteadNav.show('prices')"); await sleep(800); await press('[data-page="sets"]'); if (await js("!!document.querySelector('[data-sets-back]')")) await press('[data-sets-back]'); if (await js("!!document.querySelector('#setsSearch')?.value")) await type('#setsSearch', ''); await need("document.querySelectorAll('#setsView .sets-val').length>3", 'All sets', 45000); await sleep(1200);
-    const r = await js("(()=>{const a=[...document.querySelectorAll('#setsView .sets-val')].map(e=>e.innerText.replace(/\\n/g,' '));return {n:a.length,t:a.filter(x=>/30 (days|jours)/.test(x)).length,s:a[0]}})()"); await top(); await sleep(900); pic('All sets with trends');
+    const r = await js("(()=>{const a=[...document.querySelectorAll('#setsView .sets-val')].map(e=>e.innerText.replace(/\\n/g,' '));return {n:a.length,t:a.filter(x=>/30 (days|jours)/.test(x)).length,s:a[0]}})()"); await js("document.querySelector('#setsView .sets-list').scrollIntoView({block:'start'});window.scrollBy(0,-160)"); await sleep(900); pic('All sets with trends');
     row(`${L}: All sets, 30 day trend in the list`, r.t > 0 && r.t >= r.n - 2, `${r.t} of ${r.n} sets shown have it, first: ${r.s}`);
     await openSet(); await sleep(1500); const h = (await text('.sets-head')).replace(/\n/g, ' | '); await top(); await sleep(900); pic('Set page with 7 and 30 day trends');
     row(`${L}: Set page, 7 and 30 day trends`, /7 (days|jours)/.test(h) && /30 (days|jours)/.test(h), h);
