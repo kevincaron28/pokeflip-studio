@@ -3,7 +3,7 @@
  *   name      a link, button or field without a name a screen reader can say (a placeholder alone is not a name)
  *   alt       a picture without an alt text (alt="" is fine for decoration)
  *   ref       aria-labelledby, aria-describedby, aria-controls or label[for] pointing at nothing; the same id twice
- *   page      no language, no title, no or several main areas, no or several h1, a heading level skipped
+ *   page      no language, no title, no or several main areas, no h1 or several in one language, a heading level skipped
  *   contrast  text under 4.5:1 against its background (3:1 for large text), WCAG 2.2 AA; switched off controls don't count
  *   mouse     something with a pointing hand that the keyboard can't reach; tabindex above 0
  *   size      a button, link on its own or field smaller than 24 x 24 px, WCAG 2.2 AA */
@@ -74,8 +74,9 @@ window.cardsteadA11y=()=>{
  if(!modal){
   if(!document.documentElement.lang)add('page','html','no language');if(!clean(document.title))add('page','html','no title');
   const mains=all.filter(e=>shown(e)&&e.matches('main,[role=main]')).length;if(mains!==1)add('page','main',`${mains} main areas`);
-  const hs=vis.filter(e=>/^H[1-6]$/.test(e.nodeName)&&!hiddenToAT(e)&&!e.closest('[role=dialog]')),h1=hs.filter(h=>h.nodeName==='H1').length;if(h1!==1)add('page','h1',`${h1} h1 on screen: ${hs.filter(h=>h.nodeName==='H1').map(h=>h.textContent).join(' / ')}`);
-  let last=0;for(const h of hs){const n=+h.nodeName[1];if(last&&n>last+1)add('page',h,`h${last} then h${n}: ${h.textContent}`);last=n}
+  const hs=vis.filter(e=>/^H[1-6]$/.test(e.nodeName)&&!hiddenToAT(e)&&!e.closest('[role=dialog]')),h1=hs.filter(h=>h.nodeName==='H1');
+  if(!h1.length||new Set(h1.map(h=>h.closest('[lang]')?.lang)).size!==h1.length)add('page','h1',`${h1.length} h1 on screen: ${h1.map(h=>h.textContent).join(' / ')}`);
+  let last=0;for(const h of hs){const n=+(h.getAttribute('aria-level')||h.nodeName[1]);if(last&&n>last+1)add('page',h,`h${last} then h${n}: ${h.textContent}`);last=n}
  }
  return out;
 };

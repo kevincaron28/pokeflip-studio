@@ -32,15 +32,28 @@ def check(page, screen):
     page.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
     page.evaluate(RULES)
     for f in page.evaluate("cardsteadA11y()"): note(screen, f["rule"], f["where"], f["detail"])
+BAD = """<main><h1>A</h1><h1>B</h1><h3 id=x>C</h3><input placeholder=only><button></button><img src=x.png><label for=none>L</label><i id=x>d</i>
+<p id=pale style="background:#fff;color:#999">pale</p><p id=grad style="background:linear-gradient(#fff,#000);color:#fff">fade</p><p id=fine style="background:#fff;color:#111">fine</p>
+<div id=click style="cursor:pointer">click</div><a href=# tabindex=3>t</a><button id=tiny style="width:12px;height:12px;padding:0">x</button><button aria-label=ok id=flat style="outline:none">y</button></main>"""
+def proves_itself(b):
+    """A page with one of each fault: every rule has to find its own, and leave the good text alone."""
+    page = b.new_page(); page.set_content(BAD); page.evaluate(RULES); got = page.evaluate("cardsteadA11y()")
+    for rule, part in (("name", "input"), ("name", "button"), ("alt", "img"), ("ref", "label"), ("ref", "#x"), ("page", "h1"), ("page", "h3"), ("page", "html"),
+                       ("contrast", "pale"), ("contrast", "grad"), ("mouse", "click"), ("mouse", "a"), ("size", "tiny")):
+        assert any(f["rule"] == rule and part in f["where"] for f in got), ("the check misses", rule, part, got)
+    assert not any("fine" in f["where"] for f in got), got
+    page.locator("#flat").focus(); assert page.evaluate("cardsteadFocus()")["seen"] is False
+    page.close()
 def tabs(page, screen, limit=260):
     """Tab through the page: every control is reached once, in view, with a visible focus."""
     page.evaluate(RULES); page.evaluate("document.activeElement?.blur();scrollTo(0,0)")
-    want, seen = page.evaluate("cardsteadTabbable()"), set()
-    for _ in range(min(want, limit) + 6):
+    want, seen, last = page.evaluate("cardsteadTabbable()"), set(), None
+    for _ in range(min(want, limit) + 20):
         page.keyboard.press("Tab"); f = page.evaluate("cardsteadFocus()")
         if not f: continue
+        if f["id"] == last: continue   # a date field takes several Tabs
         if f["id"] in seen: break
-        seen.add(f["id"])
+        seen.add(f["id"]); last = f["id"]
         if not f["visible"]: note(screen, "keyboard", f["where"], "focused while out of sight: " + f["name"])
         elif not f["seen"]: note(screen, "keyboard", f["where"], "no visible focus: " + f["name"])
     if len(seen) < min(want, limit) * 0.9: note(screen, "keyboard", "body", f"Tab reached {len(seen)} of {want} controls")
@@ -59,6 +72,7 @@ def dialog(page, screen, opener, box, close=None):
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+        proves_itself(b)
         for lang, width, height in (("en", 1280, 900), ("fr", 390, 844)):
             ctx = b.new_context(viewport={"width": width, "height": height}, service_workers="block", reduced_motion="reduce", locale="fr-CA" if lang == "fr" else "en-CA")
             ctx.route(lambda u: not u.startswith(URL), lambda r: r.fulfill(status=404, body=""))
@@ -86,6 +100,8 @@ try:
             page.locator("#mcAdd [data-mc-close]").click(); page.locator("[data-mc-edit]").first.click(); page.locator(".mc-edit").wait_for(); check(page, at("Edit a card"))
             show("help"); dialog(page, at("Walkthrough"), page.locator("#help [data-tour]").first, "dialog[open]")
             for sel, name in (("#help [data-report]", "Report a problem"), ("#help [data-privacy]", "Privacy policy")): dialog(page, at(name), page.locator(sel).first, "dialog[open]")
+            page.evaluate("document.querySelector('#compareDialog').showModal();CardsteadCompare.render(document.querySelector('#compareBody'),{product:'Surging Sparks Booster Box',format:'box'})")
+            page.locator("#compareBody .cmp-values").wait_for(timeout=10000); check(page, at("Compare stores"))
             ctx.close()
             # The web pages: search engines and people without the app land here.
             ctx = b.new_context(viewport={"width": width, "height": height}, service_workers="block")
