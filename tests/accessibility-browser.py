@@ -59,6 +59,7 @@ def tabs(page, screen, limit=260):
         seen.add(f["id"]); last = f["id"]
         if not f["visible"]: note(screen, "keyboard", f["where"], "focused while out of sight: " + f["name"])
         elif not f["seen"]: note(screen, "keyboard", f["where"], "no visible focus: " + f["name"])
+    want = min(want, page.evaluate("cardsteadTabbable()"))   # the "eBay price" buttons turn into prices meanwhile
     if len(seen) < min(want, limit) * 0.9: note(screen, "keyboard", "body", f"Tab reached {len(seen)} of {want} controls")
 def dialog(page, screen, opener, box, close=None):
     """A dialog takes the focus, keeps it, closes with Escape and gives the focus back."""
