@@ -51,12 +51,12 @@ window.cardsteadA11y=()=>{
  const out=[],add=(rule,e,detail)=>out.push({rule,where:typeof e==='string'?e:where(e),detail:clean(detail).slice(0,160)});
  const all=[...document.querySelectorAll('body *')],modal=[...document.querySelectorAll('dialog:modal')].at(-1),live=modal?[...modal.querySelectorAll('*')]:all;
  const vis=live.filter(shown);
+ for(const e of live)if(e.nodeName==='IMG'&&!e.hasAttribute('alt')&&e.checkVisibility()&&!hiddenToAT(e))add('alt',e,e.src);   // also while it loads
  for(const e of vis){
   if(hiddenToAT(e)){if(e.matches(FOCUS)&&e.tabIndex>=0&&!off(e))add('mouse',e,'focusable but hidden from screen readers');continue}
   const active=e.matches(FOCUS)&&e.getAttribute('tabindex')!=='-1'||e.matches('[role=button],[role=link],[role=tab],[role=checkbox],[role=switch],[role=menuitem]');
   if(active&&!nameOf(e))add('name',e,(e.placeholder?'placeholder only: '+e.placeholder:e.outerHTML));
   if(e.matches('[role=dialog],dialog')&&!clean(e.getAttribute('aria-label'))&&!clean((e.getAttribute('aria-labelledby')||'').split(/\s+/).map(i=>document.getElementById(i)?.textContent||'').join('')))add('name',e,'a dialog without a name');
-  if(e.nodeName==='IMG'&&!e.hasAttribute('alt'))add('alt',e,e.src);
   if(e.nodeName==='svg'&&e.getAttribute('role')==='img'&&!clean(e.getAttribute('aria-label'))&&!e.querySelector('title')&&!e.hasAttribute('aria-labelledby'))add('alt',e,'svg role=img without a name');
   if(+e.getAttribute('tabindex')>0)add('mouse',e,'tabindex above 0');
   const s=getComputedStyle(e);

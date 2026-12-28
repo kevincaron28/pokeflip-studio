@@ -2,7 +2,7 @@
 button size, and the keyboard (every control reached with Tab, the focus visible, dialogs that open, close with Escape
 and give the focus back). The rules are in tests/accessibility-rules.js. No live network.
 Run: python tests/accessibility-browser.py   (it lists everything it finds, then fails if there is anything)"""
-import json, subprocess, sys
+import base64, json, subprocess, sys
 from collections import OrderedDict
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -21,6 +21,9 @@ URL = f"http://127.0.0.1:{server.server_port}"
 SET = next(s for s in json.loads((ROOT / "data/sets/index.json").read_text(encoding="utf-8"))["sets"] if s["name"] == "Prismatic Evolutions")
 LISTINGS = {"total": 4, "fetchedAt": "2026-12-26T09:00:00Z", "items": [
     {"title": "Umbreon ex 161/131 Prismatic Evolutions PSA 10", "price": p, "currency": "CAD", "shipping": 0, "shippingCad": 0, "url": "https://www.ebay.ca/itm/1", "feedback": 50, "seller": "a"} for p in (1000, 1010, 1020, 1030)]}
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+def outside(r):   # pictures load (a dot), everything else on the network is off
+    r.fulfill(status=200, content_type="image/png", body=PNG) if r.request.resource_type == "image" else r.fulfill(status=404, body="")
 found = OrderedDict()   # (rule, where) -> [detail, screens]
 screens = 0
 def note(screen, rule, where, detail):
@@ -75,7 +78,7 @@ try:
         proves_itself(b)
         for lang, width, height in (("en", 1280, 900), ("fr", 390, 844)):
             ctx = b.new_context(viewport={"width": width, "height": height}, service_workers="block", reduced_motion="reduce", locale="fr-CA" if lang == "fr" else "en-CA")
-            ctx.route(lambda u: not u.startswith(URL), lambda r: r.fulfill(status=404, body=""))
+            ctx.route(lambda u: not u.startswith(URL), outside)
             ctx.route("**/rpc/{restock_feed,shop_prices}", lambda r: r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body='{"items":null}'))
             ctx.route("**/api/ebay-search**", lambda r: r.fulfill(status=200, content_type="application/json", body='{"configured":true}' if "mode=" not in r.request.url else json.dumps(LISTINGS)))
             page = ctx.new_page(); page.on("dialog", lambda d: d.accept())
@@ -105,7 +108,7 @@ try:
             ctx.close()
             # The web pages: search engines and people without the app land here.
             ctx = b.new_context(viewport={"width": width, "height": height}, service_workers="block")
-            ctx.route(lambda u: not u.startswith(URL), lambda r: r.fulfill(status=404, body=""))
+            ctx.route(lambda u: not u.startswith(URL), outside)
             page = ctx.new_page(); pre = "/fr" if lang == "fr" else ""
             for path in (f"{pre}/sets/", f"{pre}/sets/delta-reign/", f"{pre}/products/delta-reign-booster-box/", "/privacy.html", "/404.html"):
                 page.goto(URL + path); check(page, at(path)); tabs(page, at(path), 60)
