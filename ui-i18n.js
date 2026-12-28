@@ -28,6 +28,7 @@ const S={
   'sets.loading':'Loading the cards…','sets.fail':'The set list could not be loaded. Check your connection and try again.','sets.back':'All sets',
   'sets.owned':(h,n,p)=>`you own ${h} of ${n} (${p}%)`,'sets.valueRule':'one of each card, cheapest printing','sets.byPrice':'Highest price first','sets.byNumber':'By number',
   'sets.noPrice':'no recent sale','sets.youOwn':'in your collection',
+  'sets.series.mega-evolution':'Mega Evolution','sets.series.scarlet-violet':'Scarlet & Violet','sets.series.sword-shield':'Sword & Shield','sets.series.sun-moon':'Sun & Moon','sets.series.black-white':'Black & White','sets.series.hgss':'HeartGold & SoulSilver','sets.series.platinum':'Platinum','sets.series.diamond-pearl':'Diamond & Pearl','sets.series.wotc':'Base, Jungle, Fossil & Gym',
   'sets.series.other':'Promos & special products',
   'chip.calendar':'Coming drops','cal.title':'Coming drops','cal.sub':'New sets and sealed products with their release dates, so you can set your watches before launch day.',
   'cal.source':'Release dates from TCGplayer presale listings (updated daily) and official announcements. Canadian shops sometimes sell a day early or late.',
@@ -139,6 +140,7 @@ const S={
   'sets.loading':'Chargement des cartes…','sets.fail':'Impossible de charger la liste des extensions. Vérifie ta connexion et réessaie.','sets.back':'Toutes les extensions',
   'sets.owned':(h,n,p)=>`tu en as ${h} sur ${n} (${p} %)`,'sets.valueRule':'une de chaque carte, impression la moins chère','sets.byPrice':'Prix le plus élevé d’abord','sets.byNumber':'Par numéro',
   'sets.noPrice':'aucune vente récente','sets.youOwn':'dans ta collection',
+  'sets.series.mega-evolution':'Méga-Évolution','sets.series.scarlet-violet':'Écarlate et Violet','sets.series.sword-shield':'Épée et Bouclier','sets.series.sun-moon':'Soleil et Lune','sets.series.black-white':'Noir et Blanc','sets.series.hgss':'HeartGold SoulSilver','sets.series.platinum':'Platine','sets.series.diamond-pearl':'Diamant et Perle','sets.series.wotc':'Set de Base, Jungle, Fossile et Gym',
   'sets.series.other':'Promos et produits spéciaux',
   'chip.calendar':'Prochaines sorties','cal.title':'Prochaines sorties','cal.sub':'Les nouvelles extensions et produits scellés avec leurs dates de sortie, pour créer tes suivis avant le jour J.',
   'cal.source':'Dates tirées des préventes TCGplayer (mises à jour chaque jour) et des annonces officielles. Les boutiques canadiennes vendent parfois un jour plus tôt ou plus tard.',
@@ -230,9 +232,11 @@ const S={
 /** A link such as …/?lang=fr picks the language of someone who has not chosen one. */
 function asked(){try{const l=new URLSearchParams(root.location?.search||'').get('lang');return l==='fr'||l==='en'?l:null}catch{return null}}
 function lang(){try{const v=JSON.parse(root.localStorage?.getItem(KEY)||'null');if(v==='fr'||v==='en')return v}catch{}const l=asked();if(l)return l;return /^fr/i.test(root.navigator?.language||'')?'fr':'en'}
-function t(key,...args){const v=S[lang()][key]??S.en[key];return typeof v==='function'?v(...args):v??key}
+/** French puts a space before %: a hard one, so the % never lands alone on the next line. */
+const tie=s=>lang()==='fr'&&typeof s==='string'?s.replace(/(\d) %/g,'$1\u00a0%'):s;
+function t(key,...args){const v=S[lang()][key]??S.en[key];return tie(typeof v==='function'?v(...args):v??key)}
 function money(v,cur='CAD'){return Number.isFinite(v)?new Intl.NumberFormat(lang()==='fr'?'fr-CA':'en-CA',{style:'currency',currency:cur}).format(v):'—'}
-function pct(v){return Number.isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*1000)/10).toLocaleString(lang()==='fr'?'fr-CA':'en-CA')+(lang()==='fr'?' %':'%'):'—'}
+function pct(v){return Number.isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*1000)/10).toLocaleString(lang()==='fr'?'fr-CA':'en-CA')+(lang()==='fr'?'\u00a0%':'%'):'—'}
 function date(s,opts={year:'numeric',month:'short',day:'numeric'}){const d=Date.parse(s);return Number.isFinite(d)?new Date(d).toLocaleDateString(lang()==='fr'?'fr-CA':'en-CA',{...opts,timeZone:'UTC'}):''}
 function apply(scope){const d=root.document;if(!d)return;(scope||d).querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});(scope||d).querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});d.documentElement.lang=lang()==='fr'?'fr-CA':'en-CA'}
 function set(l){try{root.localStorage.setItem(KEY,JSON.stringify(l==='fr'?'fr':'en'))}catch{}apply();root.dispatchEvent?.(new Event('cardstead:lang'))}

@@ -88,7 +88,10 @@ try:
             assert len(items) == 150 and items[0]["tcgplayerId"] and items[0]["tcgPrint"] and items[0]["market"]["confidence"] in ("medium", "low"), items[0]
             prices = [i["market"]["cad"] for i in items if i.get("market")]
             assert prices[0] >= prices[-1], "the most valuable missing cards first"
+            kind = "Écarlate et Violet" if lang == "fr" else "Scarlet & Violet"
+            assert kind.lower() in page.locator(".sets-head .ac-kind").inner_text().lower(), "the series in the language of the screen"
             page.locator("[data-sets-back]").click(); page.wait_for_selector('[data-series="mine"]')
+            assert kind in page.locator('[data-series="scarlet-violet"]').inner_text()
             assert page.locator(".sc-row-progress").count() >= 1
             assert not errors, errors
             print(f"PASS set completion ({lang}, 390 px): {SET['cards']} cards, first 60 drawn in {ms:.0f} ms, details/menu/long-press/master/filters/undo/watch missing, My sets")

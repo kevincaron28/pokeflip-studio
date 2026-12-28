@@ -68,7 +68,7 @@ try:
             if SHOTS: page.screenshot(path=f"{SHOTS}/trade-{width}.png", full_page=True)
             page.reload(wait_until="domcontentloaded"); page.locator("#tdResult .td-verdict").wait_for(timeout=20000)
             assert "You come out $500.00 ahead" in verdict(), "kept on this device"
-            page.evaluate("CardsteadI18n.set('fr')"); assert "Tu y gagnes" in verdict(), verdict()
+            page.evaluate("CardsteadI18n.set('fr')"); assert "Tu y gagnes" in verdict() and "50\u00a0%" in verdict(), verdict()   # a hard space: the % stays with its number
             assert page.locator("#trade h1").inner_text() == "Vérifier un échange"
             page.locator("#tdClear").click(); assert page.locator(".td-line").count() == 0
             assert not errors, errors
