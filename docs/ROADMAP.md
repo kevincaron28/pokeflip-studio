@@ -56,7 +56,7 @@ The list of 2026-11-21 was compared with the code and the merged pull requests.
 - [ ] The other owner steps are in `docs/HANDOFF.md`, section 7.
 
 ### Open, needs nothing from Kevin
-- [ ] An automatic accessibility check (labels, contrast, keyboard) on every page, in CI.
+- [x] An automatic accessibility check (labels, contrast, headings, button size, keyboard) on every page, in CI: `tests/accessibility-browser.py`, rules in `tests/accessibility-rules.js`.
 
 ## Set view: card details and set tracking (requested 2026-12-11, built 2026-12-12 in the card-details PR)
 - [x] Card detail view in every set: tapping a card tile opens a detail screen with more info (set, number, rarity, printings, larger image) and its price (current reference quotes, price history, source/age warnings). **Conflict:** today a tap checks the card off as owned (`sc.hint` in `ui-i18n.js`: "Tap a card to check it off. Hold (or ⋯) for quantities and printings"). Checking off must move somewhere else (e.g. a checkbox on the tile or a button in the detail view), and the hint text (EN/FR) must change with it.

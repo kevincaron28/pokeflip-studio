@@ -176,7 +176,7 @@ function render(){
   ${addHtml()}${root.CardsteadImport?.html?.()||''}
   <div id="mcValue"></div>
   ${hits.length?`<div class="panel mc-alerts"><h2>${esc(t('mc.hitsTitle',hits.length))}</h2><p class="note">${esc(t('mc.hitsNote'))}</p></div>`:''}
-  <div class="panel">${items.length?`<div class="row spread"><h2>${esc(t('mc.count',items.length))}</h2>${items.length>8?`<input id="mcFilter" class="mc-filter" placeholder="${esc(t('mc.filter'))}" value="${esc(filter)}">`:''}</div>
+  <div class="panel">${items.length?`<div class="row spread"><h2>${esc(t('mc.count',items.length))}</h2>${items.length>8?`<input id="mcFilter" class="mc-filter" aria-label="${esc(t('mc.filter'))}" placeholder="${esc(t('mc.filter'))}" value="${esc(filter)}">`:''}</div>
   <div id="mcListBox">${listHtml(shown)}</div>`:`<div class="empty empty-art"><img src="./assets/empty/empty-lots.webp" alt="" width="112" height="112" loading="lazy"><p>${esc(t('mc.empty'))}</p></div>`}</div>
   <p class="note">${esc(t('mc.how'))}${older?' '+esc(t('mc.older')):''}</p>`;
  wireList(shown);
