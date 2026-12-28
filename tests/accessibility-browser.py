@@ -82,9 +82,10 @@ try:
             page.locator("#tdList-give [data-td-state]").select_option("PSA 10"); check(page, at("Trade check")); tabs(page, at("Trade check"))
             for tab, name in (("packs", "Booster packs"), ("restock", "Drops"), ("calendar", "Calendar"), ("deals", "eBay deals"), ("mycards", "Watchlist"), ("settings", "Settings"), ("help", "Help"), ("deal", "Deal calculator"), ("ebay", "eBay sold"), ("sealed", "Sealed guide")):
                 show(tab); check(page, at(name)); tabs(page, at(name))
-            show("mycards"); dialog(page, at("Add a card"), page.locator("#addCardFab"), "dialog[open]")
-            dialog(page, at("Edit a card"), page.locator(".mc-card button").first, "dialog[open]")
+            show("mycards"); page.locator("#mcAddBtn").click(); page.locator("#mcAdd").wait_for(); check(page, at("Add a card"))
+            page.locator("#mcAdd [data-mc-close]").click(); page.locator("[data-mc-edit]").first.click(); page.locator(".mc-edit").wait_for(); check(page, at("Edit a card"))
             show("help"); dialog(page, at("Walkthrough"), page.locator("#help [data-tour]").first, "dialog[open]")
+            for sel, name in (("#help [data-report]", "Report a problem"), ("#help [data-privacy]", "Privacy policy")): dialog(page, at(name), page.locator(sel).first, "dialog[open]")
             ctx.close()
             # The web pages: search engines and people without the app land here.
             ctx = b.new_context(viewport={"width": width, "height": height}, service_workers="block")
