@@ -170,7 +170,9 @@ function showSheet(html,c){
 }
 /** Close the sheet and redraw the card's tile and the progress (what you own may have changed). */
 function closeSheet(c){const box=$('scSheet');if(!box||box.hidden)return;hideSheet();
- const li=doc.querySelector(`[data-sc-card="${c[0]}"]`);if(li)refreshTile(li,c);else updateProgress()}
+ const li=doc.querySelector(`[data-sc-card="${c[0]}"]`);if(li)refreshTile(li,c);else updateProgress();
+ // Back to the card it was opened from, so the keyboard and screen readers keep their place.
+ doc.querySelector(`[data-sc-card="${c[0]}"] button`)?.focus({preventScroll:true})}
 // Tab stays inside the open sheet: what is behind it can't be used until it closes.
 doc.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const box=$('scSheet');if(!box||box.hidden)return;
  const all=[...box.querySelectorAll('button:not(:disabled),a[href],input,select,[tabindex="0"]')].filter(x=>x.getClientRects().length),at=doc.activeElement;if(!all.length)return;

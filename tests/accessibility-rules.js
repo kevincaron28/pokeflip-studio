@@ -84,6 +84,8 @@ window.cardsteadA11y=()=>{
 window.cardsteadFocus=()=>{const e=document.activeElement;if(!e||e===document.body)return null;
  const look=x=>{const s=getComputedStyle(x);return [s.outlineStyle==='none'||parseFloat(s.outlineWidth)===0?'':s.outline,s.boxShadow,s.borderColor,s.backgroundColor,s.textDecoration].join('|')};
  const box=e.matches('input[type=checkbox],input[type=radio],input[type=file]')&&e.closest('label')||e;const on=look(e)+look(box),r=e.getBoundingClientRect();const id=(e.dataset.a11y||=String(window.__a11yN=(window.__a11yN||0)+1));
+ // Leaving a date field would send Tab back to its first part: there the outline alone counts.
+ if(/^(date|time|month|week|datetime-local)$/.test(e.type))return {id,where:where(e),name:nameOf(e).slice(0,60),seen:!!look(e).split('|')[0],visible:shown(e)};
  e.blur();const plain=look(e)+look(box);e.focus({preventScroll:true});
  return {id,where:where(e),name:nameOf(e).slice(0,60),seen:on!==plain,visible:shown(e)&&r.width>1}};
 window.cardsteadTabbable=()=>[...document.querySelectorAll(FOCUS)].filter(e=>shown(e)&&e.tabIndex>=0&&!off(e)&&!(e.type==='radio'&&!e.checked)).length;
