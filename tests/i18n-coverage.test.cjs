@@ -108,3 +108,11 @@ test('sentences stored in data files have French',()=>{
  assert.deepEqual(missing,[],'add these pack-ev-rates.js sentences to i18n-fr.js');
  for(const r of JSON.parse(read('data/official-releases.json')).releases)if(r.note)assert.ok(r.noteFr,r.set+': write noteFr beside note');
 });
+
+test('French keeps the % with its number (a hard space), in both translators',()=>{
+ const vm=require('vm');const ctx={localStorage:{getItem:()=>'"fr"'},navigator:{language:'fr-CA'}};ctx.globalThis=ctx;ctx.window=ctx;vm.createContext(ctx);vm.runInContext(read('ui-i18n.js'),ctx);
+ const I=ctx.CardsteadI18n;
+ assert.match(I.t('td.behind','93,76 $',6),/\(6\u00a0%\)/);assert.match(I.pct(0.137),/13,7\u00a0%$/);
+ assert.equal(I.t('sets.series.scarlet-violet'),'Écarlate et Violet');
+ assert.equal(makeTranslator({'EV = {0}% of sealed':'VA = {0} % du scellé'})('EV = 80% of sealed'),'VA = 80\u00a0% du scellé');
+});

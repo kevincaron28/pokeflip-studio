@@ -46,13 +46,16 @@ function makeTranslator(dict){
  return function tr(text){
   if(text==null)return null;
   const t=norm(text);if(!t||!/[A-Za-z]/.test(t))return null;
+  const out=find(t);return out==null?null:out.replace(/(\d) %/g,'$1\u00a0%');   // the % stays with its number
+ };
+ function find(t){
   const whole=one(t);if(whole!=null)return whole;
   // A text ending in ":" or "…" etc. may be a known phrase plus punctuation.
   const m=/^(.*?)([:.!?…]+)$/.exec(t);if(m&&m[1]){const w=one(m[1]);if(w!=null)return w+m[2]}
   if(!fragRx)return null;
   let hit=false;const out=t.replace(fragRx,(all,pre,en)=>{hit=true;return pre+exact.get(en)});
   return hit?out:null;
- };
+ }
 }
 
 function createDomTranslator(doc,dict,opts={}){

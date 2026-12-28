@@ -60,7 +60,7 @@ function untracked(rows,P,prefs,cat,all){
 }
 /** Same bands as the alert cards (alert-value.js verdict), worded in the panel's language. */
 function verdictText(l,price,a){
- const t=T[l],m=a?.market,fmt=money(l),pct=x=>Math.round(x*100)+(l==='fr'?' %':'%');
+ const t=T[l],m=a?.market,fmt=money(l),pct=x=>Math.round(x*100)+(l==='fr'?'\u00a0%':'%');
  if(!isNum(price))return {code:'unknown',text:t.noValue};
  const ms=a?.msrp?.cadAtRate;
  if(m){if(price<m.low*0.95){const d=m.low-price;return {code:'under',text:t.under(fmt(d),pct(d/m.low))}}

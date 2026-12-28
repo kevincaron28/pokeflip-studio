@@ -42,6 +42,8 @@ let index=null,fx=null,series=null,open=null,sort='number',query='';
 const BASE=()=>root.PokeFlipNative&&root.PokeFlipNative.isNative?'https://cardstead.kcaron.top':'.';
 const cad=usd=>isNum(usd)&&isNum(fx)?usd*fx:null;
 const day=d=>{const x=Date.parse(d||'');return Number.isFinite(x)?new Date(x).toLocaleDateString(I()?.lang?.()==='fr'?'fr-CA':'en-CA',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):''};
+/** A series in the language of the screen: ui-i18n.js has the French names, the data file the English one. */
+const seriesName=(id,name)=>{const k='sets.series.'+id,v=t(k);return v===k?name:v};
 const img=id=>root.CardsteadPics?root.CardsteadPics.imgOr(root.CardsteadPics.tcgSrc(id),{cls:'pic'}):'';
 /** The trend of a whole set's value: "7 days +1.2% · 30 days −3%", '' when the daily file has none yet. */
 function trendHtml(s,keys=['d7','d30']){return keys.map(k=>{const v=s.trend?.[k];return isNum(v)?`<span class="${v>0.02?'g-up':v<-0.02?'g-down':'g-flat'}">${esc(t('tr.'+k,I()?I().pct(v):Math.round(v*100)+'%'))}</span>`:''}).filter(Boolean).join(' · ')}
@@ -54,9 +56,9 @@ function list(){
  hideSheet();const host=$('setsView');const groups=bySeries(index);series=series||groups[0]?.id;
  const counts=root.CardsteadSetCompletion?root.CardsteadSetCompletion.ownedCounts(root.CardsteadSetCompletion.get()):{};
  const mine=index.sets.filter(s=>counts[s.id]>0);if(series==='mine'&&!mine.length)series=groups[0]?.id;
- const q=norm(query),sets=q?index.sets.filter(s=>norm(s.name+' '+s.code+' '+s.seriesName).includes(q)):series==='mine'?mine:(groups.find(g=>g.id===series)?.sets||[]);
+ const q=norm(query),sets=q?index.sets.filter(s=>norm(s.name+' '+s.code+' '+s.seriesName+' '+seriesName(s.series,s.seriesName)).includes(q)):series==='mine'?mine:(groups.find(g=>g.id===series)?.sets||[]);
  host.innerHTML=`<div class="sets-tools"><input id="setsSearch" type="search" placeholder="${esc(t('sets.search'))}" value="${esc(query)}" aria-label="${esc(t('sets.search'))}"></div>
- <div class="sets-series" role="group">${mine.length?`<button type="button" class="chip${!q&&series==='mine'?' on':''}" data-series="mine">★ ${esc(t('sc.mySets'))} <span class="note">${mine.length}</span></button>`:''}${groups.map(g=>`<button type="button" class="chip${!q&&g.id===series?' on':''}" data-series="${esc(g.id)}">${esc(t('sets.series.'+g.id)!=='sets.series.'+g.id?t('sets.series.'+g.id):g.name)} <span class="note">${g.sets.length}</span></button>`).join('')}</div>
+ <div class="sets-series" role="group">${mine.length?`<button type="button" class="chip${!q&&series==='mine'?' on':''}" data-series="mine">★ ${esc(t('sc.mySets'))} <span class="note">${mine.length}</span></button>`:''}${groups.map(g=>`<button type="button" class="chip${!q&&g.id===series?' on':''}" data-series="${esc(g.id)}">${esc(seriesName(g.id,g.name))} <span class="note">${g.sets.length}</span></button>`).join('')}</div>
  ${source()}
  <ul class="sets-list">${sets.map(s=>{const c=s.chase[0],pk=s.sealed?.pack,etb=s.sealed?.etb,bx=s.sealed?.box;
   const P=root.CardsteadPics,pic=P?(s.logo?P.img(s.logo,{cls:'pic sets-logo'}):P.imgOr(P.tcgSrc(pk&&pk[0]),{cls:'pic sets-logo sets-pack'})):'';
@@ -88,7 +90,7 @@ function render(){
  visible=cards;
  const chip=(attr,val,cur,label)=>`<button type="button" class="chip${cur===val?' on':''}" ${attr}="${esc(val)}">${esc(label)}</button>`;
  host.innerHTML=`<div class="page-bar"><button type="button" class="btn smallbtn" data-sets-back>← ${esc(t('sets.back'))}</button><button type="button" class="btn smallbtn" data-share>${esc(t('share.label'))}</button></div>
- <div class="sets-head">${s.logo&&root.CardsteadPics?root.CardsteadPics.img(s.logo,{cls:'pic sets-head-logo'}):''}<div><p class="ac-kind">${esc(s.seriesName)} · ${esc(day(s.released))}${s.code?' · '+esc(s.code):''}</p><h2>${esc(s.name)}</h2>${isNum(cad(s.setValueUsd))&&s.setValueUsd>0?`<p class="note sets-worth">${esc(t('sets.value'))} <strong>${esc(M(cad(s.setValueUsd)))}</strong>${s.trend?' · '+trendHtml(s):''}</p>`:''}</div></div>
+ <div class="sets-head">${s.logo&&root.CardsteadPics?root.CardsteadPics.img(s.logo,{cls:'pic sets-head-logo'}):''}<div><p class="ac-kind">${esc(seriesName(s.series,s.seriesName))} · ${esc(day(s.released))}${s.code?' · '+esc(s.code):''}</p><h2>${esc(s.name)}</h2>${isNum(cad(s.setValueUsd))&&s.setValueUsd>0?`<p class="note sets-worth">${esc(t('sets.value'))} <strong>${esc(M(cad(s.setValueUsd)))}</strong>${s.trend?' · '+trendHtml(s):''}</p>`:''}</div></div>
  <div class="panel sc-progress" id="scProgress">${progressHtml(sum)}</div>
  <div class="sc-tools">
   <div class="sets-sort" role="group">${chip('data-sc-filter','all',filter,t('sc.all'))}${chip('data-sc-filter','missing',filter,t('sc.missing'))}${chip('data-sc-filter','owned',filter,t('sc.owned'))}</div>
