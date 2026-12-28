@@ -67,7 +67,7 @@ function render(host,history,key,opts={}){
  const c=change(pts);
  const chips=Object.keys(RANGES).map(r=>`<button type="button" class="chip${r===range?' on':''}" data-range="${r}" aria-pressed="${r===range}">${esc(t('g.'+r))}</button>`).join('');
  const body=pts.length<2?`<p class="g-empty">${esc(I?I.t('g.notEnough',daysCovered(history,key)):'Not enough history yet.')}</p>`:svg(pts,{msrpCad:opts.msrpCad,dots});
- host.innerHTML=`<div class="g-head"><h3>${esc(t('g.title'))}</h3><div class="chips" role="group" aria-label="${esc(t('g.title'))}">${chips}</div></div>
+ host.innerHTML=`<div class="g-head"><h3${host.closest('[role=dialog]')?'':' aria-level="2"'}>${esc(t('g.title'))}</h3><div class="chips" role="group" aria-label="${esc(t('g.title'))}">${chips}</div></div>
  ${c?`<p class="g-change ${c.abs>=0?'g-up':'g-down'}"><strong>${esc(I.money(c.to))}</strong> <span>${esc(I.pct(c.rel))} · ${esc(t('g.'+range))}</span></p>`:''}
  ${body}
  <ul class="g-legend"><li><span class="lg lg-market"></span>${esc(t('g.market'))}</li>${isNum(opts.msrpCad)?`<li><span class="lg lg-msrp"></span>${esc(t('g.msrp'))}</li>`:''}${dots.length?`<li><span class="lg lg-dot"></span>${esc(t('g.stores'))}</li>`:''}</ul>

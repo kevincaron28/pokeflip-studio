@@ -172,7 +172,13 @@ function showSheet(html,c){
 }
 /** Close the sheet and redraw the card's tile and the progress (what you own may have changed). */
 function closeSheet(c){const box=$('scSheet');if(!box||box.hidden)return;hideSheet();
- const li=doc.querySelector(`[data-sc-card="${c[0]}"]`);if(li)refreshTile(li,c);else updateProgress()}
+ const li=doc.querySelector(`[data-sc-card="${c[0]}"]`);if(li)refreshTile(li,c);else updateProgress();
+ // Back to the card it was opened from, so the keyboard and screen readers keep their place.
+ doc.querySelector(`[data-sc-card="${c[0]}"] button`)?.focus({preventScroll:true})}
+// Tab stays inside the open sheet: what is behind it can't be used until it closes.
+doc.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const box=$('scSheet');if(!box||box.hidden)return;
+ const all=[...box.querySelectorAll('button:not(:disabled),a[href],input,select,[tabindex="0"]')].filter(x=>x.getClientRects().length),at=doc.activeElement;if(!all.length)return;
+ if(!box.contains(at)||at===(e.shiftKey?all[0]:all.at(-1))){e.preventDefault();(e.shiftKey?all.at(-1):all[0]).focus()}});
 doc.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const box=$('scSheet');if(!box||box.hidden||!setData)return;const c=setData.cards.find(x=>x[0]===Number(box.dataset.card));if(c)closeSheet(c)});
 const ownsCard=c=>{const SC=root.CardsteadSetCompletion;return SC.has(SC.ownedOf(SC.get(),open,c[0]))};
 /** TCGplayer ids of the cards already in the Watchlist (any printing). */
@@ -196,7 +202,7 @@ function wireActions(box,c,redraw){
 const head=c=>`<div class="row spread"><strong>${esc(cardName(c))} · ${esc(c[2])}</strong><button type="button" class="btn smallbtn" data-sc-close>${esc(t('sc.done'))}</button></div>`;
 /** The ⋯ menu (also a long press on the picture): add to my set, add to the Watchlist, quantities, details. */
 function menu(c){
- const box=showSheet(`<div class="sc-sheet-card" role="dialog" aria-label="${esc(cardName(c))}">${head(c)}${actions(c,{details:true})}</div>`,c);if(!box)return;
+ const box=showSheet(`<div class="sc-sheet-card" role="dialog" aria-modal="true" aria-label="${esc(cardName(c))}">${head(c)}${actions(c,{details:true})}</div>`,c);if(!box)return;
  wireActions(box,c,()=>closeSheet(c));
 }
 /** Card details: bigger picture, set, number, rarity, price of every printing (with its confidence), what you own,
@@ -206,7 +212,7 @@ function openCard(c){
  const own=SC.ownedOf(SC.get(),open,c[0]),prs=SC.printings(c),priced=prs.some(p=>SC.priceOf(c,p));
  const pic=P?P.imgOr(`https://tcgplayer-cdn.tcgplayer.com/product/${Number(c[0])}_in_1000x1000.jpg`,{cls:'pic sc-detail-pic',alt:cardName(c)}):'';
  const rows=prs.map(p=>{const v=SC.priceOf(c,p);return `<li><span>${esc(p)}${own[p]?` <span class="pill green">${esc(t('cd.youOwn',own[p]))}</span>`:''}</span><span>${v?`<strong>${esc(M(cad(v.usd)))}</strong> <span class="pill ${v.confidence==='medium'?'gold':'red'} pl-conf" title="${esc(t(v.kind==='sold'?'sc.soldWhy':'sc.listingWhy'))}">${esc(t('pl.'+v.confidence))}</span>`:`<span class="note">${esc(t('sc.noPrice'))}</span>`}</span></li>`}).join('');
- const box=showSheet(`<div class="sc-sheet-card sc-detail" role="dialog" aria-label="${esc(cardName(c))}">${head(c)}
+ const box=showSheet(`<div class="sc-sheet-card sc-detail" role="dialog" aria-modal="true" aria-label="${esc(cardName(c))}">${head(c)}
   <div class="sc-detail-top">${pic}<dl class="sc-facts">
    <div><dt>${esc(t('cd.set'))}</dt><dd>${esc(s.name)}</dd></div>
    <div><dt>${esc(t('cd.number'))}</dt><dd>${esc(c[2])}${SC.isSecret(c[2])?' · '+esc(t('sc.secretTag')):''}</dd></div>
@@ -238,7 +244,7 @@ async function chart(host,c){
 function sheet(c){
  const SC=root.CardsteadSetCompletion;
  const draw=()=>{const own=SC.ownedOf(SC.get(),open,c[0]);
-  const box=showSheet(`<div class="sc-sheet-card" role="dialog" aria-label="${esc(cardName(c))}">${head(c)}
+  const box=showSheet(`<div class="sc-sheet-card" role="dialog" aria-modal="true" aria-label="${esc(cardName(c))}">${head(c)}
   <ul class="sc-variants">${SC.printings(c).map(p=>{const v=SC.priceOf(c,p),q=own[p]||0;return `<li><span>${esc(p)}${v?` <span class="note">${esc(M(cad(v.usd)))}</span>`:''}</span><span class="sc-step"><button type="button" class="btn smallbtn" data-sc-dec="${esc(p)}" aria-label="−">−</button><b>${q}</b><button type="button" class="btn smallbtn" data-sc-inc="${esc(p)}" aria-label="+">+</button></span></li>`}).join('')}</ul></div>`,c);if(!box)return;
   box.querySelectorAll('[data-sc-inc],[data-sc-dec]').forEach(b=>b.onclick=()=>{const p=b.dataset.scInc||b.dataset.scDec,cur=SC.ownedOf(SC.get(),open,c[0])[p]||0;SC.apply(SC.setQty(SC.get(),open,c[0],p,cur+(b.dataset.scInc?1:-1)));draw()});};
  draw();

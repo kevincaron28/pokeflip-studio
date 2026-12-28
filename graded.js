@@ -20,7 +20,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /** Draw the block in `host`. raw: the ungraded price in CA$, or null. */
 core.render=(host,card,raw=null)=>{
  const E=root.CardsteadEbayLive;if(!host||!E||!card?.name)return;
- host.innerHTML=`<h3>${esc(t('gr.title'))}</h3><ul class="gr-list">${GRADES.map(g=>`<li data-gr="${g}"><strong>${g}</strong><span class="gr-price"></span></li>`).join('')}</ul><p class="note">${esc(t('gr.note'))}</p>`;
+ host.innerHTML=`<h3${host.closest('[role=dialog]')?'':' aria-level="2"'}>${esc(t('gr.title'))}</h3><ul class="gr-list">${GRADES.map(g=>`<li data-gr="${g}"><strong>${g}</strong><span class="gr-price"></span></li>`).join('')}</ul><p class="note">${esc(t('gr.note'))}</p>`;
  const draw=(li,r)=>{const x=times(r?.live?.cad,raw);li.querySelector('.gr-price').innerHTML=E.html(r,{compact:true})+(x?` <span class="note">${esc(t('gr.times',x.toLocaleString(I()?.lang?.()==='fr'?'fr-CA':'en-CA')))}</span>`:'')};
  host.querySelectorAll('[data-gr]').forEach(li=>{
   const c=copyOf(card,li.dataset.gr),have=E.cached(c),slot=li.querySelector('.gr-price');
