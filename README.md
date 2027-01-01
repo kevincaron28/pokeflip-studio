@@ -1,5 +1,7 @@
 # Cardstead (formerly PokéFlip Studio) v4.3 — Hosted collection and resale workbench
 
+> **Working on this project?** What is open and the next step: [docs/ROADMAP.md](docs/ROADMAP.md), "Clean stop" (January 1, 2027). Rules: [AGENTS.md](AGENTS.md). Setup and owner steps: [docs/HANDOFF.md](docs/HANDOFF.md).
+
 **App:** https://cardstead.kcaron.top (the old address https://pokeflip-studio.vercel.app stays up while people move)  
 **Source:** https://github.com/kevincaron28/pokeflip-studio
 
