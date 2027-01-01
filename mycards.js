@@ -131,7 +131,7 @@ function addHtml(){
  if(!adding)return '';
  if(adding.step==='search')return `<div class="panel mc-add" id="mcAdd"><h2>${esc(t('mc.addTitle'))}</h2>
   <div class="grid2"><div><label class="field" for="mcLang">${esc(t('mc.lang'))}</label><select id="mcLang"><option value="en"${adding.lang==='en'?' selected':''}>English (EN)</option><option value="fr"${adding.lang==='fr'?' selected':''}>Français (FR)</option></select></div>
-  <div><label class="field" for="mcQuery">${esc(t('mc.query'))}</label><div class="row"><input id="mcQuery" class="grow" autocomplete="off" placeholder="Pikachu / 025 / sv01-25" value="${esc(adding.query||'')}"><button type="button" class="btn primary" id="mcFind">${esc(t('mc.find'))}</button></div></div></div>
+  <div><label class="field" for="mcQuery">${esc(t('mc.query'))}</label><div class="row"><input id="mcQuery" class="grow" autocomplete="off" placeholder="Pikachu / 4/102 / sv01-25" value="${esc(adding.query||'')}"><button type="button" class="btn primary" id="mcFind">${esc(t('mc.find'))}</button></div></div></div>
   <div id="mcResults" aria-live="polite">${resultsHtml()}</div><div class="row"><button type="button" class="btn smallbtn" data-mc-close="1">${esc(t('mc.cancel'))}</button></div></div>`;
  const c=adding.card,opts=printings(adding.full),cur=JSON.stringify(adding.printing||opts[0]);
  return `<div class="panel mc-add" id="mcAdd"><h2>${esc(t('mc.addTitle'))}</h2>
@@ -156,8 +156,7 @@ function resultsHtml(){
 /** The cards that fit the filter, and their list. Typing in the filter redraws only this part. */
 function shownCards(items){
  // The filter box shows from 9 cards; below that, an old filter must not hide cards with no way to clear it.
- const q=items.length>8?filter.trim().toLowerCase():'';
- return items.filter(i=>!q||[i.name,i.setName,i.idCode,i.number].join(' ').toLowerCase().includes(q));
+ return items.length>8&&filter.trim()?searchMine(items,filter):items;
 }
 function listHtml(shown){return `<ul class="mc-list">${shown.slice(0,limit).map(rowHtml).join('')}</ul>${shown.length>limit?`<div class="row spread"><span class="note">${esc(t('mc.showing',Math.min(limit,shown.length),shown.length))}</span><button type="button" class="btn smallbtn" data-mc-more="1">${esc(t('mc.more'))}</button></div>`:''}`}
 let ebayTimer=null;

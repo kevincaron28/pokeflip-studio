@@ -5,6 +5,8 @@
 function normal(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,' ')}
 function parseId(s){const x=String(s||'').trim().match(/^([a-z0-9]{2,24})-([a-z0-9]{1,12})$/i);return x?{set:x[1].toLowerCase(),number:x[2].toLowerCase()}:null}
 function numeric(s){return /^\d{1,4}[a-z]?$/i.test(String(s||'').trim())}
+/** The number printed on a card, "4/102", alone or after a name ("Charizard 4/102"): {name, number, total} or null. Pure. */
+function printed(s){const x=String(s||'').trim().match(/^(.*?)\s*#?(\d{1,4}[a-z]?)\s*\/\s*(\d{1,4})$/i);return x&&!/\d$/.test(x[1])?{name:x[1].trim(),number:x[2].toLowerCase(),total:Number(x[3])}:null}
 function sameNumber(a,b){return String(a||'').toLowerCase().replace(/^0+(?=\d)/,'')===String(b||'').toLowerCase().replace(/^0+(?=\d)/,'')}
 /** A card of the phone game (Pokémon TCG Pocket: sets A1, B1a, P-A…), not one you can hold or sell. Pure. */
 function pocket(c){return /^(?:[AB]\d{1,2}[a-z]?|P-[AB])(?:-|$)/.test(String(c?.id||''))||/\/tcgp\//.test(String(c?.image||c?.logo||''))}
@@ -24,6 +26,17 @@ async function lookup(query,language,setHint,request=fetch){
  if(set&&!/^[a-z0-9]{2,24}$/.test(set))throw Error('Invalid set ID');
  const full=parseId(q);if(full&&set&&full.set!==set)throw Error('Card ID conflicts with selected expansion');
  async function get(path,inLang=lang){let res=await request('https://api.tcgdex.net/v2/'+inLang+path);if(res.status===404)return null;if(!res.ok)throw Error('TCGdex request failed ('+res.status+')');return res.json()}
+ // "4/102": only a few sets have 102 cards, so ask each of them for its card 4 (new sets write it 004).
+ const print=full||set?null:printed(q);
+ if(print){
+  const ask=async inLang=>{
+   const sets=(await get('/sets',inLang)||[]).filter(s=>s&&s.id&&s.cardCount?.official===print.total&&!pocket(s)).slice(0,12);
+   const plain=print.number.replace(/^0+(?=\d)/,''),forms=[...new Set([print.number,plain,plain.padStart(/[a-z]$/.test(plain)?4:3,'0')])];
+   const found=await Promise.all(sets.map(async s=>{for(const n of forms){const card=await get('/sets/'+encodeURIComponent(s.id)+'/'+encodeURIComponent(n),inLang).catch(()=>null);if(card?.id&&sameNumber(card.localId,plain))return card}return null}));
+   return rank(label(found.filter(c=>c&&(!print.name||normal(c.name).includes(normal(print.name)))),inLang,lang),print.name);
+  };
+  const own=await ask(lang);return own.length?own:ask(lang==='fr'?'en':'fr');
+ }
  if(full||set&&numeric(q)){
   const path=full?'/cards/'+encodeURIComponent(q):'/sets/'+encodeURIComponent(set)+'/'+encodeURIComponent(q);
   let card=await get(path);let resultLang=lang;
@@ -66,5 +79,5 @@ async function lookup(query,language,setHint,request=fetch){
  // catalog cannot find a name. Never silently change the physical card's language.
  return search(lang==='fr'?'en':'fr');
 }
-root.PokeFlipCardLookup={lookup,pocket,setOf,setNames,normal,parseId,sameNumber,rank};
+root.PokeFlipCardLookup={lookup,printed,pocket,setOf,setNames,normal,parseId,sameNumber,rank};
 })(typeof window!=='undefined'?window:globalThis);
