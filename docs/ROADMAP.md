@@ -1,5 +1,18 @@
 # Cardstead — release backlog (2026-11-21)
 
+## Clean stop (2027-01-01)
+Kevin asked for everything to be finished and then closed. 4.13.0 is live, no pull request is open, and these are the only things left:
+
+| Open | Waits for | Next step |
+|---|---|---|
+| Sign-in emails (Resend, then Supabase) | Kevin, two screens | `docs/AUTH-EMAIL-SMTP.md` |
+| eBay's W-8 tax form, Amazon's tax form | Kevin, before they pay out | The eBay Partner Network and Amazon Associates sites |
+| One backup and restore on two devices with a real account | Kevin | |
+| Which set pages Google picked up | 2027-01-10 to 2027-01-24 | Search Console, Pages |
+| Flowing Fists alerts | The set, about 2027-02-06 | Built since 4.12.0; one look on the day |
+| The server shop checker's new shop list | A new `checker-v*` tag on main | On main: `git tag checker-v1.1.2 && git push origin checker-v1.1.2` (the last one is 1.1.1) |
+| Drop alerts in the Android app | A Firebase project, Kevin | `docs/DROPS-PUSH.md` |
+
 ## Release plan (checked 2026-12-23)
 Checked against the repository's releases and merged pull requests on 23 December 2026. The dated plan comes from the 22 December health check (its file is no longer in the project files).
 
