@@ -13,6 +13,13 @@ Kevin asked for everything to be finished and then closed. 4.13.0 is live, no pu
 | The server shop checker's new shop list | A new `checker-v*` tag on main | On main: `git tag checker-v1.1.2 && git push origin checker-v1.1.2` (the last one is 1.1.1) |
 | Drop alerts in the Android app | A Firebase project, Kevin | `docs/DROPS-PUSH.md` |
 
+## The gap list of 2026-12-11, checked line by line on 2027-01-01
+- [x] eBay deals on a first visit, eBay affiliate links (#112, #119), last checked times (Compare, Drops and shop rows), graded prices (4.13.0), CSV import and export, the Add card button over the text (#112).
+- [x] Built, waits for Kevin's yes: an alert when the price of a watched product that is already in stock drops (until now only "back in stock" told you), a card found by the whole number printed on it ("4/102", "Charizard 4/102"), and a Watchlist filter that ignores accents. The number search was tested with sample data, not with the live card database.
+- [ ] More shops: 98 and Best Buy are read. Each new one is checked by hand first (`docs/CANADA-STOCK-ALERTS.md`); no list of candidates is waiting.
+- [ ] TCGplayer affiliate links: the site is verified at Impact, their answer was still out on 2026-12-12. Kevin looks there.
+- Left out on purpose: the big chains other than Best Buy (they block robots or forbid them), rewarded ads for extras (wait for about 100 monthly users), ads over the whole screen and subscriptions.
+
 ## Release plan (checked 2026-12-23)
 Checked against the repository's releases and merged pull requests on 23 December 2026. The dated plan comes from the 22 December health check (its file is no longer in the project files).
 

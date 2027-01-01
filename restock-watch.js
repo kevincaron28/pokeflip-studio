@@ -27,7 +27,18 @@
  function validateBackup(value){if(!value||!Array.isArray(value.watches)||!Array.isArray(value.observations)||value.watches.length>500||value.observations.length>20000)throw Error('Invalid restock backup');value.watches.forEach(validateWatch);value.observations.forEach(validateObservation);const ids=new Set(value.watches.map(w=>w.id));if(ids.size!==value.watches.length||value.observations.some(o=>!ids.has(o.watchId)))throw Error('Restock observation references unknown watch');return true}
  function qualifying(o,w){return !!(o&&w&&w.enabled&&o.status==='in'&&o.price>0&&o.price<=w.ceiling)}
  function transition(before,after,w){return qualifying(after,w)&&!qualifying(before,w)}
- const API={SOURCES,validateWatch,validateObservation,validateBackup,qualifying,transition,isPreorder,releaseOf,presaleOf,feedKeys,firstKind};root.PokeFlipRestock=API;
+ /** What a shop listing seen again means for a watch. before: what was saved at the last check, {in, price}; true or false in
+  *  data saved by older versions (price not known, so nothing is said until it moves again). alert: 'stock' (back, or new,
+  *  at or under the max price), 'drop' (still there, and now under the max price, or at least 5% cheaper than when you were
+  *  told) or null. save: what to keep; a price that creeps down in small steps is compared with the first one. Pure. */
+ function listingAlert(before,m,w){
+  const price=Number.isFinite(m?.price)&&m.price>0?m.price:null;if(!m?.available)return {alert:null,save:{in:false}};
+  const wasIn=before===true||!!before?.in,old=typeof before==='object'&&Number.isFinite(before?.price)?before.price:null,ok=price!==null&&price<=w.ceiling;
+  if(!wasIn)return {alert:ok?'stock':null,save:{in:true,price}};
+  const drop=ok&&old!==null&&price<old&&(old>w.ceiling||price<=old*0.95);
+  return {alert:drop?'drop':null,was:drop?old:undefined,save:{in:true,price:drop||old===null||price>old?price:old}};
+ }
+ const API={listingAlert,SOURCES,validateWatch,validateObservation,validateBackup,qualifying,transition,isPreorder,releaseOf,presaleOf,feedKeys,firstKind};root.PokeFlipRestock=API;
  // ---- Presales: a watch for a product that is not out yet (computed from the release calendar, nothing extra saved in
  // the watch). Until its first sighting, the first shop listing (a preorder, then real stock) alerts once, even above
  // the max price, so you hear about it the moment it shows up anywhere Cardstead looks.
@@ -182,7 +193,11 @@
    try{const res=await fetch('https://'+shop.host+'/products.json?limit=250',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();ok++;
     matches=matches.filter(m=>m.host!==shop.host);
     for(const w of watches)for(const m of root.PokeFlipRetailers.matchCatalog(w,data,shop.host)){const key=w.id+'|'+shop.host+'|'+m.handle;matches.push({watchId:w.id,host:shop.host,shop:shop.name,title:m.title,url:m.url,variantId:m.variantId,matchedBy:m.matchedBy||'title',available:m.available,price:m.price,checkedAt:new Date().toISOString()});
-     const fired=m.available&&!seen[key]&&sighting(w,{title:m.title,available:true,shop:shop.name,price:m.price,url:m.url});if(!fired&&m.available&&!seen[key]&&m.price>0&&m.price<=w.ceiling)deliver(`Possible match for “${w.product}”: ${m.title} at ${shop.name}, ${money(m.price)}. Verify the exact product, set and language before buying.`);seen[key]=m.available}
+     const wasIn=seen[key]===true||!!seen[key]?.in,news=listingAlert(seen[key],m,w);
+     const fired=m.available&&!wasIn&&sighting(w,{title:m.title,available:true,shop:shop.name,price:m.price,url:m.url});
+     if(!fired&&news.alert==='stock')deliver(`Possible match for “${w.product}”: ${m.title} at ${shop.name}, ${money(m.price)}. Verify the exact product, set and language before buying.`);
+     if(!fired&&news.alert==='drop')deliver(`Price drop for “${w.product}”: ${m.title} at ${shop.name}, ${money(m.price)} instead of ${money(news.was)}. Verify the exact product, set and language before buying.`);
+     seen[key]=news.save}
     jset(MATCH_KEY,matches.slice(-300));jset(SEEN_KEY,seen);matchRows();buyPanel();render()}
    catch(e){failed++}
    await new Promise(r=>setTimeout(r,2000))}

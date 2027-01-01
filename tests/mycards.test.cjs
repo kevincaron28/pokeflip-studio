@@ -63,6 +63,8 @@ test('Prices search finds My cards by every word of the name, set or number',()=
  assert.deepEqual(MC.searchMine(items,'pikachu').map(i=>i.id),['i2']);
  assert.deepEqual(MC.searchMine(items,'umbreon skies').map(i=>i.id),['i1']);
  assert.deepEqual(MC.searchMine(items,'238/191').map(i=>i.id),['i2']);
+ // The Watchlist filter uses the same search: accents don't matter.
+ assert.deepEqual(MC.searchMine([{id:'e',name:'Évoli',setName:'Évolutions'}],'evoli').map(i=>i.id),['e']);
  assert.equal(MC.searchMine(items,'').length,0);
 });
 
