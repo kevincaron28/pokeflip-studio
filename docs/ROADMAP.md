@@ -50,7 +50,7 @@ The list of 2026-11-21 was compared with the code and the merged pull requests.
 - 10,000 cards in one list: a device holds about 7,000. More needs another way of storing them; worth doing when someone gets near it.
 
 ### Open, for Kevin
-- [ ] Supabase Authentication: Site URL and allowed addresses set to https://cardstead.kcaron.top, then one real sign-in by email. Mail through Resend first (`docs/AUTH-EMAIL-SMTP.md`).
+- [ ] Supabase Authentication: Site URL and allowed addresses set to https://cardstead.kcaron.top, then one real sign-in by email. Mail through Resend first: Kevin's yes on 2027-01-01, two screens with the short way in `docs/AUTH-EMAIL-SMTP.md`.
 - [ ] One look on a phone with a real account: back up on one device, restore on another.
 - [ ] Drop alerts in the Android app: needs a Firebase project (`docs/DROPS-PUSH.md`).
 - [ ] The other owner steps are in `docs/HANDOFF.md`, section 7.
