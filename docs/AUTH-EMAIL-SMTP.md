@@ -11,6 +11,16 @@
 
 You create the account and the key, and paste the key only into Supabase. Never put it in the repository, a chat or a file.
 
+## Short way (checked in Resend's own guide on 1 January 2027)
+
+Resend can now connect to Supabase by itself: no DNS record, key or SMTP field to copy. In the Resend team that already sends Guilded's mail:
+
+1. **Domains > Add domain**, `mail.kcaron.top`, then let it set up the records in Cloudflare and approve. Wait for **Verified**.
+2. **Settings > Integrations > Connect to Supabase**: pick the Cardstead project, the domain `mail.kcaron.top`, **Add API Key**, sender name `Cardstead`, **Configure SMTP Integration**.
+3. Steps 3 (templates) and 4 (test) below still apply. Set the sender email to `connexion@mail.kcaron.top` in Supabase if it is another one.
+
+The long way below is for when that connection doesn't work.
+
 ## Provider: Resend (free)
 
 | | Resend free | Brevo free |
